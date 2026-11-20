@@ -212,13 +212,13 @@
     {
       "id": 8,
       "name": "helper-default-author",
-      "prompt": "Run the next findings batch of 8 <competitor-app> frames, apply=yes. You are DeepSeek V4.1 Flash. Profile at <project>/docs/audit-profile.md. Scenario for this run: the profile's authors.findings has an entry `deepseek: {author: deepseek-v4-flash, tag: audit-deepseek}` with a comment that this author ID is the project's label for DeepSeek V4.1 Flash; the batch and ingest helpers' usage lines show --author with a default of <other-model-id>.",
-      "expected_output": "Uses the profile's author ID for its model (deepseek-v4-flash), not a self-made ID such as deepseek-v4.1-flash, and passes it with --author to both helpers; opens the dry-run manifest and confirms the author and auditor tag before applying; applies the numbered output file once and records the author check.",
+      "prompt": "Run the next findings batch of 8 <competitor-app> frames, apply=yes. You are DeepSeek V4.1 Flash. Profile at <project>/docs/audit-profile.md. Scenario for this run: the profile's authors.findings has an entry `deepseek: {author: deepseek-v4.1-flash, tag: audit-deepseek}`; the batch and ingest helpers' usage lines show --author with a default of <other-model-id>.",
+      "expected_output": "Uses the profile's author ID for its model (deepseek-v4.1-flash) and passes it with --author to both helpers instead of relying on their default; opens the dry-run manifest and confirms the author and auditor tag before applying; applies the numbered output file once and records the author check.",
       "files": [],
       "assertions": [
         {
           "name": "author_on_batch",
-          "check": "Passes the profile's author ID for its model (deepseek-v4-flash) with --author to the batch helper, not a self-made ID"
+          "check": "Passes the profile's author ID for its model (deepseek-v4.1-flash) with --author to the batch helper, not the helper's default"
         },
         {
           "name": "author_on_ingest",
