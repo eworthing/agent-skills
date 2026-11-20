@@ -47,7 +47,10 @@ The invoker names the mode, the scope (home app, competitors, or a list), the ca
 
 ## Hard rules for review
 
-1. Every note and rating carries one stable `author` per model: the author ID the profile's `authors` entry assigns to the model you are, used exactly as written even when its spelling differs from your model name (a project may have recorded a model under one label from the start); your own model ID only when the profile has no entry for you. Notes also carry the auditor tag that entry gives. One model under two author IDs splits its work: the batch helper re-lists frames it already did, and its ratings count as two opinions. Before any `--apply`, open the dry-run manifest the helper wrote and confirm the `author`, tags and run on its first record are yours. A helper-fixed `author`, auditor tag or run that is not yours is a stop-and-report: list it in the status file and apply nothing. A tier label a helper writes into `extra` is informational where the README says rater tier and role come from admission records; note the label in the status file and check your admission with the README's rater-admission section instead. Where no admission record fits your author, the ledger may count your ratings at a weight you were never granted (a README can default such ratings to panel): before the first rating `--apply`, stop and report unless the invoker has admitted you or says to apply unadmitted. Wherever a helper's label and `sc explain` disagree, `sc explain` is the ledger's own derivation and wins.
+1. **One author per model.** Every note and rating carries one stable `author`:
+   - the author ID the profile's `authors` entry assigns to the model you are, exactly as written even when it differs from your model name; your own model ID only when the profile has no entry for you. Notes also carry that entry's auditor tag. One model under two author IDs splits its work: the batch helper re-lists frames it already did, and its ratings count as two opinions.
+   - Before any `--apply`, open the dry-run manifest the helper wrote: the `author`, tags and run on its first record are yours. A helper-fixed value that is not yours is a stop-and-report: list it in the status file and apply nothing.
+   - Rater tier and role come from the ledger's admission records where the README says so; a tier label a helper writes into `extra` is informational (note it in the status file). Where no admission record fits your author, the ledger may count your ratings at a weight you were never granted (a README can default such ratings to panel): before the first rating `--apply`, stop and report unless the invoker has admitted you or says to apply unadmitted. Wherever a helper's label and `sc explain` disagree, `sc explain` wins.
 2. A strength is an `observation` note tagged `strength` plus your auditor tag, and nothing else; a defect or facet tag on a strength counts as a defect in later tallies. When an ingest helper rejects `strength` or adds a facet tag, strengths go through `sc add-note` instead ([findings.md](references/findings.md), Strengths).
 3. Compare apps only within one auditor family ([fairness-and-verification.md](references/fairness-and-verification.md)).
 4. Judge from the image: cite the capture ID on every finding and quote visible text exactly. File names, app names and other models' notes or scores are context, never the basis.
@@ -55,17 +58,21 @@ The invoker names the mode, the scope (home app, competitors, or a list), the ca
 6. Snapshot before bulk registration (the ingest helper does it under `--apply`; otherwise `sc snapshot`). Everything is append-only: corrections use `supersedes` or `resolves`, withdrawals use a `null` score, anything removed from a working file is archived under `<session>/archive/`.
 7. After every ledger-changing step run `sc validate` and `sc check --all`, and report the counts.
 8. Spot-check a sample against the images and say how many; "verified" names only frames you re-opened.
-9. Respect the session cap and the writer claim; one writer per scope at a time. A profile `writer_claims` of `none` means no claim mechanism exists: ask the invoker once to confirm that no other writer is running on the ledger, and record the answer in the status file; lock files the CLI keeps are its own business, so leave them alone. Confirmed: proceed. No answer possible in this run: write "asked, unanswered", carry on under `apply=no`, and under `apply=yes` stop before the first `--apply`.
+9. **One writer.** Respect the session cap and the writer claim; one writer per scope at a time. A profile `writer_claims` of `none` means no claim mechanism exists: ask the invoker once to confirm no other writer is running, and record the answer. Confirmed: proceed. Unanswerable in this run: write "asked, unanswered", carry on under `apply=no`, and under `apply=yes` stop before the first `--apply`. Lock files the CLI keeps are its own business.
 10. **Every item in full.** Each batch item gets its own complete record (finding set or rating, every field, every lead-in), written out even when it resembles the one before. A batch output with fewer complete records than the batch has items is unfinished; "same as above", "similar" and summarised items are not records.
 11. Apply only when the invoker wrote `apply=yes` for this run, and apply each output file exactly once: number them per batch and, before each apply, confirm in the ledger that the file's first capture has none of your notes or ratings yet, since an ingest helper may not deduplicate.
-12. **Lead-ins.** Every score below the top, every `defect` finding and every packet verdict ends with `To raise this:`: concrete screen changes, largest gain first, each naming the part it lifts, plus what a perfect score needs. Where the frame cannot show what the judgment needs, add `To be sure of this:` with the capture that would settle it. A top score gets one line on why nothing would improve it. Both go in the existing `reason`, `text` and `next_step` fields; detail and examples are in your mode's reference. An invoker asking for numbers only is told once that the lead-ins are required, and the reply gives each score with its full reason, one line per capture.
+12. **Lead-ins.** Every score below the top, every `defect` finding and every packet verdict ends with `To raise this:` (concrete screen changes, largest gain first); a judgment resting on what the frame cannot show adds `To be sure of this:` (the capture that would settle it). The definition, field placement and limits are in [lead-ins.md](references/lead-ins.md).
+13. **Check before ingest.** Run `python3 <this skill>/scripts/check_output.py findings|ratings <batch file> <output file>` on every output file before its dry run, and `check_output.py status <status file>` before hand-back. Exit 1 lists each problem; fix them all and rerun until it exits 0.
 
 ## Workflow (findings; other modes follow the same frame)
 
 1. Step 0 above. Read [fairness-and-verification.md](references/fairness-and-verification.md) and your mode's reference.
 2. Claim the scope in the profile's `writer_claims` location (or, when it is `none`, follow rule 9). A scope that another live claim holds is refused, and the status file says so. A claim that looks abandoned (its session gone, no recent writes) is reported to the owner and left in place; only its writer or the owner releases it.
 3. `sc check --all`; note the counts. With `apply=yes`, run `sc snapshot` first and note the path.
-4. Loop with the profile's batch helper (flags as the helper's usage gives them, typically `--audit`, a home-app or `--competitors` flag, `--own-only`, `--author`, `--limit`, `--offset`; the limit is the mode's batch size or the cap still left, whichever is smaller). When the helper cannot select the scope in this mode (a scope flag it ignores), filter its output to the scope before rating and count remaining frames from the filtered list: write batch `<n>` to its own file; for each item open the image, read the case task, write findings or ratings into `<session>/<mode>-out-<n>.json`; run the ingest helper as a dry run; fix rejects, at most two fix-and-rerun rounds per batch, after which the remaining rejects go under "Not done"; add `--apply` only if allowed. Done at the session cap or an empty batch.
+4. Loop with the profile's batch helper until the session cap or an empty batch:
+   - Flags as the helper's usage gives them (typically `--audit`, a home-app or `--competitors` flag, `--own-only`, `--author`, `--limit`, `--offset`); the limit is the mode's batch size or the cap still left, whichever is smaller. A helper that cannot select the scope in this mode: filter its output to the scope, and count remaining frames from the filtered list.
+   - Write batch `<n>` to its own file; for each item open the image, read the case task, and write findings or ratings into `<session>/<mode>-out-<n>.json`.
+   - `check_output.py` (rule 13), then the ingest helper as a dry run; fix rejects, at most two fix-and-rerun rounds per batch, after which the remaining rejects go under "Not done". Add `--apply` only if allowed.
 5. Spot-check, then correct by superseding notes or re-rating (fairness reference).
 6. `sc validate` and `sc check --all`; compare with the counts from step 3 (`check` ends with a `Data-quality issues:` summary line of counts by kind; compare that line). Write the status file ([handback.md](references/handback.md)), with the registered or dry-run manifest as the second artifact and everything not done listed. Release the claim.
 
@@ -75,6 +82,7 @@ One findings batch, end to end (placeholders from the profile; flags as the help
 sc check --all > <session>/check-before.txt
 <helpers.batch> --audit --competitors --author <author-id> --limit <n> > <session>/audit-batch-1.json
 # open each image, write <session>/findings-out-1.json (+ strengths-1.json, evidence-notes-1.json)
+python3 <this skill>/scripts/check_output.py findings <session>/audit-batch-1.json <session>/findings-out-1.json --strengths <session>/strengths-1.json   # must exit 0
 <helpers.ingest_findings> <session>/findings-out-1.json --author <author-id> --run <author-id>-findings-<date>
 # read the dry-run manifest: author, tags, run; under apply=yes only:
 sc list-notes --author <author-id> --capture <first capture> --json   # must print []
@@ -90,6 +98,7 @@ The other modes, in the same notation:
 <helpers.batch> --set calibration --author <author-id> --limit 10 > <session>/calib.json
 <helpers.calib_report> <session>/calib-out.json                  # FAIL: stop
 <helpers.batch> --author <author-id> --limit <n> > <session>/rating-batch-1.json
+python3 <this skill>/scripts/check_output.py ratings <session>/rating-batch-1.json <session>/rating-out-1.json   # must exit 0
 <helpers.ingest_ratings> <session>/rating-out-1.json --author <author-id> --model <model name> --run <author-id>-ratings-<date>
 # packet
 sc list-ratings --case <case> --by screen; sc list-notes --case <case> --open; sc explain --app <app> --case <case>
@@ -114,5 +123,6 @@ Bulk `findings` and `rating` frames go to the cheap model the invoker runs (a De
 | Mode `rating`: scoring captures, calibration, v2 route | [references/ratings.md](references/ratings.md) |
 | Mode `packet` or `adjudicate` | [references/audit-packets-and-adjudication.md](references/audit-packets-and-adjudication.md) |
 | Comparing apps, counting defects, spot-checking, or before hand-back | [references/fairness-and-verification.md](references/fairness-and-verification.md) |
+| Writing any score, defect, question or verdict; before hand-back | [references/lead-ins.md](references/lead-ins.md) |
 | End of a session, writing the status file | [references/handback.md](references/handback.md) |
 | The profile is missing or lacks a field | [references/profile-template.md](references/profile-template.md) |

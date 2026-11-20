@@ -13,7 +13,7 @@ Commands come from the profile's `helpers`; flags below are the usual ones. The 
 3. For each item: open the image, read the case `task` text, look at the whole image, then write 1 to 5 findings. Every item gets its own finding set, written out in full.
 4. Write `<session>/findings-out-<n>.json`, a JSON array and nothing else, one object per batch item:
    `[{"capture_id": "<id>", "findings": [{"kind": "...", "severity": "...", "tag": "...", "text": "...", "evidence": "..."}]}]`
-   Copy `capture_id` exactly from the batch. Count the objects against the batch items before ingesting; the counts match.
+   Copy `capture_id` exactly from the batch. Count the objects against the batch items before ingesting; the counts match. `check_output.py findings <batch> <output> --strengths <strengths file> --evidence <evidence file>` (SKILL.md rule 13) checks this and the field rules, and must exit 0.
 5. Dry run: `<helpers.ingest_findings> <session>/findings-out-<n>.json --author <your author ID>`. It validates and prints what it would add; open the manifest it wrote and confirm the author and auditor tag on the first note. Fix every reject and rerun, at most two rounds.
 6. Add `--apply` only when the invoker wrote `apply=yes` for this run, once per output file. It takes a snapshot, then registers; the next batch skips the audited frames. Record each applied file name in the status file, so no file is applied twice. Before each `--apply`, check the ledger too: `sc list-notes --author <your author ID> --capture <first capture in the file> --json` must print `[]`. Anything else means the file was applied (perhaps by a run that died before its status file): skip it. Checking the first capture is enough because `register` stages and validates a whole manifest before writing, so a file is applied all or nothing (README, bulk registration). Record each result as `pre-apply check <file>: pass|skipped` in the status file. On a completion pass over frames that already carry your notes, the first-capture check cannot print `[]`; check instead that no note of yours on each capture has the exact text you are about to add, and record `pre-apply check <file>: text-match none|skipped <k>`. A correction to one of your own notes is a new note with `--supersedes <earlier note id>`, never a second copy. Re-registering a findings file duplicates every note, because helper-made notes carry no fixed ID.
 7. Without apply, the batch would repeat, so move on with `--offset 0,8,16,...` (a new offset per batch) and list the manifest paths in the status file.
@@ -49,13 +49,7 @@ Under `apply=no`, list the file in the status file as staged. A neutral `observa
 
 ## Say how to fix it, and how sure you are
 
-A defect that names no remedy is not much use. The finding has no field for it, so the remedy goes inside `text` under fixed lead-ins that can be found by search, using only the existing tags and fields.
-
-1. **`To raise this:`** closes the text of every `defect` you write (a helper may append the evidence after it when it stores the note). Name the concrete screen change: what to move, resize, relabel, add or remove. Never "improve contrast". Say which facet it lifts (the tag already names the problem; add the rubric's part, such as clarity, speed or safety, when a rating pass will score the same frame). When one frame has several defects, write them largest gain first, high severity before low.
-2. **`To be sure of this:`** ends every `question`, and any defect whose judgment rests on what the frame cannot show (store art, mid-transition, no playing state, tier C or D, no device capture). Name the capture, state and device that would settle it, and say whether the finding could be dropped, or get worse, once it exists.
-3. A strength needs neither lead-in; it needs the `strength` tag only.
-
-The `text` limit is 350 characters, so keep the problem to one clause and the remedy to one or two changes. If the remedy needs more, shorten the problem and keep the lead-in.
+Every `defect` ends its `text` with `To raise this:`, and every `question` (and any defect resting on what the frame cannot show) with `To be sure of this:`, as [lead-ins.md](lead-ins.md) defines. In findings: the tag already names the problem, so the remedy names the facet it lifts; several defects on one frame go largest gain first, high severity before low; within 350 characters keep the problem to one clause and the remedy to one or two changes.
 
 Worked example, design change (placeholder names):
 `<app> / <case>`, kind `defect`, severity `medium`, tag from the rubric list, evidence "Stop" icon beside "Delete". Text: "Stop is a small icon next to Delete, so a rushed tap can hit the wrong one. To raise this: make Stop a full-width bar at the bottom (safety); move Delete behind a long-press (safety)."
@@ -89,4 +83,4 @@ For the home app, judge its own screen. For a simulator or fixture frame (tier B
 
 ## Done when
 
-The batch output file validated in a dry run (or applied under `apply=yes`), the counts from `sc validate` and `sc check --all` are recorded, every `defect` ends with `To raise this:` and every `question` with `To be sure of this:`, and the spot-check is done. Then write the status file ([handback.md](handback.md)).
+The batch output file validated in a dry run (or applied under `apply=yes`), the counts from `sc validate` and `sc check --all` are recorded, `check_output.py` exited 0 on every output file, and the spot-check is done. Then write the status file ([handback.md](handback.md)).
