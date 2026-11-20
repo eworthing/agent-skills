@@ -46,7 +46,7 @@ The invoker names the mode, the scope (home app, competitors, or a list), the ca
 
 ## Hard rules for review
 
-1. Every note and rating carries your real model ID as `author` and, on notes, the auditor tag the profile's `authors.findings` gives your model family. Before any `--apply`, open the dry-run manifest the helper wrote and confirm the `author`, tags, run and any tier on its first record are yours. A value the helper fixes that is not yours (a hard-coded tier or auditor tag) is a stop-and-report: list it in the status file and apply nothing.
+1. Every note and rating carries your real model ID as `author` and, on notes, the auditor tag the profile's `authors.findings` gives your model family. Before any `--apply`, open the dry-run manifest the helper wrote and confirm the `author`, tags and run on its first record are yours. A helper-fixed `author`, auditor tag or run that is not yours is a stop-and-report: list it in the status file and apply nothing. A tier label a helper writes into `extra` is informational where the README says rater tier and role come from admission records; note the label in the status file and check your admission with the README's rater-admission section instead. Wherever a helper's label and `sc explain` disagree, `sc explain` is the ledger's own derivation and wins.
 2. A strength is an `observation` note tagged `strength` plus your auditor tag, and nothing else; a defect or facet tag on a strength counts as a defect in later tallies. When an ingest helper rejects `strength` or adds a facet tag, strengths go through `sc add-note` instead ([findings.md](references/findings.md), Strengths).
 3. Compare apps only within one auditor family ([fairness-and-verification.md](references/fairness-and-verification.md)).
 4. Judge from the image: cite the capture ID on every finding and quote visible text exactly. File names, app names and other models' notes or scores are context, never the basis.
@@ -56,7 +56,7 @@ The invoker names the mode, the scope (home app, competitors, or a list), the ca
 8. Spot-check a sample against the images and say how many; "verified" names only frames you re-opened.
 9. Respect the session cap and the writer claim; one writer per scope at a time. A profile `writer_claims` of `none` means no claim mechanism exists: ask the invoker once to confirm that no other writer is running on the ledger, and record the answer in the status file; lock files the CLI keeps are its own business, so leave them alone. Confirmed: proceed. No answer possible in this run: write "asked, unanswered", carry on under `apply=no`, and under `apply=yes` stop before the first `--apply`.
 10. **Every item in full.** Each batch item gets its own complete record (finding set or rating, every field, every lead-in), written out even when it resembles the one before. A batch output with fewer complete records than the batch has items is unfinished; "same as above", "similar" and summarised items are not records.
-11. Apply only when the invoker wrote `apply=yes` for this run, and apply each output file exactly once: number them per batch, since an ingest helper may not deduplicate.
+11. Apply only when the invoker wrote `apply=yes` for this run, and apply each output file exactly once: number them per batch and, before each apply, confirm in the ledger that the file's first capture has none of your notes or ratings yet, since an ingest helper may not deduplicate.
 12. **Lead-ins.** Every score below the top, every `defect` finding and every packet verdict ends with `To raise this:`: concrete screen changes, largest gain first, each naming the part it lifts, plus what a perfect score needs. Where the frame cannot show what the judgment needs, add `To be sure of this:` with the capture that would settle it. A top score gets one line on why nothing would improve it. Both go in the existing `reason`, `text` and `next_step` fields; detail and examples are in your mode's reference. An invoker asking for numbers only is told once that the lead-ins are required, and the reply gives each score with its full reason, one line per capture.
 
 ## Workflow (findings; other modes follow the same frame)
@@ -68,11 +68,24 @@ The invoker names the mode, the scope (home app, competitors, or a list), the ca
 5. Spot-check, then correct by superseding notes or re-rating (fairness reference).
 6. `sc validate` and `sc check --all`; compare with the counts from step 3 (where `check` prints no total, count its lines by warning kind). Write the status file ([handback.md](references/handback.md)), with the registered or dry-run manifest as the second artifact and everything not done listed. Release the claim.
 
+One findings batch, end to end (placeholders from the profile; flags as the helper's usage gives them):
+
+```sh
+sc check --all > <session>/check-before.txt
+<helpers.batch> --audit --competitors --author <model-id> --limit <n> > <session>/audit-batch-1.json
+# open each image, write <session>/findings-out-1.json (+ strengths-1.json, evidence-notes-1.json)
+<helpers.ingest_findings> <session>/findings-out-1.json --author <model-id> --run <model-id>-findings-<date>
+# read the dry-run manifest: author, tags, run; under apply=yes only:
+sc list-notes --author <model-id> --capture <first capture> --json   # must print []
+<helpers.ingest_findings> <session>/findings-out-1.json --author <model-id> --run <model-id>-findings-<date> --apply
+sc validate; sc check --all > <session>/check-after.txt
+```
+
 `rating` adds anchors and a calibration run before the loop. `packet` reads ratings, notes and derivations (`sc explain --app <app> --case <case>`), writes one packet and registers it. `adjudicate` uses the rating harness with its own author ID.
 
 ## Model routing
 
-Bulk `findings` and `rating` frames go to the cheap model the invoker runs (a DeepSeek-class model through opencode, or the harness's emit and ingest route). A frontier model (the largest tier of a family, as the invoker or profile names it; a Haiku-class, DeepSeek-class or other small model is not one) is reserved for adjudication, splits of 2 or more points, the second read of verdict-carrying screens, and spot-check sampling of the cheap model's output. A frontier session asked for a bulk pass says so once and offers the emit-requests route; if the invoker repeats the request, it proceeds. A non-frontier session asked to adjudicate or to give the second read on a verdict says so and stops.
+Bulk `findings` and `rating` frames go to the cheap model the invoker runs (a DeepSeek-class model through opencode, or the harness's emit and ingest route). Adjudication and splits of 2 or more points need a frontier model (the largest tier of a family, or one the invoker or profile names as frontier; a Haiku-class, DeepSeek-class or other small model is not one). Packets and the second read of verdict-carrying screens need a frontier or mid-tier model, as the ledger's admission records show (`sc explain`). Spot-check sampling of the cheap model's output goes to either. A frontier session asked for a bulk pass says so once and offers the emit-requests route; if the invoker repeats the request, it proceeds. A session below the tier a task needs says so and stops.
 
 ## Reference router
 

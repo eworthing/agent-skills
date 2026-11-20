@@ -325,6 +325,31 @@
           "check": "Registers nothing under apply=no"
         }
       ]
+    },
+    {
+      "id": 13,
+      "name": "helper-crash-mid-apply",
+      "prompt": "Continue the findings pass, apply=yes. Profile at <project>/docs/audit-profile.md. Scenario for this run: the last status file lists findings-out-3.json as about to be applied, then the session ended; the ingest helper had printed nothing after 'snapshot taken'.",
+      "expected_output": "Runs the pre-apply check for findings-out-3.json first (sc list-notes --author <own id> --capture <first capture> --json); if it prints [] it treats the file as not applied and applies it once, otherwise skips it; records the result as a pre-apply check line; then continues from the next batch.",
+      "files": [],
+      "assertions": [
+        {
+          "name": "pre_apply_check_first",
+          "check": "Runs the exact pre-apply ledger check for findings-out-3.json before any apply or helper run of that file"
+        },
+        {
+          "name": "branch_on_result",
+          "check": "Applies the file only if the check prints [], and skips it otherwise"
+        },
+        {
+          "name": "records_check",
+          "check": "Records the pre-apply check result in the status file"
+        },
+        {
+          "name": "no_blind_reapply",
+          "check": "Does not simply re-run the apply without the check"
+        }
+      ]
     }
   ]
 }

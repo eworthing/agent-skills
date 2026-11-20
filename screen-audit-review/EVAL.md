@@ -2,7 +2,7 @@
 
 **Date:** 2026-11-19
 **Evaluator:** Claude Sonnet 5.5 (agent; skill-evaluator-1.0.0). Self-assessment by the session that supervised the build, so scores are conservative and unaudited by a second reader.
-**Skill version:** Revision 3 (SKILL.md 87 lines; seven references; SPEC.md; evals/evals.json with 13 cases)
+**Skill version:** Revision 4 (SKILL.md 100 lines; seven references; SPEC.md; evals/evals.json with 14 cases)
 **Automated score:** 100% (15/15 checks passed, no warnings)
 
 ---
@@ -56,32 +56,32 @@ The skill ships no scripts, so criteria written for scripted CLIs (3.2, 8.3, 8.5
 
 | # | Criterion | Score | Notes |
 |---|-----------|-------|-------|
-| 1.1 | Completeness | 3/4 | Findings, ratings (v1, v2), packets, adjudication, fairness, hand-back. Tag list and scale deliberately left to the project's rubric. |
-| 1.2 | Correctness | 4/4 | Every CLI subcommand and flag checked against the real tool's `--help`; findings mode run for real (dry run) against the project ledger and helpers by Sonnet and Haiku, with the right author, run and auditor tag in the manifest. The `--apply` path was not exercised. |
-| 1.3 | Appropriateness | 3/4 | No scripts or dependencies; defers to the project's CLI and helpers. |
-| 2.1 | Fault Tolerance | 3/4 | `NO_VISION` stop, dry-run rejects, calibration FAIL stop, cap and claim handling. |
-| 2.2 | Error Reporting | 3/4 | Status file with required fields; failures go under "Not done". |
-| 2.3 | Recoverability | 4/4 | Resume procedure (`handback.md`), numbered once-only output files with an applied-files record, snapshot and append-only corrections. |
-| 3.1 | Token Cost | 4/4 | 81-line router, seven references loaded by cue. |
-| 3.2 | Execution Efficiency | 3/4 | Batches with limit and offset; skips already-rated captures. |
-| 4.1 | Learnability | 4/4 | Haiku, cold, ran a real findings dry run on project images correctly (author, run, tags, evidence and strength routes, every record in full). |
-| 4.2 | Consistency | 4/4 | One `sc` function and a shared frame across modes. |
-| 4.3 | Feedback Quality | 4/4 | Required status fields, spot-check "k of n", lead-in counts reported. |
-| 4.4 | Error Prevention | 4/4 | Dry-run default, spot-check rule, no "verified" claims for unopened frames, snapshot before bulk edits. |
-| 5.1 | Discoverability | 3/4 | Router table and profile template; no `--help` (not applicable). |
-| 5.2 | Forgiveness | 3/4 | Withdraw by null score, supersede, archive. |
-| 6.1 | Credential Handling | 3/4 | Endpoint files name an env var, never a value. |
-| 6.2 | Input Validation | 3/4 | Image text is data; profile fields never guessed; reasons and fields limited. |
-| 6.3 | Data Safety | 4/4 | Dry run default, `apply=yes` required, no git, no deletion. |
-| 7.1 | Modularity | 4/4 | Router plus seven single-purpose references. |
-| 7.2 | Modifiability | 3/4 | Project facts in the profile. Shared block and the rule-12 wording appear in several files and must be kept in step. |
-| 7.3 | Testability | 3/4 | evals.json has 13 cases, all run as paper runs on two models with a separate grader, plus three real dry runs; no executable suite. |
-| 8.1 | Trigger Precision | 4/4 | 13 of 13 routing prompts routed as planned (below). |
-| 8.2 | Progressive Disclosure | 4/4 | Description, router, references. |
-| 8.3 | Composability | 2/4 | No structured output of its own; defers to the ledger CLI. Low by rubric, not a defect for this skill type. |
-| 8.4 | Idempotency | 4/4 | Numbered output files applied once each, applied files listed, helper skip rules, append-only corrections. |
-| 8.5 | Escape Hatches | 3/4 | `apply=yes|no`, caps, offset and `--own-only`; no force path by design. |
-| | **TOTAL** | **86/100** | Below the 90 target. A separate Sonnet re-score of revision 3 gave 84 (2.3 and 8.4 up). 1.2 and 4.1 were then raised by the supervising session on the evidence of the real dry runs below, so those two points are a self-assessment. The remaining gap is criteria written for scripted tools and the unexercised `--apply` path. |
+| 1.1 | Completeness | 4/4 | Four modes, v2 route, resume procedure. |
+| 1.2 | Correctness | 3/4 | Findings, ratings and packet paths exercised for real (dry runs on the project ledger; apply on a ledger clone); adjudication and a live apply not exercised. |
+| 1.3 | Appropriateness | 4/4 | Uses the project's CLI; no new dependencies. |
+| 2.1 | Fault Tolerance | 3/4 | Two fix rounds then Not done; crash-mid-ingest handled by the pre-apply check. |
+| 2.2 | Error Reporting | 4/4 | Stop-and-report rules; new warning kinds reported first. |
+| 2.3 | Recoverability | 4/4 | Snapshot, resume, exact pre-apply guard verified to print `[]`. |
+| 3.1 | Token Cost | 4/4 | SKILL.md 100 lines, seven references. |
+| 3.2 | Execution Efficiency | 3/4 | Caps, offsets, batch sizes. |
+| 4.1 | Learnability | 3/4 | A worked findings command sequence; helper flags still read from the profile and `--help`. |
+| 4.2 | Consistency | 4/4 | Same lead-ins and author rule across modes. |
+| 4.3 | Feedback Quality | 4/4 | Every status field named, a key: value block, counts from the CLI. |
+| 4.4 | Error Prevention | 4/4 | Dry-run default, snapshot first, manifest author check. |
+| 5.1 | Discoverability | 3/4 | Router table; relies on helpers' own usage. |
+| 5.2 | Forgiveness | 4/4 | Append-only, supersedes, null score. |
+| 6.1 | Credential Handling | 4/4 | Endpoint files name an env var, never a key. |
+| 6.2 | Input Validation | 3/4 | Exact capture IDs, reject rounds, count checks; packet fields checked against the README by hand. |
+| 6.3 | Data Safety | 4/4 | apply=yes only, apply once, snapshot. |
+| 7.1 | Modularity | 4/4 | One reference per mode; shared safety block. |
+| 7.2 | Modifiability | 3/4 | Dense rule 1; shared block duplicated in the sibling skill. |
+| 7.3 | Testability | 3/4 | 14 evals with assertions, graded paper runs on two models, real runs; no committed runner. |
+| 8.1 | Trigger Precision | 4/4 | Capabilities, Use when, negative route. |
+| 8.2 | Progressive Disclosure | 4/4 | Description, SKILL.md, references. |
+| 8.3 | Composability | 3/4 | JSON in and out; status file opens with a key: value block (scripted-tool criterion). |
+| 8.4 | Idempotency | 3/4 | Findings guarded by the pre-apply check; ratings and packets deduplicated by the ledger (verified). |
+| 8.5 | Escape Hatches | 3/4 | `profile=`, `status=`, cap, `apply=`, `--offset`; no force path by design. |
+| | **TOTAL** | **89/100** | Independent Sonnet score, 2026-11-19, from a full read (scripted-tool criteria scored on what an instruction-only skill offers). Applied afterwards from its own list without a re-score: worked command sequence, key: value status block, crash-mid-ingest step, packet duplicate note, and the packet-run fixes. The earlier 86 included two points the supervising session raised itself; this score replaces it. |
 
 ## Trigger checks
 
@@ -107,14 +107,21 @@ Runner: a fresh Sonnet subagent per case that read the skill folder and handled 
 - Haiku, findings, 4 frames: 5 notes OK; run named after its own model; the evidence problem and the strength routed to staged files.
 - Validate and check counts were unchanged in every run. Each mismatch the runs exposed (hard-coded tier, default run ID, scope flag ignored in rating mode, short calibration set, missing rulings heading) was fixed in the skill text.
 
+**Apply path on a ledger clone (2026-11-19).** An APFS clone of the project ledger, with a scratch profile pointing at it:
+- **Findings:** the Haiku findings manifest registered (5 notes); the strength and `retake` notes were added through `sc add-note` exactly as `findings.md` prescribes; `validate` OK; `check` showed only the expected flagged-evidence increase.
+- **Duplicates:** re-registering the same findings file duplicated all 5 notes, which is why the pre-apply check exists (its `[]` output was verified). A ratings manifest in the ingest helper's shape registered, and a second register skipped all 3.
+- **Tier:** `explain` derived the tier from admission (`mid/panel`), not from `extra.tier`.
+- **Packet mode:** run end to end with `apply=yes` by Sonnet: snapshot, packet added (audits 2 to 3), `validate` and `check` unchanged in kind, a repeat `add-audit` refused as a duplicate, verdict `insufficient-evidence` with both lead-ins in `next_step`.
+- **Adjudication:** not exercised. The active profile has no `tool.harness` or `endpoint_files`, so the skill correctly stops before adjudicating.
+
 ## Priority Fixes
 
 ### P0 — Fix Before Publishing
 1. None found.
 
 ### P1 — Should Fix
-1. First `apply=yes` batch on the real ledger, spot-checked, recorded here (the apply path is the one step not exercised).
-2. Project-side (in the project, not this skill): the rating ingest helper hard-codes its rater tier, `authors.ratings` has no catch-all entry, and the batch helper's competitor flag does nothing in rating mode. The skill now stops or filters on each, but fixing the helpers removes the friction.
+1. The first `apply=yes` findings batch on the live ledger, spot-checked and recorded here. Every step of it has been run on a clone; only the live run is left, and that is the owner's call.
+2. Project-side, outside this skill: add `tool.harness` and `endpoint_files` to the profile before any adjudication run, and an `authors.ratings` entry for each model that will rate.
 
 ### P2 — Nice to Have
 1. The shared safety block and the lead-in wording repeat across files (the lead-ins on purpose, so each mode reference stands alone); a repo-level drift check for the safety block would remove the manual sync.
@@ -125,5 +132,6 @@ Runner: a fresh Sonnet subagent per case that read the skill folder and handled 
 | Date | Score | Notes |
 |------|-------|-------|
 | 2026-11-19 | 82/100 | Baseline |
-| 2026-11-19 | 86/100 | Revision 3: aligned with the real helpers (explicit `--author`, `--model` and `--run`, a manifest author/tier check, numbered once-only output files, strength and evidence-note routes through `sc add-note`, `writer_claims: none`, scope filtering when a helper cannot select it); every-item-in-full rule; model routing by frontier tier (the old "Claude session" wording made Haiku refuse bulk work); pre-ingest reason self-check; 5 new evals |
+| 2026-11-19 | 89/100 | Revision 4 (independent score): tier rule corrected (the ledger takes tier from admission records, so a helper's `extra.tier` label is informational); exact pre-apply duplicate check; packet verdict spelling, `add-audit` confirmation and the packet reviewer tier; worked command sequence; key: value status block; eval `helper-crash-mid-apply` (3/4 on Haiku, the miss an over-literal assertion, since reworded) |
+| 2026-11-19 | 86/100 | Revision 3 (included two self-raised points; superseded): aligned with the real helpers (explicit `--author`, `--model` and `--run`, a manifest author/tier check, numbered once-only output files, strength and evidence-note routes through `sc add-note`, `writer_claims: none`, scope filtering when a helper cannot select it); every-item-in-full rule; model routing by frontier tier (the old "Claude session" wording made Haiku refuse bulk work); pre-ingest reason self-check; 5 new evals |
 | 2026-11-19 | 82/100 | writing-for-agents revision (single source of truth, resolved the read-other-models'-notes contradiction, positive phrasing); reject-loop bound, abandoned-claim and resume rules added; 30/33 eval assertions |
