@@ -17,7 +17,7 @@ allowed-tools:
   - Grep
   - Bash
 metadata:
-  version: "2.2.0"
+  version: "2.3.0"
 ---
 
 
@@ -74,6 +74,7 @@ The invoker names the mode, the scope (home app, competitors, or a list), the ca
 4. Loop with the profile's batch helper until the session cap or an empty batch:
    - Flags as the helper's usage gives them (typically `--audit`, a home-app or `--competitors` flag, `--own-only`, `--author`, `--limit`, `--offset`); the limit is the mode's batch size or the cap still left, whichever is smaller. A helper that cannot select the scope in this mode: filter its output to the scope, and count remaining frames from the filtered list.
    - Write batch `<n>` to its own file; for each item open the image, read the case task, and write findings or ratings into `<session>/<mode>-out-<n>.json`.
+   - **Few turns.** Every turn resends the whole session, images included, so a session's cost is about turns times context. Open a batch's images together in one turn, chain each step's commands with `&&` (checker, dry run and the pre-apply listing in one call; apply, validate and check in one more), and write each output file once.
    - `check_output.py` (rule 13), then the ingest helper as a dry run; fix rejects, at most two fix-and-rerun rounds per batch, after which the remaining rejects go under "Not done". Add `--apply` only if allowed.
 5. Spot-check, then correct by superseding notes or re-rating (fairness reference).
 6. `sc validate` and `sc check --all`; compare with the counts from step 3 (`check` ends with a `Data-quality issues:` summary line of counts by kind; compare that line). Write the status file ([handback.md](references/handback.md)), with the registered or dry-run manifest as the second artifact and everything not done listed. Release the claim.
