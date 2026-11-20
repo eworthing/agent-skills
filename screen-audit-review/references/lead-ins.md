@@ -11,7 +11,7 @@ A judgment without the way up is not useful, and a confident number on thin evid
    - Order them by gain, largest first. A rating puts the estimated gain in points, estimated from the rubric's anchors and caps, never from a new scale.
    - Name the part each change lifts (clarity, speed, safety, or the rubric's own parts).
    - End with what a perfect score needs, if that is more than the list.
-2. **`To be sure of this:`** follows whenever the judgment rests on what the frame cannot show: store art, mid-transition, no playing state, tier C or D, scouts only, no device capture.
+2. **`To be sure of this:`** follows whenever the judgment rests on what the frame cannot show: store art, mid-transition, no playing state, tier C or D, no device capture, and for a packet verdict also a verdict-carrying capture resting on scouts only (who rated is never a reason on a single rating).
    - Name the capture, state and device that would settle it.
    - Say which way the judgment could move: a score up, down or both; a finding dropped or worse; a verdict flipped.
    - Every `question` finding, and every `tradeoff` or `insufficient-evidence` verdict, carries it.
