@@ -6,16 +6,16 @@ A finding is a specific, checkable thing you can see in one frame, stored as a n
 
 ## Batch loop
 
-Commands come from the profile's `helpers`; flags below are the usual ones. If the profile's helper documents different flags, use those.
+Commands come from the profile's `helpers`; flags below are the usual ones. The helper's own usage line and header win wherever they differ (its flag for the home app may carry the app's name), and every author or model flag names you (SKILL.md Step 0 item 2).
 
 1. `sc check --all`; note the counts. With `apply=yes`, `sc snapshot` and note the path.
-2. Build a batch: `<helpers.batch> --audit [--home | --competitors] [--own-only] --limit <batch_size> > <session>/audit-batch.json`. The helper skips frames that already carry an audit note. `--own-only` restricts to frames the same auditor family has not covered, for a same-auditor pass.
-3. For each item: open the image, read the case `task` text, look at the whole image, then write 1 to 5 findings.
-4. Write `<session>/audit-out.json`, a JSON array and nothing else:
+2. Build batch `<n>`: `<helpers.batch> --audit [<home-app flag> | --competitors] [--own-only] --author <your model ID> --limit <findings batch size> > <session>/audit-batch-<n>.json`. The helper skips frames that already carry an audit note. `--own-only` is for a same-auditor pass; read in the helper's usage whose audits it skips, since it may key on one auditor tag rather than yours. If it does not key on yours, stop and ask the invoker which frames the pass should cover. A plain coverage pass needs no `--own-only`: the batch then skips frames any auditor has covered, which is what a coverage pass wants.
+3. For each item: open the image, read the case `task` text, look at the whole image, then write 1 to 5 findings. Every item gets its own finding set, written out in full.
+4. Write `<session>/findings-out-<n>.json`, a JSON array and nothing else, one object per batch item:
    `[{"capture_id": "<id>", "findings": [{"kind": "...", "severity": "...", "tag": "...", "text": "...", "evidence": "..."}]}]`
-   Copy `capture_id` exactly from the batch.
-5. Dry run: `<helpers.ingest_findings> <session>/audit-out.json`. It validates and prints what it would add. Fix every reject and rerun.
-6. Add `--apply` only when the invoker wrote `apply=yes` for this run. It takes a snapshot, then registers; the next batch skips the audited frames.
+   Copy `capture_id` exactly from the batch. Count the objects against the batch items before ingesting; the counts match.
+5. Dry run: `<helpers.ingest_findings> <session>/findings-out-<n>.json --author <your model ID>`. It validates and prints what it would add; open the manifest it wrote and confirm the author and auditor tag on the first note. Fix every reject and rerun, at most two rounds.
+6. Add `--apply` only when the invoker wrote `apply=yes` for this run, once per output file. It takes a snapshot, then registers; the next batch skips the audited frames. Record each applied file name in the status file, so no file is applied twice.
 7. Without apply, the batch would repeat, so move on with `--offset 0,8,16,...` (a new offset per batch) and list the manifest paths in the status file.
 8. Stop at the session cap (`session_caps.findings_frames`) or an empty batch.
 
@@ -29,7 +29,7 @@ Commands come from the profile's `helpers`; flags below are the usual ones. If t
 | `text` | 15 to 350 characters in your own words: name the element, the problem and why it matters for the task |
 | `evidence` | up to 150 characters: text copied exactly from the screen, or the element you point to (for example the header text, or "red square left of the volume control") |
 
-Count: 1 to 5 findings per frame, at most 2 of kind `observation`.
+Count: 1 to 5 findings per frame, strengths included, at most 2 of kind `observation`. A frame whose only finding is a strength is left out of the batch output file; its strength goes to the strengths file (below), so the count of output objects plus strength-only frames equals the batch items.
 
 ### Kinds
 
@@ -37,17 +37,21 @@ Count: 1 to 5 findings per frame, at most 2 of kind `observation`.
 - `observation`: a notable fact or a strength.
 - `question`: something you cannot judge from this frame; say which other frame would settle it.
 
-**How the ledger stores them.** A design problem in the app is not an evidence defect. The ingest helper stores it as kind `observation` with the tag `design-defect`. Kind `defect` in the ledger is reserved for problems with the capture itself (the wrong case, a mid-transition frame, a frame identical to another), and it flags the capture as questionable evidence. Write your design problems as `defect` in the batch output and let the helper store them; hand-register a ledger `defect` note only for an evidence problem. For an evidence problem, add a ledger `defect` note with a tag such as `wrong-case` or `retake` as the README describes.
+**How the ledger stores them.** A design problem in the app is not an evidence defect. The ingest helper stores it as kind `observation` with the tag `design-defect`. Kind `defect` in the ledger is reserved for problems with the capture itself (the wrong case, a mid-transition frame, a frame identical to another), and it flags the capture as questionable evidence. Write your design problems as `defect` in the batch output and let the helper store them; hand-register a ledger `defect` note only for an evidence problem. For an evidence problem, write it to `<session>/evidence-notes-<n>.json` as `[{"capture_id": ..., "tag": "wrong-case" or "retake", "text": ...}]` and leave it out of the batch output. Under `apply=yes` register each with `sc add-note --author <your model ID> --author-kind agent --kind defect --capture <id> --tag <tag> --tag <your auditor tag> --text "<text>"`; under `apply=no` list the file in the status file as staged.
 
 ### Strengths
 
-A strength is kind `observation` with the tag `strength` and no facet tag, because a facet tag on a strength is counted as a defect of that facet in later tallies. A clean screen gets one observation naming its strongest point, with `strength`. If the helper in the profile still forces a facet tag, report that in the status file and do not work around it by inventing a defect.
+A strength is kind `observation` with the tag `strength` and no facet tag, because a facet tag on a strength is counted as a defect of that facet in later tallies. A clean screen gets one observation naming its strongest point, with `strength`.
+
+An ingest helper that checks tags against the rubric vocabulary rejects `strength` (it is not a facet), and one that adds a facet tag to every note mislabels it. Either way, keep strengths out of the batch output file and write them to `<session>/strengths-<n>.json` as `[{"capture_id": ..., "text": ..., "evidence": ...}]`, with the same evidence rule as any finding (visible text quoted exactly). Under `apply=yes`, after the batch applies, register each with the CLI, which accepts any lowercase tag:
+`sc add-note --author <your model ID> --author-kind agent --kind observation --capture <id> --tag strength --tag <your auditor tag> --text "<text> Evidence: <evidence>"`
+Under `apply=no`, list the file in the status file as staged. A neutral `observation` (a notable fact, such as instruction-like text in the image) that no rubric tag fits takes the same route, with the auditor tag only. Count strengths separately in the status file. Never give a strength a facet tag to get it past a helper.
 
 ## Say how to fix it, and how sure you are
 
 A defect that names no remedy is not much use. The finding has no field for it, so the remedy goes inside `text` under fixed lead-ins that can be found by search, using only the existing tags and fields.
 
-1. **`To raise this:`** ends every `defect`. Name the concrete screen change: what to move, resize, relabel, add or remove. Never "improve contrast". Say which facet it lifts (the tag already names the problem; add the rubric's part, such as clarity, speed or safety, when a rating pass will score the same frame). When one frame has several defects, write them largest gain first, high severity before low.
+1. **`To raise this:`** closes the text of every `defect` you write (a helper may append the evidence after it when it stores the note). Name the concrete screen change: what to move, resize, relabel, add or remove. Never "improve contrast". Say which facet it lifts (the tag already names the problem; add the rubric's part, such as clarity, speed or safety, when a rating pass will score the same frame). When one frame has several defects, write them largest gain first, high severity before low.
 2. **`To be sure of this:`** ends every `question`, and any defect whose judgment rests on what the frame cannot show (store art, mid-transition, no playing state, tier C or D, no device capture). Name the capture, state and device that would settle it, and say whether the finding could be dropped, or get worse, once it exists.
 3. A strength needs neither lead-in; it needs the `strength` tag only.
 
@@ -61,7 +65,7 @@ Worked example, evidence gap (placeholder names):
 
 ## What to leave out
 
-Every finding must be visible in this frame. No generic praise or advice ("improve contrast"): say where. The exclusions and frame-state rules are in the tool README, in the section on rulings, and apply here as they do to ratings. In short, do not report:
+Every finding must be visible in this frame. No generic praise or advice ("improve contrast"): say where. The exclusions and frame-state rules are the README's rulings (search the README for "ruling"; they sit with the screen-ratings sections), and apply here as they do to ratings. In short, do not report:
 
 - device scale, empty space or grey toggles on tier C or D frames (an on-Mac run, store art);
 - sample or demo data (generic track names, placeholder copy);
@@ -79,7 +83,7 @@ For the home app, judge its own screen. For a simulator or fixture frame (tier B
 
 - One finding per frame per issue. Judge the frame first; then read its open notes (`sc list-notes --capture <id> --open`, or the batch item's context field) and drop any finding of yours that restates one. Other models' scores in that field wait until your findings are written ([fairness](fairness-and-verification.md)).
 - Quote visible text exactly, with its capitalisation and punctuation.
-- Every note you register carries the auditor tag from the profile and your real model ID as `author`; the ingest helper adds both when the profile's `authors.findings` is set. If it does not, stop and report.
+- Every note you register carries the auditor tag from the profile and your real model ID as `author` (SKILL.md rule 1). A helper that cannot take your author, or derives the wrong auditor tag from it, is a stop-and-report before any `--apply`.
 - Not sure whether something is visible? Look again at the edges and zoom a crop before writing it. If you still cannot tell, write a `question`.
 
 ## Done when

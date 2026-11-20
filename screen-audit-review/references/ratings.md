@@ -16,7 +16,7 @@ Run the profile's batch helper in anchors mode (`<helpers.batch> --anchors > <se
 
 ## Calibration
 
-1. `<helpers.batch> --set calibration --limit 10 > <session>/calib.json`; rate every item as below; write `<session>/calib-out.json`.
+1. `<helpers.batch> --set calibration --author <your model ID> --limit 10 > <session>/calib.json`; rate every item as below; write `<session>/calib-out.json`. A set that comes back short (the helper drops screens you already rated) is rated as returned; report its size, and if it falls below the report's minimum, report that and stop.
 2. `<helpers.calib_report> <session>/calib-out.json`. If it says FAIL, stop: write the report to the status file and do not rate further.
 3. If it passes, ingest the calibration batch as a dry run (or applied under `apply=yes`) with the run name the profile gives. Report both outputs.
 
@@ -24,10 +24,10 @@ Run the profile's batch helper in anchors mode (`<helpers.batch> --anchors > <se
 
 Repeat until the batch helper returns nothing or `session_caps.rating_frames` is reached:
 
-1. `<helpers.batch> --limit <batch_size> > <session>/batch.json`. The helper skips captures you already rated.
+1. `<helpers.batch> --author <your model ID> --limit <rating batch size> > <session>/rating-batch-<n>.json`. The helper skips captures that author already rated; without your author it skips another model's.
 2. For each item, open the image first and look at the whole of it; read the `task` and the `profile` (live or setup). Answer in the order the README gives: checks if the route uses them, frame state (`complete` or `partial`), tags (only from the rubric, only what you can point to), dimension scores, the overall score, the reason.
-3. Write `<session>/batch-out.json`, a JSON array with one object per item and `capture_id` copied exactly.
-4. Ingest as a dry run (`<helpers.ingest_ratings> <session>/batch-out.json --run <run name>`); read the output; fix only rejected items and rerun them. Add `--apply` only under `apply=yes`.
+3. Write `<session>/rating-out-<n>.json`, a JSON array with one complete object per batch item, `capture_id` copied exactly, and exactly the fields the ingest helper's usage line lists (typically the overall score, each part score, frame state, tags and reason). Before ingesting, check the file: one complete object per batch item; in every reason the `To raise this:` gains are in descending order, and every `To be sure of this:` names a capture, a state and a device and says whether the score could move up, down or both. Fix any reason that fails before the dry run.
+4. Ingest as a dry run (`<helpers.ingest_ratings> <session>/rating-out-<n>.json --author <your model ID> --model <your model ID> --run <run name>`); read the output and the manifest it wrote (author, model, run and tier on the first rating are yours; a tier the helper fixes that does not match your role is a stop-and-report before `--apply`, SKILL.md rule 1); fix only rejected items and rerun them, at most two rounds. Add `--apply` only under `apply=yes`, once per output file.
 5. If the helper refuses a batch because every score is equal, you are not rating: re-open the images and rate again. Never pad scores to get past the check.
 
 ## Rules specific to ratings
@@ -43,7 +43,7 @@ Repeat until the batch helper returns nothing or `session_caps.rating_frames` is
 
 ## Say how to raise the score, and how sure it is
 
-A score without the way up is not useful. The tool has no field for it, so it goes in the rating's `reason`, under fixed lead-ins that can be found by search, using only existing fields and tags. Keep it out of `todo` and `question` notes: an open one flags the capture as questionable evidence. If the reason limit (400 characters from an agent in the harness prompts, 500 in the README) cannot hold it, shorten the wording first; only then register the rest as an `observation` note on the capture with `sc add-note`, starting with the same lead-in.
+A score without the way up is not useful. The tool has no field for it, so it goes in the rating's `reason`, under fixed lead-ins that can be found by search, using only existing fields and tags. Keep it out of `todo` and `question` notes: an open one flags the capture as questionable evidence. Keep every reason within 400 characters even where a tool allows more: an ingest helper may cut a longer reason silently, and the cut lands on the lead-ins at its end. If 400 cannot hold it, shorten the wording first; only then register the rest as an `observation` note on the capture with `sc add-note`, starting with the same lead-in.
 
 1. **`To raise this:`** for every score below the top of the scale. Name concrete screen changes (what to move, resize, relabel, add or remove), never "improve contrast". Order them by score gain, largest first, put the estimated gain in points, and name the part (clarity, speed, safety, or the rubric's own parts) each change lifts. End with what a perfect score needs, if that is more than the list.
 2. **`To be sure of this:`** only when the score is uncertain because of what the frame cannot show (store art, mid-transition, no playing state, tier C or D, no device capture). Name the capture, state and device that would settle it, and say whether the score could move up, down or both. Never hide a low-confidence score behind a confident number.

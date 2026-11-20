@@ -13,6 +13,10 @@ Name: the invoker's `status=<file>`, else `out-status-<mode>.txt` in the session
 | Frames reviewed | counts by group: home app, competitors (or the scope's own groups) |
 | Frames remaining | re-run the batch helper with a large limit and count; give the number |
 | Added | findings or ratings added (applied) or staged (dry run) |
+| Strengths | a line of its own, never folded into Added: count, route used (batch helper or `sc add-note`), applied or staged |
+| Author check | the `author` and auditor tag seen on the first record of each dry-run manifest |
+| Applied files | each output file applied, once each |
+| Writer claim | claimed and released, or `none` with the invoker's confirmation that no other writer ran |
 | Rejected | count, and why each class was rejected |
 | Top tags | the three most common tags in what you wrote |
 | Spot-check | "spot-checked k of n frames, m findings corrected" and the IDs of corrections |
@@ -34,7 +38,7 @@ A pass is incomplete when any of these fail; fix them, or list the item under "N
 - Every score or verdict resting on missing evidence (store art, mid-transition, no playing state, tier D, no device capture) also carries `To be sure of this:` with the capture, state and device that would settle it, and whether the score could move up or down.
 - Every top score has one line saying why nothing would improve it.
 - Every `defect` finding ends with `To raise this:` and every `question` finding names the frame that would settle it.
-- Every packet finding has both lead-ins in `reason` or `next_step` where they apply.
+- Every packet finding whose verdict is `insufficient-evidence` or `tradeoff`, or whose evidence is tier B, C or D, has `To be sure of this:` in `next_step` (capture, state and device), and `To raise this:` in `next_step` wherever a better screen is possible; `reason` carries the tier letters.
 
 Report in the file: "lead-ins present on k of n scores below top" (count by search for the lead-ins in what you wrote).
 
