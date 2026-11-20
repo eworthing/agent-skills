@@ -17,8 +17,8 @@ Run the profile's batch helper in anchors mode (`<helpers.batch> --anchors > <se
 ## Calibration
 
 1. `<helpers.batch> --set calibration --author <your author ID> --limit 10 > <session>/calib.json`; rate every item as below; write `<session>/calib-out.json` in the ingest helper's rating shape (its usage line lists the fields), so the same file serves the report and a later ingest. A calibration set drawn mostly from tier C or D frames gets `To be sure of this:` on those reasons like any other rating; keep each within 400 characters. A set that comes back short (the helper drops screens you already rated) is rated as returned; report its size, and if it falls below the report's minimum, report that and stop.
-2. `<helpers.calib_report> <session>/calib-out.json`. If it says FAIL, stop: write the report to the status file and do not rate further.
-3. If it passes, ingest the calibration batch as a dry run (or applied under `apply=yes`) with the run name the profile gives. Report both outputs.
+2. `<helpers.calib_report> <session>/calib-out.json`. It compares your scores with reference scores it reads itself; you never open those. If it says FAIL, stop: write the report to the status file and do not rate further.
+3. A calibration-only run ends here, at the report. Otherwise, if it passes, ingest the calibration batch as a dry run (or applied under `apply=yes`) with the run name the profile gives. Report both outputs.
 
 ## Batch loop
 
