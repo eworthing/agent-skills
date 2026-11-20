@@ -37,7 +37,7 @@ Count: 1 to 5 findings per frame, at most 2 of kind `observation`.
 - `observation`: a notable fact or a strength.
 - `question`: something you cannot judge from this frame; say which other frame would settle it.
 
-**How the ledger stores them.** A design problem in the app is not an evidence defect. The ingest helper stores it as kind `observation` with the tag `design-defect`. Kind `defect` in the ledger is reserved for problems with the capture itself (the wrong case, a mid-transition frame, a frame identical to another), and it flags the capture as questionable evidence. Write your design problems as `defect` in the batch output; do not hand-register ledger `defect` notes for design problems. For an evidence problem, add a ledger `defect` note with a tag such as `wrong-case` or `retake` as the README describes.
+**How the ledger stores them.** A design problem in the app is not an evidence defect. The ingest helper stores it as kind `observation` with the tag `design-defect`. Kind `defect` in the ledger is reserved for problems with the capture itself (the wrong case, a mid-transition frame, a frame identical to another), and it flags the capture as questionable evidence. Write your design problems as `defect` in the batch output and let the helper store them; hand-register a ledger `defect` note only for an evidence problem. For an evidence problem, add a ledger `defect` note with a tag such as `wrong-case` or `retake` as the README describes.
 
 ### Strengths
 
@@ -45,13 +45,13 @@ A strength is kind `observation` with the tag `strength` and no facet tag, becau
 
 ## Say how to fix it, and how sure you are
 
-A defect that names no remedy is not much use. The finding has no field for it and no schema change is assumed, so the remedy goes inside `text` under fixed lead-ins that can be found by search. Do not invent tags or fields.
+A defect that names no remedy is not much use. The finding has no field for it, so the remedy goes inside `text` under fixed lead-ins that can be found by search, using only the existing tags and fields.
 
 1. **`To raise this:`** ends every `defect`. Name the concrete screen change: what to move, resize, relabel, add or remove. Never "improve contrast". Say which facet it lifts (the tag already names the problem; add the rubric's part, such as clarity, speed or safety, when a rating pass will score the same frame). When one frame has several defects, write them largest gain first, high severity before low.
 2. **`To be sure of this:`** ends every `question`, and any defect whose judgment rests on what the frame cannot show (store art, mid-transition, no playing state, tier C or D, no device capture). Name the capture, state and device that would settle it, and say whether the finding could be dropped, or get worse, once it exists.
 3. A strength needs neither lead-in; it needs the `strength` tag only.
 
-The `text` limit is 350 characters, so keep the problem to one clause and the remedy to one or two changes. If the remedy needs more, shorten the problem; do not drop the lead-in.
+The `text` limit is 350 characters, so keep the problem to one clause and the remedy to one or two changes. If the remedy needs more, shorten the problem and keep the lead-in.
 
 Worked example, design change (placeholder names):
 `<app> / <case>`, kind `defect`, severity `medium`, tag from the rubric list, evidence "Stop" icon beside "Delete". Text: "Stop is a small icon next to Delete, so a rushed tap can hit the wrong one. To raise this: make Stop a full-width bar at the bottom (safety); move Delete behind a long-press (safety)."
@@ -77,8 +77,7 @@ For the home app, judge its own screen. For a simulator or fixture frame (tier B
 
 ## Discipline
 
-- One finding per frame per issue. Before writing, read the frame's open notes (`sc list-notes --capture <id> --open`, or the batch item's context field) and do not restate one.
-- In a same-auditor pass, do not read or copy other models' notes or scores. A batch context field showing other scores is for orientation only.
+- One finding per frame per issue. Judge the frame first; then read its open notes (`sc list-notes --capture <id> --open`, or the batch item's context field) and drop any finding of yours that restates one. Other models' scores in that field wait until your findings are written ([fairness](fairness-and-verification.md)).
 - Quote visible text exactly, with its capitalisation and punctuation.
 - Every note you register carries the auditor tag from the profile and your real model ID as `author`; the ingest helper adds both when the profile's `authors.findings` is set. If it does not, stop and report.
 - Not sure whether something is visible? Look again at the edges and zoom a crop before writing it. If you still cannot tell, write a `question`.

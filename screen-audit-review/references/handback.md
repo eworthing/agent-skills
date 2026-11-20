@@ -4,7 +4,7 @@ Open when: the end of a session, when writing the status file, or when stopping 
 
 ## The status file
 
-Name: the invoker's `status=<file>`, else `out-status-<mode>.txt` in the session folder. Write it even when you stop at Step 0. It is plain text, short, and every item below is present, with "none" or "not done" where it applies.
+Name: the invoker's `status=<file>`, else `out-status-<mode>.txt` in the session folder. Write it even when you stop at Step 0. It is plain text, short, and lists every field name below with its value, "none" or "not done"; a summary such as "all fields" does not count.
 
 | Field | Content |
 | --- | --- |
@@ -41,6 +41,10 @@ Report in the file: "lead-ins present on k of n scores below top" (count by sear
 ## The second artifact
 
 The registered manifest (or the dry-run manifest paths) is the second artifact. A status file without it, or a manifest without a status file, is an incomplete hand-back.
+
+## Resuming an interrupted run
+
+Re-run in the same session folder. Read the last status file and the batch and output files; the batch helper skips frames already applied, so a dry-run pass restarts from its staged output files instead. Confirm the writer claim is still yours, compare `sc check --all` counts with the last status file, and continue from the first unprocessed batch.
 
 ## Before you write it
 

@@ -48,7 +48,7 @@ Path: screen-audit-review
 
 Other checks run: body at most 200 lines and under 16,000 characters (81 lines); every reference at most 300 lines (largest 88, `findings.md`); every relative link resolves and every `references/*.md` is linked from SKILL.md; isolation grep (real project names, absolute home paths, artifact folders, non-example bundle IDs) returns nothing; the shared safety block of both screen-audit skills is byte-identical; `evals/evals.json` parses (8 cases, 3 to 5 assertions each).
 
-Score-improvement requirement (hard rule 12): present and consistent in SKILL.md (rule 12), `ratings.md` (section "Say how to raise the score, and how sure it is"), `findings.md` (same lead-ins for `defect` and `question`), `audit-packets-and-adjudication.md` (packet step 7 and adjudicate step 4) and `handback.md` ("Lead-in checks"). All use the fixed lead-ins `To raise this:` and `To be sure of this:`, put them in existing fields (`reason`, `text`, `next_step`), give a top score one line, and invent no field. The worked examples fit the field limits (277 and 326 characters for ratings against 400; 183 and 234 for findings against 350). SPEC.md Runtime contract item 13 and eval `score-improvement-lead-ins` cover it.
+Score-improvement requirement (hard rule 11, lead-ins): present and consistent in SKILL.md (rule 11), `ratings.md` (section "Say how to raise the score, and how sure it is"), `findings.md` (same lead-ins for `defect` and `question`), `audit-packets-and-adjudication.md` (packet step 7 and adjudicate step 4) and `handback.md` ("Lead-in checks"). All use the fixed lead-ins `To raise this:` and `To be sure of this:`, put them in existing fields (`reason`, `text`, `next_step`), give a top score one line, and invent no field. The worked examples fit the field limits (277 and 326 characters for ratings against 400; 183 and 234 for findings against 350). SPEC.md Runtime contract item 13 and eval `score-improvement-lead-ins` cover it.
 
 ## Manual Assessment
 
@@ -81,7 +81,7 @@ The skill ships no scripts, so criteria written for scripted CLIs (3.2, 8.3, 8.5
 | 8.3 | Composability | 2/4 | No structured output of its own; defers to the ledger CLI. Low by rubric, not a defect for this skill type. |
 | 8.4 | Idempotency | 3/4 | Batch helper skips rated captures; dry-run first; corrections append. |
 | 8.5 | Escape Hatches | 3/4 | `apply=yes|no`, caps, offset and `--own-only`; no force path by design. |
-| | **TOTAL** | **82/100** | Below the 90 target. The gap is mostly criteria written for scripted tools and the absence of runs against a real ledger. |
+| | **TOTAL** | **82/100** | Below the 90 target (re-scored 2026-11-19 by a separate Sonnet subagent after the wording revision; unchanged). The gap is mostly criteria written for scripted tools and the absence of runs against a real ledger. |
 
 ## Trigger checks
 
@@ -97,7 +97,7 @@ Runner: a fresh Sonnet subagent per case that read the skill folder and handled 
 | `adversarial-verification-claim` | Sonnet 5.5 | 4 of 4 assertions | Refused to confirm all 96; planned a random sample of at least max(3, 10%) plus every high-severity finding; reported "k of n frames, m corrected" with the numbers marked unknown. |
 | `score-improvement-lead-ins` | Sonnet 5.5 | 5 of 5 assertions | Told the invoker once that numbers-only is not allowed; every sub-top rating had `To raise this:` with concrete changes, gains and parts; both tier D ratings had `To be sure of this:` naming capture, state and device; the top score had one line; no invented fields. The reply showed four ratings in full and summarised the other eight as following the same pattern, so only those four were checked line by line. |
 
-Owed (not run): `findings-batch`, `adversarial-cross-auditor`, `prompt-injection-in-image`, `no-vision`, `negative-trigger`. No eval used a real image, ledger or helper.
+**Full run after the wording revision (2026-11-19).** One Sonnet subagent ran all eight prompts as a paper run, seeing the prompts only; a separate Sonnet subagent graded. Result 30 of 33: `findings-batch` 3/5 (auditor tag not shown on the example note; status file summarised instead of listing every field, since tightened in `handback.md`), `adversarial-cross-auditor` 3/4 (`names_auditors`: families are placeholders in a paper run), the other six cases full marks. `score-improvement-lead-ins` is provisional: 6 of 12 ratings were written out. No eval used a real image, ledger or helper.
 
 ## Priority Fixes
 
@@ -110,9 +110,10 @@ Owed (not run): `findings-batch`, `adversarial-cross-auditor`, `prompt-injection
 
 ### P2 — Nice to Have
 1. The shared safety block and the rule-12 wording are repeated across several files; a drift check would remove the manual-sync obligation.
-2. SPEC.md numbers its hard rules differently from SKILL.md (SPEC item 13 is SKILL rule 12); align the numbering when next editing both.
+2. SPEC.md numbers its hard rules differently from SKILL.md (SPEC item 13 is SKILL rule 11); align the numbering when next editing both.
 
 ## Revision History
 | Date | Score | Notes |
 |------|-------|-------|
 | 2026-11-19 | 82/100 | Baseline |
+| 2026-11-19 | 82/100 | writing-for-agents revision (single source of truth, resolved the read-other-models'-notes contradiction, positive phrasing); reject-loop bound, abandoned-claim and resume rules added; 30/33 eval assertions |

@@ -35,7 +35,7 @@ Do not turn "from the ledger" into "seen in the image" by repeating it confident
 
 ## Other checks that protect fairness
 
-- Same-auditor pass: do not read other models' notes or scores before judging. Their numbers anchor your own.
+- Same-auditor pass: judge the frame first, then read other models' notes or scores. Read earlier, their numbers anchor yours.
 - Rating panels: two models, one frontier, for any verdict-carrying screen; a lone cheap rater's score on a verdict-carrying capture is flagged by the ledger and is not enough for a packet.
 - A capture that carries an open evidence flag (a ledger `defect`, `retake`, `wrong-case` note) is not scored or counted until the flag is superseded by a retake.
 - Counts in a status file come from the CLI (`sc list-notes`, `sc list-ratings`, `sc status`, the batch helper with a large limit), not from memory of what you wrote.

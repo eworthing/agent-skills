@@ -2,7 +2,7 @@
 
 Open when: the mode is `rating` (1 to 10 scores per capture, v1 or v2).
 
-The scale, anchors, profiles, caps, the frame-state rules and the rulings live in the tool README section "Screen ratings" and in the rubric file, both named in the profile. Read them at the start of the session. Do not copy the anchors into a note, a prompt or your reasoning as a new scale, and do not paraphrase them into your own wording of the scale.
+The scale, anchors, profiles, caps, the frame-state rules and the rulings live in the tool README section "Screen ratings" and in the rubric file, both named in the profile. Read them at the start of the session and work from the files themselves: cite an anchor by its own words, so the scale stays the rubric's and never drifts into a paraphrase.
 
 ## Setup
 
@@ -40,11 +40,10 @@ Repeat until the batch helper returns nothing or `session_caps.rating_frames` is
 - **Tier C and D frames are provisional.** Device scale, empty space and store framing never move the score.
 - **Withdrawals** use `score: null`, never an edit and never a delete. Parts are not allowed with a null score.
 - **Humans and agents are never averaged together.** Do not add, mix or reconcile an owner's rating into yours.
-- **Do not read other models' scores** before rating when the pass is same-auditor.
 
 ## Say how to raise the score, and how sure it is
 
-A score without the way up is not useful. The tool has no field for it, so no schema change is assumed: it goes in the rating's `reason`, under fixed lead-ins that can be found by search. Do not invent ledger fields or tags. Do not use a `todo` or `question` note for it: an open one flags the capture as questionable evidence. If the reason limit (400 characters from an agent in the harness prompts, 500 in the README) cannot hold it, shorten the wording first; only then register the rest as an `observation` note on the capture with `sc add-note`, starting with the same lead-in.
+A score without the way up is not useful. The tool has no field for it, so it goes in the rating's `reason`, under fixed lead-ins that can be found by search, using only existing fields and tags. Keep it out of `todo` and `question` notes: an open one flags the capture as questionable evidence. If the reason limit (400 characters from an agent in the harness prompts, 500 in the README) cannot hold it, shorten the wording first; only then register the rest as an `observation` note on the capture with `sc add-note`, starting with the same lead-in.
 
 1. **`To raise this:`** for every score below the top of the scale. Name concrete screen changes (what to move, resize, relabel, add or remove), never "improve contrast". Order them by score gain, largest first, put the estimated gain in points, and name the part (clarity, speed, safety, or the rubric's own parts) each change lifts. End with what a perfect score needs, if that is more than the list.
 2. **`To be sure of this:`** only when the score is uncertain because of what the frame cannot show (store art, mid-transition, no playing state, tier C or D, no device capture). Name the capture, state and device that would settle it, and say whether the score could move up, down or both. Never hide a low-confidence score behind a confident number.

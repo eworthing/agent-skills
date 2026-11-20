@@ -6,9 +6,7 @@ The project keeps one Markdown profile with a single fenced YAML block. The capt
 
 ## Discovery order
 
-1. `profile=<path>` in the request.
-2. The environment variable `SCREEN_AUDIT_PROFILE`.
-3. A search of the current repository for `*screen-audit-agent-profile*.md`, skipping hidden artifact-output folders, `node_modules/`, `.build/` and `DerivedData/`. Exactly one hit is used; none or several: stop and ask.
+The order and the stop rule are in SKILL.md, Step 0 item 1.
 
 ## Fields
 
