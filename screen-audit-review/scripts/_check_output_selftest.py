@@ -27,14 +27,24 @@ DEFECT = {
     "evidence": "Final Count…",
 }
 REASON = "Clear board. To raise this: label the icons (+1, clarity)."
-STATUS = "\n".join(f"{k}: 1" for k in co.STATUS_KEYS)
+STATUS = "\n".join(
+    f"{k}: {'yes' if k in ('apply', 'validate_ok') else '3'}" for k in co.STATUS_KEYS
+)
 
 
 def run(tmp: Path, *argv: str) -> tuple[int, str]:
-    buf = io.StringIO()
-    with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(io.StringIO()):
+    """Run the checker; return its exit code and stdout plus stderr."""
+    out, err = io.StringIO(), io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
         code = co.main(list(argv))
-    return code, buf.getvalue()
+    return code, out.getvalue() + err.getvalue()
+
+
+def run_stdout(tmp: Path, *argv: str) -> tuple[int, str]:
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+        code = co.main(list(argv))
+    return code, out.getvalue()
 
 
 def write(tmp: Path, name: str, data: object) -> str:
@@ -116,10 +126,23 @@ def main() -> int:
         code, out = run(tmp, "ratings", batch, good_r, "--verbose")
         if out.count("ok ") != 2 or "(2 ratings, scores 7 to 7)" not in out:
             failures.append("verbose: expected two ok lines and the summary")
-        code, out = run(tmp, "--json", "ratings", batch, good_r)
+        bad_status = STATUS.replace("apply: yes", "apply: maybe").replace(
+            "rejected: 3", "rejected: none"
+        )
+        out = run(tmp, "status", write(tmp, "st3.txt", bad_status))[1]
+        if "apply must be yes or no" not in out or "rejected must give a number" not in out:
+            failures.append("status values: bad apply or count not reported")
+        code, out = run_stdout(tmp, "--json", "ratings", batch, bad_r)
+        problems = json.loads(out)["problems"]
+        if not problems or not all(p.get("fix") for p in problems):
+            failures.append("json problems: each needs a message and a fix")
+        code, out = run_stdout(tmp, "--json", "ratings", write(tmp, "nb.json", [{"x": 1}]), good_r)
+        if code != 2 or json.loads(out).get("ok") is not False:
+            failures.append("json input error: expected one JSON object and exit 2")
+        code, out = run_stdout(tmp, "--json", "ratings", batch, good_r)
         if code != 0 or json.loads(out).get("ok") is not True:
             failures.append("json output: expected ok true")
-        code, out = run(tmp, "ratings", batch, bad_r, "--quiet")
+        code, out = run_stdout(tmp, "ratings", batch, bad_r, "--quiet")
         if out.count("\n") != 1:
             failures.append("quiet: expected one line")
 

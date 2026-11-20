@@ -16,6 +16,8 @@ Open when: a run stops, a check fails, or a helper rejects something. Each row n
 
 ## check_output.py
 
+Each `FAIL` line goes to stderr with its fix after `->`; `--json` gives each problem a `message` and a `fix`.
+
 | Message | Next action |
 | --- | --- |
 | `batch item(s) not rated` / `have no findings, strength or evidence note` | Write the missing items in full (rule 10); never summarise |
@@ -28,6 +30,8 @@ Open when: a run stops, a check fails, or a helper rejects something. Each row n
 | `already rated` / `already registered under your author` | The file, or that item, was applied before: skip it |
 | `remove created_at` | Delete the field; the tools add it |
 | Exit 2 (`unreadable`, `not JSON`, `expected a JSON array`) | Fix the file itself: valid JSON, an array of objects |
+| `status key ... must be yes or no` / `must give a number (or n/a)` | Start the value with the word or number; any explanation may follow it |
+| Exit 2 `rows without a capture_id` | The batch file is damaged: rebuild it with the batch helper |
 
 ## Ingest and ledger
 

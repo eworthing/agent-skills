@@ -18,6 +18,7 @@ import argparse
 import json
 import sys
 from collections import Counter
+from dataclasses import dataclass, field
 from pathlib import Path
 
 RAISE = "To raise this:"
@@ -40,6 +41,42 @@ STATUS_KEYS = (
     "new_warning_kinds",
     "not_done_count",
 )
+
+
+FIXES = (
+    ("not rated", "write the missing items in full (SKILL.md rule 10)"),
+    ("have no findings", "write the missing items in full (SKILL.md rule 10)"),
+    ("not in the batch", "copy capture_id exactly from the batch file"),
+    ("repeated", "merge the records into one per capture"),
+    ("without 'To", "add the lead-in (references/lead-ins.md)"),
+    ("characters", "shorten the problem clause and keep the lead-ins"),
+    ("strengths file", "move it to strengths-<n>.json (references/findings.md, Strengths)"),
+    ("every score is equal", "re-open the images and rate again; never pad"),
+    ("already", "applied before: skip this file or item"),
+    ("created_at", "delete the field; the tools add it"),
+    ("must be", "fix the field's value or type"),
+    (
+        "status key",
+        "write every key in the status file's key: value block (references/handback.md)",
+    ),
+)
+
+
+def fix_for(message: str) -> str:
+    return next(
+        (fix for needle, fix in FIXES if needle in message), "see references/troubleshooting.md"
+    )
+
+
+@dataclass
+class Result:
+    problems: list[str]
+    summary: str = ""
+    passed_ids: list[str] = field(default_factory=list)
+
+
+def normalise(text: str) -> str:
+    return " ".join(text.split()).casefold()
 
 
 class InputError(Exception):
@@ -85,7 +122,10 @@ def batch_ids(path: str) -> list[str]:
     rows = records(load_array(path, "batch"), "batch", problems)
     if problems:
         raise InputError(f"batch {path}: " + "; ".join(problems))
-    return [str(r["capture_id"]) for r in rows if "capture_id" in r]
+    lacking = [str(n) for n, r in enumerate(rows, 1) if not isinstance(r.get("capture_id"), str)]
+    if lacking:
+        raise InputError(f"batch {path}: rows without a capture_id: {', '.join(lacking)}")
+    return [r["capture_id"] for r in rows]
 
 
 def id_problems(
@@ -161,12 +201,11 @@ def check_finding(where: str, f: object, args: argparse.Namespace) -> list[str]:
     return out
 
 
-def check_findings(args: argparse.Namespace) -> list[str]:
+def check_findings(args: argparse.Namespace) -> Result:
     batch = batch_ids(args.batch)
     problems: list[str] = []
     out = records(load_array(args.output, "findings"), "findings", problems)
     ids = capture_ids(out, "findings", problems)
-    args.passed_ids = ids
     problems += id_problems(batch, ids, "findings")
     covered = set(ids)
     for extra, label in ((args.strengths, "strengths"), (args.evidence, "evidence")):
@@ -192,22 +231,26 @@ def check_findings(args: argparse.Namespace) -> list[str]:
         for i, f in enumerate(findings, 1):
             problems += check_finding(f"{cid} finding {i}", f, args)
             text = str(f.get("text", "")) if isinstance(f, dict) else ""
-            if text and any(
-                record_capture(e) == cid and text[:80] in str(e.get("text", "")) for e in existing
+            want = normalise(text)
+            if want and any(
+                record_capture(e) == cid and want in normalise(str(e.get("text", "")))
+                for e in existing
             ):
                 problems.append(
                     f"{cid} finding {i}: already registered under your author; applying would duplicate it"
                 )
-    args.summary = f"{len(out)} captures, {sum(len(o.get('findings') or []) for o in out)} findings"
-    return problems
+    return Result(
+        problems,
+        f"{len(out)} captures, {sum(len(o.get('findings') or []) for o in out)} findings",
+        ids,
+    )
 
 
-def check_ratings(args: argparse.Namespace) -> list[str]:
+def check_ratings(args: argparse.Namespace) -> Result:
     batch = batch_ids(args.batch)
     problems: list[str] = []
     out = records(load_array(args.output, "ratings"), "ratings", problems)
     ids = capture_ids(out, "ratings", problems)
-    args.passed_ids = ids
     already = {record_capture(e) for e in existing_records(args.existing)}
     dup = [c for c in ids if c in already]
     if dup:
@@ -244,15 +287,11 @@ def check_ratings(args: argparse.Namespace) -> list[str]:
             problems.append(f"{cid}: score below the top without '{RAISE}'")
     if len(scores) >= 8 and len(set(scores)) == 1:
         problems.append("every score is equal: re-open the images and rate again")
-    args.summary = (
-        f"{len(out)} ratings, scores {min(scores)} to {max(scores)}"
-        if scores
-        else f"{len(out)} ratings"
-    )
-    return problems
+    summary = f"{len(out)} ratings" + (f", scores {min(scores)} to {max(scores)}" if scores else "")
+    return Result(problems, summary, ids)
 
 
-def check_status(args: argparse.Namespace) -> list[str]:
+def check_status(args: argparse.Namespace) -> Result:
     found: dict[str, str] = {}
     for line in read_text(args.output).splitlines():
         key, sep, value = line.strip().strip("`").partition(":")
@@ -261,8 +300,23 @@ def check_status(args: argparse.Namespace) -> list[str]:
             found[key] = value.strip()
     problems = [f"status key missing: {k}" for k in STATUS_KEYS if k not in found]
     problems += [f"status key empty: {k}" for k, v in found.items() if not v]
-    args.summary = f"{len(found)} of {len(STATUS_KEYS)} keys"
-    return problems
+    problems += status_value_problems(found)
+    return Result(problems, f"{len(found)} of {len(STATUS_KEYS)} keys")
+
+
+def status_value_problems(found: dict[str, str]) -> list[str]:
+    """Shape checks that every real status file meets: words may follow the value."""
+    out = []
+    first = {k: v.split()[0].strip("(,;").casefold() for k, v in found.items() if v}
+    if "apply" in first and first["apply"] not in {"yes", "no"}:
+        out.append("status key apply must be yes or no")
+    if "validate_ok" in first and first["validate_ok"] not in {"yes", "no", "true", "false", "n/a"}:
+        out.append("status key validate_ok must start with yes, no, true, false or n/a")
+    for key in ("frames_reviewed", "frames_remaining", "rejected", "not_done_count"):
+        value = found.get(key, "")
+        if value and not value.startswith("n/a") and not any(ch.isdigit() for ch in value):
+            out.append(f"status key {key} must give a number (or n/a)")
+    return out
 
 
 def positive_int(value: str) -> int:
@@ -341,39 +395,38 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
-    args.json = getattr(args, "json", False)
-    args.quiet = getattr(args, "quiet", False)
-    args.verbose = getattr(args, "verbose", False)
-    args.summary = ""
-    args.passed_ids = []
+    as_json = getattr(args, "json", False)
+    quiet = getattr(args, "quiet", False)
+    verbose = getattr(args, "verbose", False)
     checks = {"findings": check_findings, "ratings": check_ratings, "status": check_status}
     try:
-        problems = checks[args.kind](args)
+        result = checks[args.kind](args)
     except InputError as exc:
-        if args.json:
+        if as_json:
             print(json.dumps({"ok": False, "kind": args.kind, "error": str(exc)}, indent=1))
-        print(exc, file=sys.stderr)
+        else:
+            print(exc, file=sys.stderr)
         return 2
-    if args.json:
-        result = {
+    problems = result.problems
+    passed = sorted({c for c in result.passed_ids if c and not any(c in p for p in problems)})
+    if as_json:
+        out = {
             "ok": not problems,
             "kind": args.kind,
-            "summary": args.summary,
-            "problems": problems,
+            "summary": result.summary,
+            "passed": passed,
+            "problems": [{"message": p, "fix": fix_for(p)} for p in problems],
         }
-        print(json.dumps(result, indent=1))
-    else:
-        if not args.quiet:
-            for p in problems:
-                print(f"FAIL {p}")
-            if args.verbose and args.kind != "status":
-                passed = sorted(
-                    {c for c in args.passed_ids if c and not any(c in p for p in problems)}
-                )
-                for cid in passed:
-                    print(f"ok {cid}")
-        detail = f" ({args.summary})" if args.summary else ""
-        print(f"{args.kind}: {'OK' if not problems else f'{len(problems)} problem(s)'}{detail}")
+        print(json.dumps(out, indent=1))
+        return 1 if problems else 0
+    if not quiet:
+        for p in problems:
+            print(f"FAIL {p} -> {fix_for(p)}", file=sys.stderr)
+        if verbose:
+            for cid in passed:
+                print(f"ok {cid}")
+    detail = f" ({result.summary})" if result.summary else ""
+    print(f"{args.kind}: {'OK' if not problems else f'{len(problems)} problem(s)'}{detail}")
     return 1 if problems else 0
 
 
