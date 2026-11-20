@@ -48,7 +48,7 @@ The registered manifest (or the dry-run manifest paths) is the second artifact. 
 
 ## Resuming an interrupted run
 
-Re-run in the same session folder. A helper that crashed mid-ingest may or may not have registered: run the pre-apply check for that file before anything else, and treat `[]` as not applied. Read the last status file and the batch and output files; the batch helper skips frames already applied, so a dry-run pass restarts from its staged output files instead. Confirm the writer claim is still yours, compare `sc check --all` counts with the last status file, and continue from the first unprocessed batch.
+Re-run in the same session folder. A helper that crashed or timed out mid-ingest may or may not have registered: run the pre-apply check for that file before anything else, and treat `[]` as not applied. Rerun it once; a second failure of the same file is a stop-and-report. Read the last status file and the batch and output files; the batch helper skips frames already applied, so a dry-run pass restarts from its staged output files instead. Confirm the writer claim is still yours, compare `sc check --all` counts with the last status file, and continue from the first unprocessed batch.
 
 ## Before you write it
 

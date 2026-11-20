@@ -94,4 +94,4 @@ PY
 
 Coverage rows stay in the filtered manifest: a row whose key exists is replaced, so `sc snapshot` first.
 
-Run `sc register --manifest <path> --dry-run` and read every reject. Then `sc snapshot`, then register, then `sc validate` and `sc check --all`, and compare counts with the pre-run numbers.
+For every manifest, follow the registration order in SKILL.md, Workflow steps 5 and 6 (dry run and every reject read, snapshot, register, validate, check).
