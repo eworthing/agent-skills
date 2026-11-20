@@ -81,7 +81,7 @@ For the home app, judge its own screen. For a simulator or fixture frame (tier B
 
 ## Discipline
 
-- One finding per frame per issue per author. Judge the frame first; then read your own author's open notes on it (`sc list-notes --author <your author ID> --capture <id> --open`) and drop any finding that restates one of them. Notes by other authors, including a historical or suspended label, are not coverage: write your full finding set regardless of them. Other models' scores in that field wait until your findings are written ([fairness](fairness-and-verification.md)).
+- One finding per frame per issue per author. Judge the frame first; then read your own author's open notes on it (`sc list-notes --author <your author ID> --capture <id> --open`) and drop any finding that restates one of them. Notes by other authors, including a historical or suspended label, are not coverage: write your full finding set regardless of them. Each frame stands alone: an issue visible on two frames of the same screen (light and dark twins, other layouts) gets its own note on each frame, since counts are per frame. Other models' scores in that field wait until your findings are written ([fairness](fairness-and-verification.md)).
 - Quote visible text exactly, with its capitalisation and punctuation.
 - Every note you register carries the auditor tag from the profile and your author ID (SKILL.md rule 1). A helper that cannot take your author, or derives the wrong auditor tag from it, is a stop-and-report before any `--apply`.
 - Not sure whether something is visible? Look again at the edges and zoom a crop before writing it. If you still cannot tell, write a `question`.
