@@ -12,7 +12,7 @@ The scale, anchors, profiles, caps, the frame-state rules and the rulings live i
 
 ## Anchors study (no ratings written)
 
-Run the profile's batch helper in anchors mode (`<helpers.batch> --anchors > <session>/anchors-out.json`). Open each anchor image, read its reference score and reason, and use them to set your scale. Do not write ratings for anchors. If the first anchor image will not open as pixels, that is the vision failure: `NO_VISION`, stop.
+Run the profile's batch helper in anchors mode (`<helpers.batch> --anchors > <session>/anchors-out.json`). Open each anchor image, read its reference score and reason, and use them to set your scale. Do not write ratings for anchors. Done when every anchor image has been opened; list the anchor IDs you opened in the status file, and re-open any you skipped (a mistyped path counts as skipped) before calibration. If the first anchor image will not open as pixels, that is the vision failure: `NO_VISION`, stop.
 
 ## Calibration
 
@@ -64,7 +64,7 @@ Top score example: "10: task control, state and exit are plain and a wrong tap i
 The rating harness never writes the ledger; it writes a run folder, and `sc register` loads it. The route that keeps an agentic tool in the loop:
 
 1. `python3 <tool.harness> run --endpoint <endpoint file> --project <ledger.project> --set <set> --out <RUN_DIR> --seed <n> --emit-requests <RUN_DIR>` writes one request file per capture and calls no model. Take the harness command and endpoint file from the profile; the endpoint file names an environment variable for a key, never the key.
-2. Answer each request: write the reply text exactly as you would return it, into the `response_file` the request names. A request names neither the capture nor its app.
+2. Answer each request: write the reply text exactly as you would return it, into the `response_file` the request names. Judge from the image and the request text; request file names carry the capture ID, which is a label, not evidence.
 3. `python3 <tool.harness> run --ingest-responses <RUN_DIR>` applies the harness gates, writes `<RUN_DIR>/manifest.json` and `<RUN_DIR>/rejects.jsonl`, and prints what is pending. A reply refused by a retry gate gets a second request (`<id>.a2.json`) with the gate and its detail appended; answer that one.
 4. `sc register --manifest <RUN_DIR>/manifest.json --dry-run`, fix, then register only under `apply=yes` (after `sc snapshot`).
 5. One response alone: `sc rate --v2 response.json --run <RUN_ID> --capture <ID>`.
