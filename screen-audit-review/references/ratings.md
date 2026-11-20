@@ -38,6 +38,7 @@ Repeat until the batch helper returns nothing or `session_caps.rating_frames` is
 - **Rate each screen on its own**, never relative to the others in the batch, and use the full range. Cheap models tend to be too kind to weak screens: a screen with a clear problem belongs where the rubric's anchors and caps put it, not in the middle.
 - **Your score must agree with your checks.** The caps in the rubric (a missing task control, contradictory indicators, no large Stop while sound plays, a gate where the task is picking a result) bind the score. The rubric file lists them; apply them as written.
 - **The number rates the screen, not the evidence.** A blurry, mislabelled or wrong-case capture gets a flagging note (see `findings.md` for the ledger `defect` use), not a low score.
+- **Each frame stands alone.** A score comes from the frame's own pixels. What another frame shows (a later playing state, a twin's footer) never moves this frame's score; it goes under `To be sure of this:` as the capture that would settle it.
 - **The tier comes from the capture, not the helper.** A batch helper's tier label can be lossy (one label for every installed-app frame); read `platform_variant`, `conditions` and the README's evidence-tier table for the frame's real tier.
 - **Tier C and D frames are provisional.** Device scale, empty space and store framing never move the score.
 - **Withdrawals** use `score: null`, never an edit and never a delete. Parts are not allowed with a null score.
