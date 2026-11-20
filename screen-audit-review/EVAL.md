@@ -212,6 +212,24 @@ The scorer spread is about ±3 on the same text. The last two rounds sit at 90 w
 
 Evidence: on the Walkout Mix calibration frame (PLAYING row tag; now-playing card shows ▶ at 0:00), GPT-6.2 Sol, Astra and GPT-6.1 Terra all scored 3, and DeepSeek V4.1 scored 3 on a blind re-look after first missing the ▶. The reference 7 came from plain-prompt runs made before the rubric's caps were applied; it becomes 3, with the reason recorded beside the calibration set. Before comparing 2.x and 3.0.0 averages, list existing notes and ratings that mention cap-misleading or a play button, so frames scored under the old reading are known.
 
+## Proposed for 3.0.0 (rubric is the project's; finalise after the Sonnet audit)
+
+**Platform conformance by device class.** P1 to P4, the minimum text size (H4) and target sizes (X1 to X4) are read against the device class's own idioms, verified against Axiom's HIG references:
+
+| Class | Correct pattern | Never penalise |
+| --- | --- | --- |
+| iPhone (compact) | tab bar, pushed views with Back; 44 x 44 pt targets (28 minimum); 17 pt body | |
+| iPad (regular width) | sidebar or split view, popovers, resizable windows | a sidebar in place of a tab bar |
+| iPhone Duo | outer display compact, inner regular width, still an iPhone app; nothing interactive in the fold or under the inner camera | bar items moved to the side |
+| Mac native | sidebar and window toolbar; menu bar, context menus, shortcuts; 13 pt body; 28 x 28 pt controls (20 minimum); sheets with Cancel leading and the primary action trailing | fewer visible buttons; no tab bar or Back |
+| iPad app on Mac (tier C) | judged as the iPad app | missing Mac conventions |
+
+A screenshot shows the drawn control, not its hit region: target checks judge visible size and the gap between controls (about 12 pt beside bezelled controls, 24 pt beside icon-only ones), never the glyph's pixel box as the hit area.
+
+**Liquid Glass, visible in a still:** glass on content surfaces (cards, list rows) rather than the floating navigation and control layer; glass stacked on glass; Clear glass over busy imagery without a dimming layer.
+
+**Outside the review skill:** Dynamic Type at one accessibility size and Reduce Transparency with Increase Contrast, captured on 4 to 6 representative screens per app (a capture-skill matrix change); VoiceOver labels, motion and haptics belong to a runtime accessibility audit, not to screenshots.
+
 ## Versioning
 
 The version is `metadata.version` in SKILL.md's frontmatter, the single source. Every run records it: the review skill puts it in the run name (`<author>-<mode>-<date>-v<version>`) and the status file's `skill_version`; the capture skill starts each manifest `description` with it. Records made before versioning (before 2026-11-20 midday) carry none; `screen-audit-review/scripts/skill_version.py --at <created_at>` maps any record to the commit then in force.
