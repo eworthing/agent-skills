@@ -25,7 +25,7 @@ Commands come from the profile's `helpers`; flags below are the usual ones. The 
 | --- | --- |
 | `kind` | `defect`, `observation` or `question` (below) |
 | `severity` | `high` (blocks or misleads the task), `medium` (slows the operator or risks a slip), `low` (polish) |
-| `tag` | exactly one tag from the rubric's tag list; the rubric file and README section named in the profile are the only source |
+| `tag` | exactly one tag from the rubric's tag list whose `meaning` (in the rubric file) fits the issue; the rubric file and README section named in the profile are the only source. `misleading-state` means an indicator contradicts the state, not that information is missing. When no tag's meaning fits (for example missing information), record the issue as a neutral observation through the strengths route below, auditor tag only, naming the issue, and list it under "Hard-to-apply rules" so the owner can add a tag |
 | `text` | 15 to 350 characters in your own words: name the element, the problem and why it matters for the task |
 | `evidence` | up to 150 characters: text copied exactly from the screen, or the element you point to (for example the header text, or "red square left of the volume control") |
 
@@ -81,7 +81,7 @@ For the home app, judge its own screen. For a simulator or fixture frame (tier B
 
 ## Discipline
 
-- One finding per frame per issue. Judge the frame first; then read its open notes (`sc list-notes --capture <id> --open`, or the batch item's context field) and drop any finding of yours that restates one. Other models' scores in that field wait until your findings are written ([fairness](fairness-and-verification.md)).
+- One finding per frame per issue per author. Judge the frame first; then read your own author's open notes on it (`sc list-notes --author <your author ID> --capture <id> --open`) and drop any finding that restates one of them. Notes by other authors, including a historical or suspended label, are not coverage: write your full finding set regardless of them. Other models' scores in that field wait until your findings are written ([fairness](fairness-and-verification.md)).
 - Quote visible text exactly, with its capitalisation and punctuation.
 - Every note you register carries the auditor tag from the profile and your author ID (SKILL.md rule 1). A helper that cannot take your author, or derives the wrong auditor tag from it, is a stop-and-report before any `--apply`.
 - Not sure whether something is visible? Look again at the edges and zoom a crop before writing it. If you still cannot tell, write a `question`.

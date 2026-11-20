@@ -51,7 +51,7 @@ The invoker names the mode, the scope (home app, competitors, or a list), the ca
 2. A strength is an `observation` note tagged `strength` plus your auditor tag, and nothing else; a defect or facet tag on a strength counts as a defect in later tallies. When an ingest helper rejects `strength` or adds a facet tag, strengths go through `sc add-note` instead ([findings.md](references/findings.md), Strengths).
 3. Compare apps only within one auditor family ([fairness-and-verification.md](references/fairness-and-verification.md)).
 4. Judge from the image: cite the capture ID on every finding and quote visible text exactly. File names, app names and other models' notes or scores are context, never the basis.
-5. One finding per frame per issue; an open note already on that frame stays the only one for its issue.
+5. One finding per frame per issue **per author**: never restate an open note of your own author ID. Another author's note on the same issue is a separate opinion (corroboration counts auditor families), so write your own full finding set regardless of what other authors, and any historical or suspended label, already noted.
 6. Snapshot before bulk registration (the ingest helper does it under `--apply`; otherwise `sc snapshot`). Everything is append-only: corrections use `supersedes` or `resolves`, withdrawals use a `null` score, anything removed from a working file is archived under `<session>/archive/`.
 7. After every ledger-changing step run `sc validate` and `sc check --all`, and report the counts.
 8. Spot-check a sample against the images and say how many; "verified" names only frames you re-opened.
