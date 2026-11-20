@@ -25,3 +25,19 @@ Open this when a capture looks wrong, a run stalls, or registration rejects. Eac
 | Capture of a case the app cannot do | Feature missing on this platform, build or orientation | Close the row `unavailable` with evidence, or `out-of-scope` with the reason; never leave it silent |
 | Session interrupted (crash of the agent, lost shell, cap hit mid-pass) | Run ended before registration | Resume in the same session folder: read `session-log.md`, list files in `originals/` with no log line, run the pixel checks on those instead of recapturing, then continue the plan from the first row with neither a verified frame nor a disposition. Re-run the dry run before registering; if part of a manifest was already registered, filter it first (recipe in [manifest-and-naming.md](manifest-and-naming.md), "Resuming after a partial register") |
 | Helper named in the profile does not exist | Profile out of date or helper never committed | Treat the channel as unavailable, record the blocker, and do not write helper or test code yourself |
+
+## Registration rejects
+
+Messages as the ledger CLI prints them (`register --dry-run` names the capture number or ID first). The CLI's own `--help` and README stay the authority.
+
+| Message | Fix |
+| --- | --- |
+| `invalid or existing capture ID: '<id>'` | The ID breaks the profile pattern or is already registered. A retake gets a new ID; a partly registered manifest is filtered first ([manifest-and-naming.md](manifest-and-naming.md), "Resuming after a partial register") |
+| `manifest capture <n>: no image at <path>` | Image paths resolve against the manifest's folder; fix the path, not the file |
+| `manifest capture <n> needs metadata and image` | The entry lacks one of the two keys |
+| `asset outside approved root: <path>` | The image resolves outside `ledger.asset_root` (a symlink counts by its target); copy the original inside the asset root |
+| `installed or fixture capture needs layout_variant, capture_build, captured_at and os` | Add the missing metadata fields |
+| `appearance must be light, dark or unspecified` | Use one of the three, read from the pixels |
+| `crop must be x,y,width,height in source pixels` / `crop exceeds original bounds` | Recompute the crop in original pixels, inside the image |
+| `crop_intent must be one of ...` | Use `bare-screen`, `window-with-title-bar` or `store-art-bezel` |
+
