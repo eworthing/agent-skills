@@ -37,7 +37,7 @@ Image paths resolve against the manifest's directory. `crop` is `[x, y, width, h
 | `evidence_kind` | Required; `installed-app`, `fixture`, `public-still`, `official-demo`, `archived-simulator` |
 | `capture_build` | Required; app version and build from the device or plist; `unknown` only with a reason |
 | `os` | Installed and fixture captures; the OS of the device that rendered the frame |
-| `layout_variant` | Installed and fixture captures; ledger spelling; `iPad-on-Mac ...` or `iPhone-on-Mac ...` for on-Mac runs |
+| `layout_variant` | Installed and fixture captures; ledger spelling; `iPad-on-Mac ...` or `iPhone-on-Mac ...` for on-Mac runs. It carries what the review reads the device class from (the class decides which navigation patterns are correct, and the review never takes it from the pixels), each as a suffix after a comma: an iPad window that is not full screen adds `Split View 70%`, `Split View 50%`, `Split View 33%`, `Slide Over` or `Stage Manager window`; an iPhone Duo frame keeps `cover display, closed` or `inner display, open` and adds `Split View leading half` or `Split View trailing half` when split, and `partly folded` for a part-folded pose; an iPad or iPhone app on a Mac ends `wide`, `narrow` or `fixed`. A frame with none of these is read as full screen; one that needs a suffix and lacks it is judged without its platform checks |
 | `platform_variant` | Required for on-Mac runs: `iPad app on Mac (Designed for iPad)` or `iPhone app on Mac (Designed for iPhone)` |
 | `captured_at` | ISO 8601 with UTC offset, the real capture time (file time). Never invent one |
 | `title` | One line naming the visible state, quoting a visible label |

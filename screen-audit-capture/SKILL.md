@@ -18,7 +18,7 @@ allowed-tools:
   - Grep
   - Bash
 metadata:
-  version: "1.0.1"
+  version: "1.1.0"
 ---
 
 # Screen Audit Capture
@@ -53,7 +53,7 @@ Full shared block, authorisation record and prompt decision table: [references/s
 ## Capture hard rules
 
 1. **Native size.** Simulator and device captures at native backing pixels; iPad-on-Mac windows at the profile's device-size points. A frame whose pixel size is outside the profile's expected set is refused and logged.
-2. **Every requested variant ends with a disposition.** Light and dark, both orientations, where the matrix asks; a missing variant is `blocked`, `unavailable`, or `equivalent` with a representative capture ID.
+2. **Every requested variant ends with a disposition.** Light and dark, both orientations, where the matrix asks; a missing variant is `blocked`, `unavailable`, or `equivalent` with a representative capture ID. A live case (the profile's live cases: a board, playback or queue) plans a row with sound playing beside the idle row, where the channel can play disposable content: a still of an idle console cannot show whether Stop is there, so the review leaves that check unjudged. An accessibility pass, when the matrix asks for one, is 4 to 6 representative screens per app at one accessibility text size, then with Reduce Transparency and Increase Contrast on; the settings are switched as rule 3 says for appearance, and `conditions` names each one, so a rater can tell such a frame from a default one.
 3. **Appearance is set explicitly and read from the pixels.** Profile-listed simulators via `simctl ui`; the app's own appearance setting where it has one; device or Mac system appearance by the owner, or by you under an `authorizations` entry, by the profile's `appearance_control` route. Automatic is neither Light nor Dark: set the mode, confirm it at every batch, restore what you found ([references/session-setup.md](references/session-setup.md)).
 4. **Label on-Mac captures as non-native** (`platform_variant`, `layout_variant`, a NOT NATIVE note) and keep a coverage row open for the real-device recapture.
 5. **Store listings are tier D** `public-still` evidence: valid, always labelled, counted apart from device captures.

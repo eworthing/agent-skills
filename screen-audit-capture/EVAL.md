@@ -231,5 +231,6 @@ Bump on every change that ships: **major** when a change can move scores or find
 
 | Version | Date | Commit | What |
 | --- | --- | --- | --- |
-| 1.0.1 | 2026-11-20 | (this commit) | `pixels_per_point`: omit for Mirroring windows (2 was the Mac's scale, not the phone's: about 15% off on measured text) and iPhone apps on a Mac; the Duo is 3x on both displays. |
+| 1.1.0 | 2026-11-20 | (this commit) | `layout_variant` suffixes for what review 3.0.0 reads the device class from (iPad Split View share, Slide Over, Stage Manager; Duo split half and partly folded; on-Mac wide, narrow or fixed). Live cases plan a playing-state row beside the idle one (an idle still leaves the Stop check unjudged). Accessibility pass as a matrix row: 4 to 6 screens per app at one accessibility text size and with Reduce Transparency plus Increase Contrast, named in `conditions` (review 3.0.0 leaves these to captures, since a default still cannot show them). |
+| 1.0.1 | 2026-11-20 | 5d6e02f | `pixels_per_point`: omit for Mirroring windows (2 was the Mac's scale, not the phone's: about 15% off on measured text) and iPhone apps on a Mac; the Duo is 3x on both displays. |
 | 1.0.0 | 2026-11-20 | 6d614e3 | First versioned release. Everything before it is "unversioned" and dated by commit. |
