@@ -40,6 +40,12 @@ def main(argv: list[str] | None = None) -> int:
     if not args.at:
         print(version_of((SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")))
         return 0
+    if not re.search(r"(Z|[+-]\d\d:?\d\d)$", args.at.strip()):
+        print(
+            "--at needs a UTC offset (Z or +hh:mm), as ledger created_at values carry",
+            file=sys.stderr,
+        )
+        return 2
     try:
         commit = git("log", "-1", f"--before={args.at}", "--format=%h %cI %s", "--", ".").strip()
     except (subprocess.CalledProcessError, FileNotFoundError) as exc:

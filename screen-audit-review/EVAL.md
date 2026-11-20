@@ -210,4 +210,5 @@ Bump on every change that ships: **major** when a change can move scores or find
 
 | Version | Date | Commit | What |
 | --- | --- | --- | --- |
-| 2.0.0 | 2026-11-20 | (this commit) | First versioned release. Everything before it is "unversioned" and dated by commit. |
+| 2.1.0 | 2026-11-20 | (this commit) | Strength and evidence notes go through `sc add-note --record` with `extra.run` and `extra.skill_version`, so every note is self-describing; `skill_version.py --at` refuses a time without a UTC offset. |
+| 2.0.0 | 2026-11-20 | 6d614e3 | First versioned release. Everything before it is "unversioned" and dated by commit. |
