@@ -210,5 +210,6 @@ Bump on every change that ships: **major** when a change can move scores or find
 
 | Version | Date | Commit | What |
 | --- | --- | --- | --- |
-| 2.1.0 | 2026-11-20 | (this commit) | Strength and evidence notes go through `sc add-note --record` with `extra.run` and `extra.skill_version`, so every note is self-describing; `skill_version.py --at` refuses a time without a UTC offset. |
+| 2.2.0 | 2026-11-20 | (this commit) | Withdraws the untested rating rule from 1872f45 (role-agreement and "polish never lowers a score" in ratings.md): two 20-frame runs showed it lifts scores about half a point on hard and typical frames. Rating judgment is again exactly what R1 to R14 used (gap 0.33, 9 of 9 within 1 on the shared stratified frames). The role line stays in findings mode. No ledger ratings were made under 2.0.0 or 2.1.0. |
+| 2.1.0 | 2026-11-20 | 872f2da | Strength and evidence notes go through `sc add-note --record` with `extra.run` and `extra.skill_version`, so every note is self-describing; `skill_version.py --at` refuses a time without a UTC offset. |
 | 2.0.0 | 2026-11-20 | 6d614e3 | First versioned release. Everything before it is "unversioned" and dated by commit. |
