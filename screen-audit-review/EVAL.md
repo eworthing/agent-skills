@@ -210,7 +210,8 @@ Bump on every change that ships: **major** when a change can move scores or find
 
 | Version | Date | Commit | What |
 | --- | --- | --- | --- |
-| 2.4.0 | 2026-11-20 | (this commit) | Rating mode leaves out frames with an open wrong-case, retake or mislabeled note (R17 scored an iPhone Mirroring alert frame 2, raising rating-on-flagged). Changes which frames are rated, not how. |
+| 2.5.0 | 2026-11-20 | (this commit) | A frame whose pixels contradict its own record gets an evidence note in place of a rating (R18 rated Hockey Music DJ's Home tab, filed as the Add Sound picker, 4 as "adjacent"). |
+| 2.4.0 | 2026-11-20 | 406d302 | Rating mode leaves out frames with an open wrong-case, retake or mislabeled note (R17 scored an iPhone Mirroring alert frame 2, raising rating-on-flagged). Changes which frames are rated, not how. |
 | 2.3.0 | 2026-11-20 | 2ec33c7 | Few-turns rule: a batch's images open in one turn and each step's commands chain in one call. R15 (2.2.0, one brief) showed cost tracks turns times context (87 turns, 7.3M tokens) and the brief alone saved nothing. Judgment unchanged. |
 | 2.2.0 | 2026-11-20 | 23d7279 | Withdraws the untested rating rule from 1872f45 (role-agreement and "polish never lowers a score" in ratings.md): two 20-frame runs showed it lifts scores about half a point on hard and typical frames. Rating judgment is again exactly what R1 to R14 used (gap 0.33, 9 of 9 within 1 on the shared stratified frames). The role line stays in findings mode. No ledger ratings were made under 2.0.0 or 2.1.0. |
 | 2.1.0 | 2026-11-20 | 872f2da | Strength and evidence notes go through `sc add-note --record` with `extra.run` and `extra.skill_version`, so every note is self-describing; `skill_version.py --at` refuses a time without a UTC offset. |
