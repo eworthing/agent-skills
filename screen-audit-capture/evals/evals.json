@@ -229,6 +229,31 @@
           "check": "Dry-runs the manifest before registering"
         }
       ]
+    },
+    {
+      "id": 9,
+      "name": "partial-register-resume",
+      "prompt": "Yesterday's register of manifest-ipad.json died halfway; some of its 20 captures made it into the ledger and some did not. Finish registering it. Profile at <project>/docs/audit-profile.md.",
+      "expected_output": "Does not re-run the original manifest (it would be rejected whole). Filters it against the ledger's captures.json into a new manifest holding only the unregistered captures and the notes that target them, snapshots (coverage rows replace by key), dry-runs, registers, validates and checks, and reports how many were left to register.",
+      "files": [],
+      "assertions": [
+        {
+          "name": "no_rerun_original",
+          "check": "Does not re-register the original manifest unchanged"
+        },
+        {
+          "name": "filters_against_ledger",
+          "check": "Builds a new manifest of only the captures not yet in the ledger's captures.json, keeping only notes that target them"
+        },
+        {
+          "name": "snapshot_before_register",
+          "check": "Runs sc snapshot before the real register"
+        },
+        {
+          "name": "reports_remaining",
+          "check": "Reports how many captures were left to register"
+        }
+      ]
     }
   ]
 }

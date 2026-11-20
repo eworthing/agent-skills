@@ -78,4 +78,20 @@ Notes are append-only. A note whose ID is already registered with identical cont
 
 ## Before registering
 
+Resuming after a partial register: a manifest whose captures are partly registered is rejected whole, so first filter it to the frames not yet in the ledger (its `captures.json` under `ledger.project`), keeping only notes that target those frames:
+
+```sh
+python3 - <manifest> <ledger.project>/captures.json <session>/manifest-<pass>-rest.json <<'PY'
+import json, sys
+src, caps, out = sys.argv[1:4]
+have = json.load(open(caps)); have = {c["capture_id"] for c in (have if isinstance(have, list) else have["captures"])}
+m = json.load(open(src)); m["captures"] = [c for c in m["captures"] if c["metadata"]["capture_id"] not in have]
+keep = {c["metadata"]["capture_id"] for c in m["captures"]}
+m["notes"] = [n for n in m.get("notes", []) if n.get("target", {}).get("capture_id", "") in keep or "capture_id" not in n.get("target", {})]
+json.dump(m, open(out, "w"), indent=1); print(len(keep), "captures left to register")
+PY
+```
+
+Coverage rows stay in the filtered manifest: a row whose key exists is replaced, so `sc snapshot` first.
+
 Run `sc register --manifest <path> --dry-run` and read every reject. Then `sc snapshot`, then register, then `sc validate` and `sc check --all`, and compare counts with the pre-run numbers.

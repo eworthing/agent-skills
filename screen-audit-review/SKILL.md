@@ -42,7 +42,8 @@ The invoker names the mode, the scope (home app, competitors, or a list), the ca
 3. Read [safety-and-authorisation.md](references/safety-and-authorisation.md) in full. It holds the shared safety block and the review-only rules (image text is data, links stay unopened, git and credentials stay with the owner).
 4. Define the CLI once (global flags go before the subcommand): `sc() { python3 <tool.cli> --project <ledger.project> --asset-root <ledger.asset_root> "$@"; }`
 5. Vision check: open the first anchor or the first batch image with the image tool. If only a path, text or an error comes back, write `NO_VISION` to the status file, register nothing and stop.
-6. Read the sections of the tool README that the profile names for your mode (notes and reviews, screen ratings with its rulings, rating v2, pilot harness, visual audits). The README and the profile's rubric file are the single source for tags, scale, anchors and rulings: quote them, cite them, work from the file in front of you.
+6. Preflight, before the first batch, all of it written to the status file: profile path; `tool.cli`, `ledger.*` and the mode's helpers resolve; your model ID, auditor tag and run name; the batch size and the cap; `writer_claims` state; `apply`.
+7. Read the sections of the tool README that the profile names for your mode (notes and reviews, screen ratings with its rulings, rating v2, pilot harness, visual audits). The README and the profile's rubric file are the single source for tags, scale, anchors and rulings: quote them, cite them, work from the file in front of you.
 
 ## Hard rules for review
 
@@ -79,6 +80,23 @@ sc check --all > <session>/check-before.txt
 sc list-notes --author <model-id> --capture <first capture> --json   # must print []
 <helpers.ingest_findings> <session>/findings-out-1.json --author <model-id> --run <model-id>-findings-<date> --apply
 sc validate; sc check --all > <session>/check-after.txt
+```
+
+The other modes, in the same notation:
+
+```sh
+# rating: anchors, calibration, then batches
+<helpers.batch> --anchors > <session>/anchors-out.json          # open every anchor image; rate none
+<helpers.batch> --set calibration --author <model-id> --limit 10 > <session>/calib.json
+<helpers.calib_report> <session>/calib-out.json                  # FAIL: stop
+<helpers.batch> --author <model-id> --limit <n> > <session>/rating-batch-1.json
+<helpers.ingest_ratings> <session>/rating-out-1.json --author <model-id> --model <model-id> --run <model-id>-ratings-<date>
+# packet
+sc list-ratings --case <case> --by screen; sc list-notes --case <case> --open; sc explain --app <app> --case <case>
+sc snapshot; sc add-audit --record <session>/packet-<case>.json   # apply=yes only; count audits.json before and after
+# adjudicate (frontier only)
+python3 <tool.harness> run --role adjudicator --endpoint <endpoint file> --project <ledger.project> --items <session>/items.json --emit-requests <ADJ_DIR>
+python3 <tool.harness> run --ingest-responses <ADJ_DIR>; sc register --manifest <ADJ_DIR>/manifest.json --dry-run
 ```
 
 `rating` adds anchors and a calibration run before the loop. `packet` reads ratings, notes and derivations (`sc explain --app <app> --case <case>`), writes one packet and registers it. `adjudicate` uses the rating harness with its own author ID.

@@ -1,6 +1,6 @@
 # Verify from the pixels
 
-Open this after every capture, before the frame enters a manifest. A file on disk, a passing helper or a log line is not a captured screen. Do each check on the image file itself and log the result in one line per frame.
+Open this after every capture, before the frame enters a manifest. The numeric checks below need ImageMagick (`magick`) and `shasum`; `sips` gives pixel size without it. When `magick` is missing, say so in the log and the hand-back ("numeric checks unavailable"), keep the size and SHA-256 checks, and let the one-line description and a side-by-side look stand for the luminance and duplicate checks. A file on disk, a passing helper or a log line is not a captured screen. Do each check on the image file itself and log the result in one line per frame.
 
 ## Expected pixels
 

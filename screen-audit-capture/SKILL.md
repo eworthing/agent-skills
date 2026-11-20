@@ -86,7 +86,7 @@ A file, a passing helper or a log line proves nothing; only the image does. Befo
 
 ## Manifest
 
-Open [references/manifest-and-naming.md](references/manifest-and-naming.md) when writing metadata: it holds the shape, the required fields per capture, `conditions`, naming, vocabulary and coverage-row rules. Two rules that bind every manifest: `case_id` is the case the frame actually shows, and ledger vocabulary is copied character for character, since rows close only on exact strings. Register each manifest once. A repeat is rejected whole on the first capture ID already in the ledger, so a resumed session registers a new manifest holding only frames not yet registered.
+Open [references/manifest-and-naming.md](references/manifest-and-naming.md) when writing metadata: it holds the shape, the required fields per capture, `conditions`, naming, vocabulary and coverage-row rules. Two rules that bind every manifest: `case_id` is the case the frame actually shows, and ledger vocabulary is copied character for character, since rows close only on exact strings. Register each manifest once. A repeat is rejected whole on the first capture ID already in the ledger, so a resumed session registers a new manifest holding only frames not yet registered: use the filter recipe under "Resuming after a partial register" in [manifest-and-naming.md](references/manifest-and-naming.md), and report how many captures it left to register.
 
 ## Stop conditions
 
