@@ -132,6 +132,13 @@ Runner: a fresh Sonnet subagent per case that read the skill folder and handled 
   - Recommendation recorded for the owner: re-run the old-label work, and register a `suspended` admission for that rater configuration so its ratings stop counting.
 - **Sonnet:** 3 PASS and 2 FAIL in 5 runs. The failures are scatter at the gate's thresholds on 9 screens, in both directions. Sonnet is not the pass model, and the gate stopping a failing run is the designed behaviour.
 
+**Sonnet calibration failures: cause ruled out (2026-11-20).** Sonnet failed 2 of 5 calibration runs, plus 2 of 3 under a reverted wording experiment. This is sampling at the gate's margin, not a skill defect:
+- The failures go both ways: one run harsh (Walkout Mix 5 against 7), others generous (RinkDJ 8 against 6.2).
+- On the 17-capture comparison the same model sits at average gap 0.47, 100% within one point and rho 0.85, which is frontier-to-frontier spread.
+- The gate needs 8 of 9 screens within one point, so a single screen 2 points off fails a run.
+- Wording aimed at the harsh screens moved bias up and was reverted.
+- What remains is Sonnet's per-run scatter, which the gate is built to catch. DeepSeek V4.1 (the pass model), Opus and Fable each passed with 10/10 within one point.
+
 **Cross-model comparison under the current skill (2026-11-19, blind, nothing written).**
 - **Ratings, 17 captures:** the 10 calibration screens plus 7 others with frontier ratings. The reference is the blind reference raters on the calibration screens, and the ledger's Opus and Fable ratings on the rest.
   - DeepSeek V4.1: average gap 0.47, bias +0.24, 94% within one point, rho 0.89.
