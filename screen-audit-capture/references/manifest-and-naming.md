@@ -43,7 +43,7 @@ Image paths resolve against the manifest's directory. `crop` is `[x, y, width, h
 | `title` | One line naming the visible state, quoting a visible label |
 | `source`, `destination` | Where the flow started and where its result goes; `Not applicable (<reason>)` when none |
 | `conditions` | Channel, driver (XCUITest helper, Mirroring, computer use), rotation applied, covers dismissed, account and fixture state, authorisations granted for this run, "No owner interaction" or what the owner did, window points and pixels for Mac |
-| `pixels_per_point` | The device's scale from the profile: 3 for 3x phones (some smaller iPhones are 2x); 2 for iPad, Retina Mac windows and Mirroring windows; omit for store art |
+| `pixels_per_point` | Image pixels per point of the UI shown: 3 for 3x phones (the iPhone Duo is 3x on both displays; some smaller iPhones are 2x); 2 for iPad and Retina Mac windows; omit for store art, for iPhone Mirroring windows (the window is Mac pixels showing the phone scaled, so 2 per Mac point is not the phone's scale: about 2.3 px per phone point on a 902 px window) and for iPhone apps on a Mac. A wrong value silently shifts every measured text size |
 | `crop_intent` | `bare-screen`, `window-with-title-bar` or `store-art-bezel` |
 | `comparison` | `[{case_id, grade, reason}]`; grade is `exact`, `partial` or `adjacent`, with a reason |
 | `original_url` | HTTPS listing asset URL, public stills only |

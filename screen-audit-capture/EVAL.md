@@ -231,4 +231,5 @@ Bump on every change that ships: **major** when a change can move scores or find
 
 | Version | Date | Commit | What |
 | --- | --- | --- | --- |
-| 1.0.0 | 2026-11-20 | (this commit) | First versioned release. Everything before it is "unversioned" and dated by commit. |
+| 1.0.1 | 2026-11-20 | (this commit) | `pixels_per_point`: omit for Mirroring windows (2 was the Mac's scale, not the phone's: about 15% off on measured text) and iPhone apps on a Mac; the Duo is 3x on both displays. |
+| 1.0.0 | 2026-11-20 | 6d614e3 | First versioned release. Everything before it is "unversioned" and dated by commit. |

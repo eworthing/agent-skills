@@ -240,7 +240,8 @@ Bump on every change that ships: **major** when a change can move scores or find
 
 | Version | Date | Commit | What |
 | --- | --- | --- | --- |
-| 2.5.1 | 2026-11-20 | (this commit) | Crop files are named `<capture_id>-crop-<n>.png` in the session folder, so whether a frame was cropped can be checked. |
+| 2.6.0 | 2026-11-20 | (this commit) | Units: sizes in points from pixels via the capture's scale (Duo 3x, iPad on Mac 1.538, none for store art, Mirroring windows and iPhone apps on a Mac), measured and cropped in file pixels, never compared physically across device classes. Size claims had been eyeballed with no scale given. |
+| 2.5.1 | 2026-11-20 | e4cd38a | Crop files are named `<capture_id>-crop-<n>.png` in the session folder, so whether a frame was cropped can be checked. |
 | 2.5.0 | 2026-11-20 | d8df7d1 | A frame whose pixels contradict its own record gets an evidence note in place of a rating (R18 rated Hockey Music DJ's Home tab, filed as the Add Sound picker, 4 as "adjacent"). |
 | 2.4.0 | 2026-11-20 | 406d302 | Rating mode leaves out frames with an open wrong-case, retake or mislabeled note (R17 scored an iPhone Mirroring alert frame 2, raising rating-on-flagged). Changes which frames are rated, not how. |
 | 2.3.0 | 2026-11-20 | 2ec33c7 | Few-turns rule: a batch's images open in one turn and each step's commands chain in one call. R15 (2.2.0, one brief) showed cost tracks turns times context (87 turns, 7.3M tokens) and the brief alone saved nothing. Judgment unchanged. |
