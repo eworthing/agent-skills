@@ -79,7 +79,7 @@ The skill ships no scripts, so criteria written for scripted CLIs (3.2, 8.3, 8.5
 | 8.3 | Composability | 3/4 | The JSON manifest is the interface (scripted-tool criterion, scored on what instructions offer). |
 | 8.4 | Idempotency | 3/4 | Repeat register refused whole; resume needs a new manifest. |
 | 8.5 | Escape Hatches | 3/4 | `--dry-run`, `profile=`, plan-only; no force path by design. |
-| | **TOTAL** | **90/100** | Median of the independent Sonnet scores on revisions 4 and 5 (91, 92, 91, 90, 89, 89); 89 on the final commit. The rows above are one scorer's full table on revision 4; see Score spread. |
+| | **TOTAL** | **89/100** | Final commit c81f7d1, median of three independent Sonnet scores on it (89, 91, 89), one point under the 90 target. Scores on revisions 4 and 5 ranged 89 to 92. The rows above are one scorer's full table on revision 4; see Score spread. |
 
 ## Trigger checks
 
@@ -102,7 +102,7 @@ Runner: a fresh Sonnet subagent that read the skill folder and handled the promp
 
 ## Score spread and what is left
 
-Every score here is an independent Sonnet subagent reading the skill cold, told to ignore this file. Scores on the last two revisions range from 89 to 92 (median 90.5). The final commit scored 89.
+Every score here is an independent Sonnet subagent reading the skill cold, told to ignore this file. Scores on the last two revisions range from 89 to 92. Three scorers on the final commit gave 89, 91 and 89, so the recorded total is 89, one under the 90 target; the points left are owner-only (a real device run) or need code the skill does not ship.
 
 | Remaining suggestion | Status | Why |
 | --- | --- | --- |
@@ -129,7 +129,7 @@ Every score here is an independent Sonnet subagent reading the skill cold, told 
 | Date | Score | Notes |
 |------|-------|-------|
 | 2026-11-19 | 81/100 | Baseline |
-| 2026-11-19 | 90/100 | Revision 5 (median of independent scores): Mac window-ID recipe and resume filter recipe, each run verbatim; ImageMagick dependency stated; tap retry bound; registration order in one place; evals partial-register-resume, magick-missing, mirroring-not-approved (8/8 after conditional assertions); repo drift check for the shared safety block |
+| 2026-11-19 | 89/100 | Revision 5 (median of three independent scores on the final commit): Mac window-ID recipe and resume filter recipe, each run verbatim; ImageMagick dependency stated; tap retry bound; registration order in one place; evals partial-register-resume, magick-missing, mirroring-not-approved (8/8 after conditional assertions); repo drift check for the shared safety block |
 | 2026-11-19 | 91/100 | Revision 4 (independent score): fixed blocker table, manifest detail moved to its reference, repeat-register rule (confirmed on a ledger clone), `--help` pointer, profile check as a list; evals `repeat-register` and `resume-session` (7/7 on Haiku) |
 | 2026-11-19 | 86/100 | Revision 3: aligned with the real project profile (`writer_claims: none`, `authors.capture: none`, `session_root` as an object), refused-frame logging, system-alert scope, a new `profile-none-fields` eval; 29/30 paper-run assertions |
 | 2026-11-19 | 83/100 | writing-for-agents revision (single source of truth, completion criteria, positive phrasing); tool claims fact-checked against help text and local tests; profile pre-check and resume row added; 23/26 eval assertions |

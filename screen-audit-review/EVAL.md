@@ -116,6 +116,8 @@ Runner: a fresh Sonnet subagent per case that read the skill folder and handled 
 - **Packet mode:** run end to end with `apply=yes` by Sonnet: snapshot, packet added (audits 2 to 3), `validate` and `check` unchanged in kind, a repeat `add-audit` refused as a duplicate, verdict `insufficient-evidence` with both lead-ins in `next_step`.
 - **Adjudication:** not exercised. The active profile has no `tool.harness` or `endpoint_files`, so the skill correctly stops before adjudicating.
 
+**Calibration wording experiment (2026-11-19, reverted).** Two failing Sonnet calibrations (rho 0.68) both scored the Walkout Mix live frame 5 against a reference of 7, stacking a 0:00 still timer and listed improvements into weaknesses. Two lines were added to `ratings.md`: score first, then advise; and a still shows one instant. They fixed that screen (7, 7, 7) but raised scores overall: bias +0.28, +0.50 and +0.72 against +0.39, +0.06, −0.06, +0.06 and +0.39 before. Dugout Dude rose to 5, 5, 5 against a reference of 3.8. The pass rate fell from 3 of 5 to 1 of 3. Both lines were reverted to the measured-better text. Sonnet sits near the gate's thresholds on 9 screens (within-1 needs 8 of 9). The gate stopping a failing run is the designed behaviour, not a defect.
+
 ## Score spread and what is left
 
 Every score here is an independent Sonnet subagent reading the skill cold, told to ignore this file. Scores on the last two revisions range from 89 to 91 (median 90). The final commit scored 90.
