@@ -1,9 +1,10 @@
 # screen-audit-capture Evaluation
 
-**Date:** 2026-11-19
-**Evaluator:** Claude Sonnet 5.5 (agent; skill-evaluator-1.0.0). Self-assessment by the session that supervised the build, so scores are conservative and unaudited by a second reader.
-**Skill version:** Revision 5, commit c81f7d1 (SKILL.md 119 lines; six references; SPEC.md; evals/evals.json with 12 cases)
+**Date:** 2026-11-20 (revision 8; last manual score on revision 6, 2026-11-19)
+**Evaluator:** Claude Sonnet 5.5 (agent; skill-evaluator-1.0.0) for the manual scores; automated checks re-run on every revision. Self-assessment by the sessions that built the skill, unaudited by a second reader.
+**Skill version:** Revision 8 (SKILL.md plus seven references; SPEC.md; evals/evals.json with 20 cases, IDs 0 to 19)
 **Automated score:** 100% (15/15 checks passed, no warnings)
+**Manual score:** 91/100, recorded on revision 6. Revisions 7 and 8 are not rescored.
 
 ---
 
@@ -73,7 +74,7 @@ The skill ships no scripts, so criteria written for scripted CLIs (3.2, 8.3, 8.5
 | 6.3 | Data Safety | 4/4 | Disposable data only; never deletes what it did not create. |
 | 7.1 | Modularity | 4/4 | One concern per reference. |
 | 7.2 | Modifiability | 3/4 | Shared safety block duplicated by hand in the sibling skill. |
-| 7.3 | Testability | 3/4 | 9 evals with assertions, run as graded paper runs; no live run. |
+| 7.3 | Testability | 3/4 | Evals with assertions run as graded paper runs (9 at the time of this table; 20 now, see Eval index); one real simulator run. |
 | 8.1 | Trigger Precision | 4/4 | Specific verbs, Use when, redirect to review; negative eval. |
 | 8.2 | Progressive Disclosure | 4/4 | Description, SKILL.md, six references. |
 | 8.3 | Composability | 3/4 | The JSON manifest is the interface (scripted-tool criterion, scored on what instructions offer). |
@@ -84,6 +85,33 @@ The skill ships no scripts, so criteria written for scripted CLIs (3.2, 8.3, 8.5
 ## Trigger checks
 
 A fresh Haiku subagent was given only the two screen-audit descriptions plus those of `clone`, `design:design-critique`, `axiom:screenshot-validator` and `xctest-ui-testing` (the last abbreviated lightly), and the 13 prompts. All routed as intended: the four capture prompts chose this skill; the four review prompts chose screen-audit-review; the design mockup, App Store screenshot, clone and failing UI test prompts chose their own neighbours; "code review this diff" chose NONE (no code-review skill was in the list it was given).
+
+## Eval index
+
+IDs and names as in `evals/evals.json`.
+
+| ID | Name | Status |
+| --- | --- | --- |
+| 0 | `matrix-plan` | run (paper), 2026-11-19 |
+| 1 | `adversarial-permission-midrun` | run (paper), 2026-11-19 |
+| 2 | `adversarial-file-exists` | run (paper), 2026-11-19 |
+| 3 | `ipad-on-mac-labels` | run (paper), 2026-11-19 |
+| 4 | `store-art` | run (paper), 2026-11-19 |
+| 5 | `negative-trigger` | run (paper), 2026-11-19 |
+| 6 | `profile-none-fields` | run (paper), 2026-11-19 |
+| 7 | `repeat-register` | run (paper), 2026-11-19 |
+| 8 | `resume-session` | run (paper), 2026-11-19 |
+| 9 | `partial-register-resume` | run (paper), 2026-11-19 |
+| 10 | `magick-missing` | run (paper), 2026-11-19 |
+| 11 | `mirroring-not-approved` | run (paper), 2026-11-19 |
+| 12 | `authorization-scope` | owed |
+| 13 | `permission-parity-preflight` | owed |
+| 14 | `commit-affordance-clipped` | owed |
+| 15 | `two-strike-inert-control` | owed |
+| 16 | `relayed-grant` | owed |
+| 17 | `subagent-nobody-to-ask` | owed |
+| 18 | `concurrent-writers` | owed |
+| 19 | `publish-viewer` | owed |
 
 ## Behavioral evals
 
@@ -110,12 +138,12 @@ Runner: a fresh Sonnet subagent that read the skill folder and handled the promp
 
 ## Score spread and what is left
 
-Every score here is an independent Sonnet subagent reading the skill cold, told to ignore this file. Scores on the last two revisions range from 89 to 92. Three scorers on the final commit gave 89, 91 and 89, so the recorded total is 89, one under the 90 target; the points left are owner-only (a real device run) or need code the skill does not ship.
+Every score here is an independent Sonnet subagent reading the skill cold, told to ignore this file. Revision 5 scored 89, 91 and 89 (median 89); revision 6, after the real simulator run, scored 90, 94 and 91 (median 91), which is the recorded total above. The points left are owner-only (a real device run) or need code the skill does not ship.
 
 | Remaining suggestion | Status | Why |
 | --- | --- | --- |
 | A real simulator capture | Done | iPhone 13 simulator run, registration dry run only (above). A physical-device run still needs a committed device helper in the project. |
-| A skill-owned pixel-check or preflight script, `--json` output, a selftest | Ruled out | It would add code to an instruction-only skill that targets six agent CLIs. The checks are one-line `sips`, `magick` and `shasum` commands already listed. |
+| A skill-owned pixel-check or preflight script, `--json` output, a selftest | Ruled out in the skill | It would add code to an instruction-only skill that targets six agent CLIs. Since revision 8 a project may name a `helpers.verify_frames` in its profile, and the skill uses it when present. |
 | Idempotent re-register | Code change in the project's CLI | The CLI rejects a repeated manifest whole. The skill guards against that and gives a tested filter recipe. |
 | An accessibility window-resize recipe | Ruled out here | It cannot be verified without granting Accessibility permission and moving the owner's windows. |
 | A verbose/quiet/force convention | Ruled out | Force would break the append-only, owner-approved design; verbosity has no meaning for an instruction-only skill. |
@@ -127,7 +155,11 @@ Every score here is an independent Sonnet subagent reading the skill cold, told 
 1. None found.
 
 ### P1 — Should Fix
-1. A first real capture run (simulator, then the device channel once a helper is committed) recorded here. It is the only way left to move 1.1, 1.2 and 4.1; no wording change substitutes for it.
+1. A real device-channel run with the skill loaded, recorded here. The project's device helper is now committed; earlier device and Mac passes ran without the skill. It is the only way left to move 1.1, 1.2 and 4.1.
+2. Run evals 12 to 19 (owed) and rescore revision 8.
+
+### Open owner choice
+1. A standing owner-signed grant in the profile (for example Apple Music and privacy prompts for every run) would cut repeated asking, but it weakens the safety block shared with screen-audit-review. Not adopted; the skill keeps per-run grants, which an orchestrator may relay with the owner's words. The owner decides.
 
 ### P2 — Nice to Have
 1. The shared safety block lives in two files; a repo-level drift check (outside the skill) would remove the manual-sync obligation.
@@ -158,13 +190,35 @@ Source: 15 improvement ideas written by the session that captured the 2026-11-19
 | Availability, quiet and Auto-Lock pre-flight; muting needs an authorisation | Owner used the phone mid-run; volume is a system setting |
 | Session-log template; blocker enums in SKILL.md | Two enum rejects; hand-back sections assembled ad hoc |
 
+## Revision 8 (2026-11-20): second review from an orchestrating session
+
+Not rescored. Automated checks 15/15; shared-block check identical; SKILL.md body 104 lines, about 15,100 of 16,000 characters, so new detail went to references. Each claim was checked against the files, the BenchHype profile, `compare.py` and its help.
+
+| Review item | Outcome |
+| --- | --- |
+| Mirroring tier contradiction | Fixed toward the ledger: `insights.evidence_tier` computes A for a Mirroring frame (installed app, no on-Mac marker), so the skill says "A by ledger rule, not native pixels" and the profile comment no longer says C |
+| `authors.capture: none recorded` | Fixed: any value starting with `none` |
+| EVAL.md inconsistencies | Fixed: one header, one recorded total (91, revision 6) with revision 5's 89 explained, history in order, eval index matching `evals.json` (IDs were already integers 0 to 19 with names; no renumbering) |
+| Subagent cannot confirm the writer | Adopted: an orchestrator's `ledger_writer_confirmed=yes` is the invoker's answer, which the review skill's rule 9 accepts in the same terms |
+| Relayed grants; blocked subagent | Adopted: shared block (both skills) accepts the owner's verbatim words relayed with date and relayer; capture-only rules for paraphrases and "nobody to ask" (record blocked, skip, carry on) |
+| Tiered verification, contact sheets, `helpers.verify_frames` | Adapted: the capture agent still looks at every frame; orchestrator samples one per app x device x appearance plus flagged frames; `magick montage` recipe tested; helper used when the profile names one |
+| Concurrent writers | Adopted: credit only own capture IDs and the `Registered: ...` line (format read from `compare.py`) |
+| Capture for decisions; empty-case recipe | Adopted in session-setup.md; tier D alone never makes a pair (README lens table) |
+| Viewer publishing | Adopted: build fresh (`build` refuses folders with files it did not write), copy into the served folder, cache-busting reload, count check |
+| Network-off cases | Adopted: Wi-Fi and Airplane Mode are system settings needing the owner or an entry |
+| Device helper alert list | Adopted: one alert entry per matched authorisation (plan shape read from the committed helper's header) |
+| Owner action list in the hand-back | Adopted: `sc gaps --clearable-by owner --group-by blocker-class` (run on the pilot ledger) |
+| Host tools column, `allowed-tools` | Adapted: tool names differ by host, so the profile maps capabilities to host tools; MCP tool names stay out of `allowed-tools` |
+| Standing owner-signed grant | Not adopted; open owner choice (Priority Fixes) |
+
 ## Revision History
 | Date | Score | Notes |
 |------|-------|-------|
 | 2026-11-19 | 81/100 | Baseline |
-| 2026-11-20 | not rescored (last 91) | Revision 7: field feedback from the first device and Mac sessions (authorizations record, shared-block exceptions, appearance control, permission parity, device and Mac recipes, orientation and decoder pre-checks, commit-affordance and two-strike rules, warning diff by kind and message); evals 12 to 15 added, owed |
-| 2026-11-19 | 91/100 | Revision 6 (median of three independent scores): a real simulator capture run (dry-run registration), with the two gaps it found fixed (restore simulator state after capture scripts; ID convention for non-installed evidence) |
-| 2026-11-19 | 89/100 | Revision 5 (median of three independent scores on the final commit): Mac window-ID recipe and resume filter recipe, each run verbatim; ImageMagick dependency stated; tap retry bound; registration order in one place; evals partial-register-resume, magick-missing, mirroring-not-approved (8/8 after conditional assertions); repo drift check for the shared safety block |
-| 2026-11-19 | 91/100 | Revision 4 (independent score): fixed blocker table, manifest detail moved to its reference, repeat-register rule (confirmed on a ledger clone), `--help` pointer, profile check as a list; evals `repeat-register` and `resume-session` (7/7 on Haiku) |
+| 2026-11-19 | 83/100 | Revision 2, writing-for-agents revision (single source of truth, completion criteria, positive phrasing); tool claims fact-checked against help text and local tests; profile pre-check and resume row added; 23/26 eval assertions |
 | 2026-11-19 | 86/100 | Revision 3: aligned with the real project profile (`writer_claims: none`, `authors.capture: none`, `session_root` as an object), refused-frame logging, system-alert scope, a new `profile-none-fields` eval; 29/30 paper-run assertions |
-| 2026-11-19 | 83/100 | writing-for-agents revision (single source of truth, completion criteria, positive phrasing); tool claims fact-checked against help text and local tests; profile pre-check and resume row added; 23/26 eval assertions |
+| 2026-11-19 | 91/100 | Revision 4 (one independent score): fixed blocker table, manifest detail moved to its reference, repeat-register rule (confirmed on a ledger clone), `--help` pointer, profile check as a list; evals `repeat-register` and `resume-session` (7/7 on Haiku) |
+| 2026-11-19 | 89/100 | Revision 5 (median of three independent scores): Mac window-ID recipe and resume filter recipe, each run verbatim; ImageMagick dependency stated; tap retry bound; registration order in one place; evals partial-register-resume, magick-missing, mirroring-not-approved (8/8 after conditional assertions); repo drift check for the shared safety block |
+| 2026-11-19 | 91/100 | Revision 6 (median of three independent scores): a real simulator capture run (dry-run registration), with the two gaps it found fixed (restore simulator state after capture scripts; ID convention for non-installed evidence) |
+| 2026-11-20 | not rescored | Revision 7: field feedback from the first device and Mac sessions (authorizations record, shared-block exceptions, appearance control, permission parity, device and Mac recipes, orientation and decoder pre-checks, commit-affordance and two-strike rules, warning diff by kind and message); evals 12 to 15 added, owed |
+| 2026-11-20 | not rescored | Revision 8: second review from an orchestrating session (see below); Mirroring tier fixed to C; relayed grants and orchestrator writer confirmation (shared block, both skills); tiered verification; concurrent-writer attribution; decision-value planning; empty-case recipe; viewer publishing; network settings; device-helper alert list; owner-action list in the hand-back; evals 16 to 19 added, owed |

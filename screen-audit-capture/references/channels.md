@@ -18,7 +18,7 @@ Best for home-app fixtures at native pixels. Competitor apps usually cannot inst
 - **Preconditions:** the profile's `channels.device_xcuitest.helper` names a committed test class and run command. If it says `none` or the file does not exist, treat this channel as unavailable: record the blocker (`hardware` or `other`, clearable by `owner`). Writing a helper yourself is temporary code: only under an `authorizations` entry of kind `temporary-code` ([safety-and-authorisation.md](safety-and-authorisation.md)).
 - **Owner steps:** the owner unlocks the device and confirms it is idle (pre-flight in [session-setup.md](session-setup.md)). Device appearance follows `appearance_control`.
 - **Drive:** the helper launches the other app by bundle ID (`XCUIApplication(bundleIdentifier:)`). Tap helpers return a Bool; that Bool must gate the capture, or a failed tap produces a duplicate frame.
-- **System alerts:** reach the runner through the springboard app element (`com.apple.springboard`) or an interruption monitor. Pass one only when an `authorizations` entry covers that prompt.
+- **System alerts:** reach the runner through the springboard app element (`com.apple.springboard`) or an interruption monitor. Pass one only when an `authorizations` entry covers that prompt. When the helper's plan takes an alert list (for example entries of `text_contains`, `button` and `quote`), write one entry per matched authorisation, with `quote` copied from it, and nothing else; the helper's printed line for each dismissed alert is the log evidence.
 - **Proves:** native installed-app UI at device pixels (tier A). **Cannot prove:** anything behind a sign-in or paywall you may not pass.
 
 ### Run and export recipe
@@ -72,7 +72,7 @@ xcrun xcresulttool export attachments --path <session>/raw/<run>.xcresult --outp
 
 ## Desktop driver
 
-Mac apps without a committed UI test are driven by a desktop-automation tool: the profile's `desktop_driver` names it and its commands (a CLI such as Peekaboo, the host's computer-use tool, or another harness). The skill needs these capabilities; the profile maps each to a command:
+Mac apps without a committed UI test are driven by a desktop-automation tool: the profile's `desktop_driver` names it and its commands (a CLI such as Peekaboo, the host's computer-use tools, or another harness; a host's simulator or device tools drive simulators the same way). Host tools differ by host, so the profile, not this skill, maps each capability to the tool name the host offers. The skill needs these capabilities; the Peekaboo column is one example:
 
 | Capability | Used for | Peekaboo 4 example |
 | --- | --- | --- |

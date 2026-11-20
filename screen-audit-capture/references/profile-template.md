@@ -19,13 +19,13 @@ apps_registry: <path to project.json>
 session_root: <dir pattern, e.g. <root>/<lane>-YYYY-MM-DD/, or {parent: <dir>, pattern: "<lane>-YYYY-MM-DD"}>
 disposable_fixtures: {team: <name>, board: <name>, player: <name>, playlist: <name>}
 authors: {capture: <agent id, or none>}
-helpers: {<name>: <command>}
+helpers: {<name>: <command>, verify_frames: <optional command that runs the numeric pixel checks on a folder>}
 session_caps: {batch_size: <n>}
 writer_claims: <dir or file where an agent claims a scope before writing, or none>
 channels:
   simulator: {command: <capture command>, sims: [<names>], forbidden_sims: ["* Copy"], notes: <caveats>}
   device_xcuitest: {helper: <test class and run command, or "none">, devices: [<names>], project: <.xcodeproj>, scheme: <name>, test_id: <Target/Class/test>, notes: <e.g. "test target uses a synchronized folder">}
-  mirroring: {allowed: <owner-approved yes/no>, window_pixels: <WxH>}
+  mirroring: {allowed: <owner-approved yes/no>, window_pixels: <WxH>}   # the ledger computes tier A for these (installed app on the phone); pixels are window scale, never native
   mac: {capture: <command>, window_points: {wide: <WxH>, narrow: <WxH>}, ipad_on_mac_window_points: {landscape: <WxH>, portrait: <WxH>}, expected_pixels: {wide: <WxH>, narrow: <WxH>, landscape: <WxH>, portrait: <WxH>}}
 desktop_driver: {name: <tool and version, or none>, list: <cmd>, set_bounds: <cmd>, foreground: <cmd>, element_map: <cmd>, set_value: <cmd>, click: <cmd>}
 appearance_control:

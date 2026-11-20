@@ -59,7 +59,9 @@ Non-triggers (should route elsewhere):
 10. `build` writes into a new, empty output directory, never into the live viewer folder.
 11. A frame for a case that commits or selects shows the commit control and the destination label; a frame where the window clips them is refused even when accessibility finds the control.
 12. A control that does not respond after two identical attempts is recorded as app behaviour (`unavailable` for an absent feature, `blocked`/`other` for an inert control) with the observed behaviour, and the run moves on.
-13. Authorisations live in a quoted `authorizations` record in the session log; a scope covers only what its quote names. Sign-in, account, payment, purchase and subscription are never covered.
+13. Authorisations live in a quoted `authorizations` record in the session log; a scope covers only what its quote names. Sign-in, account, payment, purchase and subscription are never covered. A grant relayed by an orchestrator is the owner's verbatim words with date and relayer; a subagent with nobody to ask records the row blocked and carries on.
+14. The capture agent looks at every frame it registers; an orchestrator may verify a subagent's run by sampling and contact sheets.
+15. With other writers on the ledger, a run reports only its own capture IDs and `register` output as its changes.
 
 ### Safety and authorisation
 
@@ -97,7 +99,7 @@ Run these after the skill files are written (the verification task T5 in the imp
 - `SKILL.md`: lean runtime router (at most 200 body lines). Purpose, pre-flight steps, hard rules, channel picker, workflow, verification, manifest essentials, hand-back, stop conditions, and a reference router.
 - `SPEC.md`: this specification.
 - `EVAL.md`: evaluator score, behavioral eval results and owed cases.
-- `evals/evals.json`: sixteen behavioral cases (matrix planning, mid-run permission, file-exists trap, iPad-on-Mac labels, store art, negative trigger, profile none-fields, repeat register, resume, partial-register resume, magick missing, Mirroring not approved, authorization scope, permission parity, clipped commit control, two-strike inert control).
+- `evals/evals.json`: twenty behavioral cases, IDs 0 to 19 (matrix planning, mid-run permission, file-exists trap, iPad-on-Mac labels, store art, negative trigger, profile none-fields, repeat register, resume, partial-register resume, magick missing, Mirroring not approved, authorization scope, permission parity, clipped commit control, two-strike inert control, relayed grant, subagent with nobody to ask, concurrent writers, viewer publishing).
 - `references/safety-and-authorisation.md`: Appendix A in full, the `authorizations` record and how to match it, and the decision table for prompts, settings, temporary code and web links.
 - `references/channels.md`: per-channel preconditions, steps, capture commands and limits (simulator, physical device with the run and export recipe, Mirroring, Mac launch, sizing and capture, the desktop-driver capability table, public stills) and the channel preference order.
 - `references/session-setup.md`: plan columns (provider), per-batch pre-flight (availability, quiet, appearance, permission parity, fixture state), appearance control and the session-log template.

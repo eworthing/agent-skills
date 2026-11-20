@@ -115,3 +115,10 @@ PY
 
 Every added warning is explained in the hand-back or fixed; equal counts with a different set still count as a change.
 
+## Publishing the viewer
+
+`build` refuses an output folder that holds files it did not write, so never build into a folder a server is serving.
+
+1. Build into a new folder (SKILL.md, Workflow step 7) and validate it.
+2. Copy that folder's contents into the served folder the profile names (`ledger.viewer_build_parent` and the live viewer folder), replacing the files; keep the file server running.
+3. Reload the page with a cache-busting query (`?v=<build time>`) and check that the Captures count equals the number of records in `captures.json`. With a browser tool, confirm which tab a script runs in before reading the count.

@@ -6,6 +6,14 @@ Open this when planning a session, before each batch, and at the hand-back. It h
 
 Each matrix row in the plan names: app, case, device, orientation, appearance, layout, channel, **provider** and planned disposition. `provider` is where the screen's content comes from: `fixture` (the home app's disposable fixture data) or `real` (a live catalog, library or account the app reads). Read the profile's `known_limitations` and `provider_cases` at plan time: a case the fixture cannot show (for example a preview control that needs a preview URL the fixture lacks) is planned on `real` or as `blocked` with the limitation quoted, before any attempt.
 
+## Choosing what to capture
+
+By default the plan follows the gaps (`sc gaps`). When the invoker asks for captures that serve decisions, read first, in this order: the ledger's decision candidates whose cheapest next step needs a better frame (the README's "Decide list"); cases where no comparable pair exists on both sides at tier A, B or C (a tier D still alone never makes a pair); then the general gaps. Each plan row names the candidate or case it serves.
+
+## Why is a case empty?
+
+For a case with no captured row: run `sc gaps --case <case_id> --group-by blocker-class`; read the profile's `known_limitations`; search the session logs and helper output for failed taps or waits on that case; then give each row a disposition (`blocked` with class, `unavailable` with evidence, or a planned capture). A case with only store stills has tier D evidence: valid and labelled, but no device capture, so its device rows stay open.
+
 ## Pre-flight, before each batch
 
 Done when every item below has a line in the session log.
@@ -14,10 +22,11 @@ Done when every item below has a line in the session log.
 2. **Availability.**
    - Physical device: the owner confirms it is unlocked and not in use. Note the device's Auto-Lock setting from the profile (`devices_auto_lock`) or ask, and keep each run shorter than it. The owner says they need the device: stop at the next frame, and record the remaining rows `pending` with "paused for owner" as `next_action`.
    - Mac pointer work (desktop driver, Mac UI tests): these take the real pointer and keyboard. Read the idle time (`ioreg -c IOHIDSystem | awk '/HIDIdleTime/ {print $NF/1000000000; exit}'`, seconds) and look at a screenshot first. Idle under a minute means someone is using the Mac: ask before starting. Taking the pointer needs an entry of kind `pointer-control`.
-3. **Quiet.** Read the volume (`osascript -e 'output volume of (get volume settings)'`). Ask at plan time whether to mute. Muting is a system setting: only under an entry of kind `system-setting`, with `found` recorded and the volume restored at the hand-back unless the entry says `keep`.
-4. **Appearance** (next section): the current mode is read and recorded, and the batch's mode is set explicitly.
-5. **Permission parity** (below) for every row whose `provider` is `real`.
-6. **Fixture state** (below) is recorded.
+3. **Network.** An offline or poor-network case needs Wi-Fi or Airplane Mode changed: a system setting, so the owner does it or an entry of kind `system-setting` names it; record `found` and restore it straight after that case.
+4. **Quiet.** Read the volume (`osascript -e 'output volume of (get volume settings)'`). Ask at plan time whether to mute. Muting is a system setting: only under an entry of kind `system-setting`, with `found` recorded and the volume restored at the hand-back unless the entry says `keep`.
+5. **Appearance** (below): the current mode is read and recorded, and the batch's mode is set explicitly.
+6. **Permission parity** (below) for every row whose `provider` is `real`.
+7. **Fixture state** (below) is recorded.
 
 ## Appearance control
 

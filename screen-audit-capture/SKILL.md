@@ -29,13 +29,13 @@ Capture screens that a design decision can rest on. A capture is worth only what
    - `tool.cli`, `tool.readme`, `ledger.*`, `cases`
    - `expected_pixels`, `id_patterns`, `writer_claims`
    - the `channels` entry in use
-   `authors.capture` absent or `none`: notes the run writes carry your real model ID as `author` with `author_kind: agent`, and the hand-back says so ([references/profile-template.md](references/profile-template.md)).
+   `authors.capture` absent, or a value starting with `none` (`none recorded` included): notes the run writes carry your real model ID as `author` with `author_kind: agent`, and the hand-back says so ([references/profile-template.md](references/profile-template.md)).
 2. **Read the tool docs** the profile names (`tool.readme`): the sections on bulk registration, the data contract and the data-quality checks.
 3. **Define `sc`** once per shell (global flags go before the subcommand):
    `sc() { python3 <tool.cli> --project <ledger.project> --asset-root <ledger.asset_root> "$@"; }`
    For any flag in doubt, `sc <subcommand> --help` is the authority. The ones a capture run uses: `status`, `gaps`, `handoff`, `check --all`, `register --manifest <m> [--dry-run]`, `snapshot`, `validate`, `build --output <new dir>`.
 4. **Orient:** `sc status`, `sc gaps --app "<app>" --limit 0`, `sc handoff`. Read the `task` text in `cases.json` for every case in scope. Note the counts from `sc check --all` and save `sc check --all --json` to the session folder; the hand-back compares against both.
-5. **Plan** the matrix (cases x device x orientation x appearance x layout) in `<session>/session-log.md` (template and plan columns: [references/session-setup.md](references/session-setup.md)), one line per row naming its channel, its provider (`fixture` or `real`) and planned disposition (`capture`, `blocked`, `unavailable`, `equivalent` or `out-of-scope`). A plan-only request also states the registration order of workflow steps 5 and 6. Claim the scope in the profile's `writer_claims` before writing anything; a live claim already on the scope means stop. `writer_claims: none` means no claim mechanism exists: ask the invoker once to confirm that no other writer is running on the ledger and log the answer. Confirmed: proceed. No answer possible in this run: log "asked, unanswered", capture and dry-run as planned, and stop before the real `register`.
+5. **Plan** the matrix (cases x device x orientation x appearance x layout) in `<session>/session-log.md` (template and plan columns: [references/session-setup.md](references/session-setup.md)), one line per row naming its channel, its provider (`fixture` or `real`) and planned disposition (`capture`, `blocked`, `unavailable`, `equivalent` or `out-of-scope`). A plan-only request also states the registration order of workflow steps 5 and 6. Claim the scope in the profile's `writer_claims` before writing anything; a live claim already on the scope means stop. `writer_claims: none` means no claim mechanism exists: ask the invoker once to confirm that no other writer is running on the ledger and log the answer. An orchestrator's `ledger_writer_confirmed=yes` is that answer. Confirmed: proceed. No answer possible in this run: log "asked, unanswered", capture and dry-run as planned, and stop before the real `register`.
 6. **Authorizations.** Start the log's `authorizations` block ([references/safety-and-authorisation.md](references/safety-and-authorisation.md)) with every grant the invoker has given, quoted. Ask now, quoting the action, for anything the plan needs that no entry covers: a permission prompt, a system setting (appearance, volume), the Mac pointer, temporary code.
 
 ## Safety (summary)
@@ -66,7 +66,7 @@ Steps, commands and limits for each channel: [references/channels.md](references
 | --- | --- | --- | --- |
 | Simulator | Home-app fixtures at native pixels; only profile-listed sims | Most competitor apps (cannot install) | B |
 | Physical device, XCUITest helper | Installed apps by bundle ID, native pixels, both orientations; first choice whenever a case can run here | Anything, when the profile names no committed helper (record the blocker) | A |
-| iPhone Mirroring | Phone apps through the Mirroring window, with owner approval for this run | Native framebuffer (locked phone is black); clicking links | A, labelled "Mirroring window" |
+| iPhone Mirroring | Phone apps through the Mirroring window, with owner approval for this run | Native framebuffer (locked phone is black); clicking links | A by ledger rule, not native pixels; labelled "Mirroring window" |
 | Mac (UI test or desktop driver) | Native Mac apps; iPad or iPhone apps on Mac in a window | Native iPad or iPhone rows | A native Mac, C on-Mac |
 | Public stills and demos | Store listing images, official demos | Device rows; anything unlabelled | D |
 
@@ -78,13 +78,13 @@ Steps, commands and limits for each channel: [references/channels.md](references
 3. **Capture loop per state:** drive to the state; confirm the target control or label is on screen (accessibility query or a look); capture; verify the frame (below). Log one line per frame. Order per app: entry, then each case, switching appearance at one checkpoint. Done when every matrix row in the plan has a verified frame or a disposition.
 4. **Write the manifest** with coverage rows for every matrix row touched and NOT NATIVE notes where needed ([references/manifest-and-naming.md](references/manifest-and-naming.md)).
 5. `sc register --manifest <session>/manifest-<pass>.json --dry-run` before every real register, however small; fix every reject; `sc snapshot`; then the same `register` without `--dry-run`. Rows reach the ledger only through the manifest's `coverage` array, never by editing `coverage.tsv`.
-6. `sc validate`; `sc check --all`; compare with Before anything step 4: captures, rows by disposition, and the warnings themselves, by kind and message (recipe: [references/manifest-and-naming.md](references/manifest-and-naming.md), "Ledger counts"). A swapped warning counts as a change even when the count is equal.
-7. Optional viewer: `sc build --output <viewer_build_parent>/<name>-YYYYMMDD-HHMM`, always a new, empty directory beside the live viewer folder, then `python3 <tool.cli> --project <that dir> --asset-root <that dir> validate`.
+6. `sc validate`; `sc check --all`; compare with Before anything step 4: captures, rows by disposition, and the warnings themselves, by kind and message (recipe: [references/manifest-and-naming.md](references/manifest-and-naming.md), "Ledger counts"). A swapped warning counts as a change even when the count is equal. With other writers active, credit this run only with its own capture IDs and the `Registered: ...` line `register` prints.
+7. Optional viewer: `sc build --output <viewer_build_parent>/<name>-YYYYMMDD-HHMM`, always a new, empty directory beside the live viewer folder, then `python3 <tool.cli> --project <that dir> --asset-root <that dir> validate`. Publishing it to a served folder: [references/manifest-and-naming.md](references/manifest-and-naming.md), "Publishing the viewer".
 8. **Restore, then hand back:** settings changed under an authorisation back to their found values, the app's own appearance setting, fixture state, temporary code reverted (`git status` clean for those paths). Then the hand-back (below), and release the writer claim.
 
 ## Verify each frame
 
-A file, a passing helper or a log line proves nothing; only the image does. Before a frame enters a manifest, check: pixel size equals the profile's expected size for device, orientation and channel; orientation matches (rotate portrait-shaped landscape frames losslessly); appearance read from the pixels; a one-line description of what the image shows, written before naming its case, matches the case task; nothing covers it (keyboard, coach mark, nag, permission sheet, banner); for a case that commits or selects, the commit control and destination label are visible in the frame, not clipped by the window; it differs from every other frame; it is not black or blank. A frame that fails is refused: log the failed check, the step that produced it (for example a tap that returned false) and the frame name in `session-log.md`, and repeat both in the hand-back. Commands, thresholds and the log line: [references/verify-from-pixels.md](references/verify-from-pixels.md). Open it after every capture.
+A file, a passing helper or a log line proves nothing; only the image does. Before a frame enters a manifest, check: pixel size equals the profile's expected size for device, orientation and channel; orientation matches (rotate portrait-shaped landscape frames losslessly); appearance read from the pixels; a one-line description of what the image shows, written before naming its case, matches the case task; nothing covers it (keyboard, coach mark, nag, permission sheet, banner); for a case that commits or selects, the commit control and destination label are visible in the frame, not clipped by the window; it differs from every other frame; it is not black or blank. A frame that fails is refused: log the failed check, the step that produced it (for example a tap that returned false) and the frame name in `session-log.md`, and repeat both in the hand-back. You look at and describe every frame; a profile-named `helpers.verify_frames` may run the numeric checks. Commands, thresholds, the log line and orchestrator sampling: [references/verify-from-pixels.md](references/verify-from-pixels.md). Open it after every capture.
 
 ## Manifest
 
@@ -109,16 +109,16 @@ Report: apps and cases captured (counts per app x device x orientation x appeara
 | App | Case | Device | `blocker_class` | `blocker_clearable_by` | Exact prompt text or observed behaviour | `next_action` |
 | --- | --- | --- | --- | --- | --- | --- |
 
-then frames refused and why; each `authorizations` entry (quoted) and what it was used for; settings, fixtures and temporary code restored, or left changed and why; the validate and check counts against the pre-run counts, with warnings added or removed by kind; the snapshot path; unverified items. Write "not checked" for anything you did not re-open.
+then frames refused and why; each `authorizations` entry (quoted) and what it was used for; settings, fixtures and temporary code restored, or left changed and why; the validate and check counts against the pre-run counts, with warnings added or removed by kind; the snapshot path; unverified items. Write "not checked" for anything you did not re-open. End with the output of `sc gaps --clearable-by owner --group-by blocker-class`, the owner's action list; new frames reach the review skill's unrated work list on their own.
 
 ## Reference router
 
 | Open when | Read |
 | --- | --- |
 | A prompt, dialog, link, account or setting appears, or you need to record or match an authorisation | [references/safety-and-authorisation.md](references/safety-and-authorisation.md) |
-| Planning, before each batch (availability, quiet, appearance, permissions, fixtures), at the hand-back, or writing the session log | [references/session-setup.md](references/session-setup.md) |
+| Planning (what to capture, why a case is empty), before each batch (availability, network, quiet, appearance, permissions, fixtures), at the hand-back, or writing the session log | [references/session-setup.md](references/session-setup.md) |
 | Choosing or running a capture channel (simulator, device run and export, Mirroring, Mac launch, window and capture, desktop driver, public stills) | [references/channels.md](references/channels.md) |
-| Writing capture metadata, a manifest, filenames or coverage rows | [references/manifest-and-naming.md](references/manifest-and-naming.md) |
+| Writing capture metadata, a manifest, filenames or coverage rows; comparing ledger counts; publishing the viewer | [references/manifest-and-naming.md](references/manifest-and-naming.md) |
 | After every capture, before it enters a manifest | [references/verify-from-pixels.md](references/verify-from-pixels.md) |
 | A capture looks wrong, a run stalls, or registration rejects | [references/failure-patterns.md](references/failure-patterns.md) |
 | No profile exists, or a profile field is missing | [references/profile-template.md](references/profile-template.md) |

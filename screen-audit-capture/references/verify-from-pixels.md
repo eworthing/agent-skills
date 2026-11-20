@@ -1,6 +1,6 @@
 # Verify from the pixels
 
-Open this after every capture, before the frame enters a manifest. The numeric checks below need ImageMagick (`magick`) and `shasum`; `sips` gives pixel size without it. When `magick` is missing, say so in the log and the hand-back ("numeric checks unavailable"), keep the size and SHA-256 checks, and let the one-line description and a side-by-side look stand for the luminance and duplicate checks. A file on disk, a passing helper or a log line is not a captured screen. Do each check on the image file itself and log the result in one line per frame.
+Open this after every capture, before the frame enters a manifest. The numeric checks below need ImageMagick (`magick`) and `shasum`; `sips` gives pixel size without it. When `magick` is missing, say so in the log and the hand-back ("numeric checks unavailable"), keep the size and SHA-256 checks, and let the one-line description and a side-by-side look stand for the luminance and duplicate checks. A file on disk, a passing helper or a log line is not a captured screen. Do each check on the image file itself and log the result in one line per frame. When the profile names `helpers.verify_frames`, run it for items 1, 2, 3, 5, 6 and 7 and log its output; item 4 (looking) stays yours.
 
 ## Expected pixels
 
@@ -28,3 +28,12 @@ A frame that fails any item is not registered; log which item failed and what wa
 ## Limits of the numeric checks
 
 Mean luminance and pixel compare are coarse: they catch gross errors, not a wrong screen that looks plausible. The one-line description is the real check; write it for every frame, numbers passing or not.
+
+## Who looks at what (orchestrated runs)
+
+The capture agent, whatever its model, opens and describes every frame it puts in a manifest; nothing replaces item 4. An orchestrator checking a subagent's run does not need to re-open every frame:
+
+1. The numeric checks (or `helpers.verify_frames`) ran on every frame and their log lines exist.
+2. Open at least one frame per app x device x appearance, and every frame the log flags (refused, retaken, rotated, near-duplicate, appearance between the thresholds).
+3. For the rest, a contact sheet shows 12 to 20 frames at once with their file names: `magick montage -label '%f' <frames...> -tile 4x -geometry 480x+8+8 <session>/sheet-<n>.png`. A sheet is for spotting wrong screens, covers and sideways frames; it never replaces the pixel-size check.
+4. A wrong frame found by sampling means re-checking that whole app x device batch, not just the frame. Write what was sampled in the hand-back.
