@@ -228,6 +228,8 @@ A screenshot shows the drawn control, not its hit region: target checks judge vi
 
 **Liquid Glass, visible in a still:** glass on content surfaces (cards, list rows) rather than the floating navigation and control layer; glass stacked on glass; Clear glass over busy imagery without a dimming layer.
 
+**Unverifiable is neutral.** In the computed v2 score this already holds (`rating_v2.py` counts only y and n answers; a dimension with fewer than two judged checks drops out and lowers confidence). For holistic v1 scores, 3.0.0 adds to `ratings.md`: something the still cannot show lowers your confidence, stated under `To be sure of this:`, never the score. The device-class draft (including touch on Mac, where hit regions and hover-only actions answer nv) is at `BenchHype/.artifacts/screen-compare-work/proposals/device-class-conformance-draft.md`.
+
 **Outside the review skill:** Dynamic Type at one accessibility size and Reduce Transparency with Increase Contrast, captured on 4 to 6 representative screens per app (a capture-skill matrix change); VoiceOver labels, motion and haptics belong to a runtime accessibility audit, not to screenshots.
 
 ## Versioning
