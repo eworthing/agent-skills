@@ -16,7 +16,7 @@ Run the profile's batch helper in anchors mode (`<helpers.batch> --anchors > <se
 
 ## Calibration
 
-1. `<helpers.batch> --set calibration --author <your model ID> --limit 10 > <session>/calib.json`; rate every item as below; write `<session>/calib-out.json`. A set that comes back short (the helper drops screens you already rated) is rated as returned; report its size, and if it falls below the report's minimum, report that and stop.
+1. `<helpers.batch> --set calibration --author <your author ID> --limit 10 > <session>/calib.json`; rate every item as below; write `<session>/calib-out.json` in the ingest helper's rating shape (its usage line lists the fields), so the same file serves the report and a later ingest. A calibration set drawn mostly from tier C or D frames gets `To be sure of this:` on those reasons like any other rating; keep each within 400 characters. A set that comes back short (the helper drops screens you already rated) is rated as returned; report its size, and if it falls below the report's minimum, report that and stop.
 2. `<helpers.calib_report> <session>/calib-out.json`. If it says FAIL, stop: write the report to the status file and do not rate further.
 3. If it passes, ingest the calibration batch as a dry run (or applied under `apply=yes`) with the run name the profile gives. Report both outputs.
 
@@ -24,10 +24,10 @@ Run the profile's batch helper in anchors mode (`<helpers.batch> --anchors > <se
 
 Repeat until the batch helper returns nothing or `session_caps.rating_frames` is reached:
 
-1. `<helpers.batch> --author <your model ID> --limit <rating batch size> > <session>/rating-batch-<n>.json`. The helper skips captures that author already rated; without your author it skips another model's.
+1. `<helpers.batch> --author <your author ID> --limit <rating batch size> > <session>/rating-batch-<n>.json`. The helper skips captures that author already rated; without your author it skips another model's.
 2. For each item, open the image first and look at the whole of it; read the `task` and the `profile` (live or setup). Answer in the order the README gives: checks if the route uses them, frame state (`complete` or `partial`), tags (only from the rubric, only what you can point to), dimension scores, the overall score, the reason.
 3. Write `<session>/rating-out-<n>.json`, a JSON array with one complete object per batch item, `capture_id` copied exactly, and exactly the fields the ingest helper's usage line lists (typically the overall score, each part score, frame state, tags and reason). Before ingesting, check the file: one complete object per batch item; in every reason the `To raise this:` gains are in descending order, and every `To be sure of this:` names a capture, a state and a device and says whether the score could move up, down or both. Fix any reason that fails before the dry run.
-4. Ingest as a dry run (`<helpers.ingest_ratings> <session>/rating-out-<n>.json --author <your model ID> --model <your model ID> --run <run name>`); read the output and the manifest it wrote (author, model and run on the first rating are yours, SKILL.md rule 1; a tier label in `extra` is checked as rule 1 says); fix only rejected items and rerun them, at most two rounds. Add `--apply` only under `apply=yes`, once per output file, after `sc list-ratings --author <your model ID> --capture <first capture in the file> --json` shows none of yours (record `pre-apply check <file>: pass|skipped`; the ledger also skips an identical rating registered twice).
+4. Ingest as a dry run (`<helpers.ingest_ratings> <session>/rating-out-<n>.json --author <your author ID> --model <your model name> --run <run name>`); read the output and the manifest it wrote (author, model and run on the first rating are yours, SKILL.md rule 1; a tier label in `extra` is checked as rule 1 says); fix only rejected items and rerun them, at most two rounds. Add `--apply` only under `apply=yes`, once per output file, after `sc list-ratings --author <your author ID> --capture <first capture in the file> --json` shows none of yours (record `pre-apply check <file>: pass|skipped`; the ledger also skips an identical rating registered twice).
 5. If the helper refuses a batch because every score is equal, you are not rating: re-open the images and rate again. Never pad scores to get past the check.
 
 ## Rules specific to ratings
@@ -37,6 +37,7 @@ Repeat until the batch helper returns nothing or `session_caps.rating_frames` is
 - **Rate each screen on its own**, never relative to the others in the batch, and use the full range. Cheap models tend to be too kind to weak screens: a screen with a clear problem belongs where the rubric's anchors and caps put it, not in the middle.
 - **Your score must agree with your checks.** The caps in the rubric (a missing task control, contradictory indicators, no large Stop while sound plays, a gate where the task is picking a result) bind the score. The rubric file lists them; apply them as written.
 - **The number rates the screen, not the evidence.** A blurry, mislabelled or wrong-case capture gets a flagging note (see `findings.md` for the ledger `defect` use), not a low score.
+- **The tier comes from the capture, not the helper.** A batch helper's tier label can be lossy (one label for every installed-app frame); read `platform_variant`, `conditions` and the README's evidence-tier table for the frame's real tier.
 - **Tier C and D frames are provisional.** Device scale, empty space and store framing never move the score.
 - **Withdrawals** use `score: null`, never an edit and never a delete. Parts are not allowed with a null score.
 - **Humans and agents are never averaged together.** Do not add, mix or reconcile an owner's rating into yours.

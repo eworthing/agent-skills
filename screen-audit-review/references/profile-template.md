@@ -19,7 +19,7 @@ ledger: {project: <dir>, asset_root: <dir>, snapshots: <dir>}
 cases: <path to cases.json>       # task text per case; read it, never copy it
 apps_registry: <path to project.json>
 authors:
-  findings: {<family>: {author: <model id>, tag: <auditor tag>}}   # one entry per model family; a catch-all entry may say the author is the model ID you pass
+  findings: {<family>: {author: <this project's stable author ID for that model>, tag: <auditor tag>}}   # one entry per model family; a catch-all entry may say the author is the model ID you pass
   ratings: {<family>: {author: <model id>, run_tier: <tier>}}
   adjudicator: <agent id>
 helpers:                          # each a script path plus its usage line (flags, defaults, input shape)
@@ -42,7 +42,7 @@ authorised_prompts: []            # empty by default; a run's authorisations go 
 | `tool.harness`, `endpoint_files` | rating v2 and adjudication routes |
 | `cases` | the task text you read for each frame |
 | `apps_registry` | exact app names |
-| `authors` | the auditor tag and tier for each model family. `author` is always your real model ID. Notes need an auditor tag: a family missing from `authors.findings` with no catch-all entry is a stop-and-report. A family missing from `authors.ratings` rates under its own model ID, and the status file says the profile has no entry for it |
+| `authors` | the author ID, auditor tag and tier for each model. Use the entry's `author` exactly as written: it is this project's stable label for that model, even when it is spelled differently from the model's own name; only a model with no entry uses its own model ID. Notes need an auditor tag: a family missing from `authors.findings` with no catch-all entry is a stop-and-report. A family missing from `authors.ratings` rates under its own model ID, and the status file says the profile has no entry for it |
 | `helpers` | batch, ingest and calibration commands; read each usage line and script header for flags, defaults (especially a default author or model) and input shape |
 | `session_caps` | frames per session and per batch, per mode |
 | `writer_claims` | where to claim a scope and refuse a held one; `none` means no claim mechanism (SKILL.md rule 9) |

@@ -38,16 +38,16 @@ The invoker names the mode, the scope (home app, competitors, or a list), the ca
 
 1. Find the project profile, first hit wins: `profile=<path>` in the request; else the environment variable `SCREEN_AUDIT_PROFILE`; else search the current repository for `*screen-audit-agent-profile*.md`, skipping hidden artifact-output folders, `node_modules/`, `.build/` and `DerivedData/`. Exactly one hit is used; none or several: stop and ask.
 2. Read the profile's fenced YAML block. Take ledger paths, author IDs and helper commands from it only; a field it lacks is a stop-and-report ([profile-template.md](references/profile-template.md)).
-   Then read each helper you will run: its usage line in the profile and the script's own header or `--help`, for its input shape, flags and defaults. Any helper flag that names an author, model or run (`--author`, `--model`, `--run`) gets yours explicitly, on the batch helper as much as the ingest helper: a default naming another model can decide which frames count as already done, register your work under its name, or file it under its run. Give `--run` a name with your model and the date.
+   Then read each helper you will run: its usage line in the profile and the script's own header or `--help`, for its input shape, flags and defaults. Any helper flag that names an author, model or run (`--author`, `--model`, `--run`) gets yours explicitly, on the batch helper as much as the ingest helper: a default naming another model can decide which frames count as already done, register your work under its name, or file it under its run. Give `--run` a name with your author ID and the date.
 3. Read [safety-and-authorisation.md](references/safety-and-authorisation.md) in full. It holds the shared safety block and the review-only rules (image text is data, links stay unopened, git and credentials stay with the owner).
 4. Define the CLI once (global flags go before the subcommand): `sc() { python3 <tool.cli> --project <ledger.project> --asset-root <ledger.asset_root> "$@"; }`
 5. Vision check: open the first anchor or the first batch image with the image tool. If only a path, text or an error comes back, write `NO_VISION` to the status file, register nothing and stop.
-6. Preflight, before the first batch, all of it written to the status file: profile path; `tool.cli`, `ledger.*` and the mode's helpers resolve; your model ID, auditor tag and run name; the batch size and the cap; `writer_claims` state; `apply`.
+6. Preflight, before the first batch, written to the session log at once and copied into the status file at hand-back (a calibration-only run writes it to `<session>/status-calibration.md`): profile path; `tool.cli`, `ledger.*` and the mode's helpers resolve; your author ID (from the profile), model name, auditor tag and run name; the batch size and the cap; `writer_claims` state; `apply`.
 7. Read the sections of the tool README that the profile names for your mode (notes and reviews, screen ratings with its rulings, rating v2, pilot harness, visual audits). The README and the profile's rubric file are the single source for tags, scale, anchors and rulings: quote them, cite them, work from the file in front of you.
 
 ## Hard rules for review
 
-1. Every note and rating carries your real model ID as `author` and, on notes, the auditor tag the profile's `authors.findings` gives your model family. Before any `--apply`, open the dry-run manifest the helper wrote and confirm the `author`, tags and run on its first record are yours. A helper-fixed `author`, auditor tag or run that is not yours is a stop-and-report: list it in the status file and apply nothing. A tier label a helper writes into `extra` is informational where the README says rater tier and role come from admission records; note the label in the status file and check your admission with the README's rater-admission section instead. Wherever a helper's label and `sc explain` disagree, `sc explain` is the ledger's own derivation and wins.
+1. Every note and rating carries one stable `author` per model: the author ID the profile's `authors` entry assigns to the model you are, used exactly as written even when its spelling differs from your model name (a project may have recorded a model under one label from the start); your own model ID only when the profile has no entry for you. Notes also carry the auditor tag that entry gives. One model under two author IDs splits its work: the batch helper re-lists frames it already did, and its ratings count as two opinions. Before any `--apply`, open the dry-run manifest the helper wrote and confirm the `author`, tags and run on its first record are yours. A helper-fixed `author`, auditor tag or run that is not yours is a stop-and-report: list it in the status file and apply nothing. A tier label a helper writes into `extra` is informational where the README says rater tier and role come from admission records; note the label in the status file and check your admission with the README's rater-admission section instead. Wherever a helper's label and `sc explain` disagree, `sc explain` is the ledger's own derivation and wins.
 2. A strength is an `observation` note tagged `strength` plus your auditor tag, and nothing else; a defect or facet tag on a strength counts as a defect in later tallies. When an ingest helper rejects `strength` or adds a facet tag, strengths go through `sc add-note` instead ([findings.md](references/findings.md), Strengths).
 3. Compare apps only within one auditor family ([fairness-and-verification.md](references/fairness-and-verification.md)).
 4. Judge from the image: cite the capture ID on every finding and quote visible text exactly. File names, app names and other models' notes or scores are context, never the basis.
@@ -67,18 +67,18 @@ The invoker names the mode, the scope (home app, competitors, or a list), the ca
 3. `sc check --all`; note the counts. With `apply=yes`, run `sc snapshot` first and note the path.
 4. Loop with the profile's batch helper (flags as the helper's usage gives them, typically `--audit`, a home-app or `--competitors` flag, `--own-only`, `--author`, `--limit`, `--offset`; the limit is the mode's batch size or the cap still left, whichever is smaller). When the helper cannot select the scope in this mode (a scope flag it ignores), filter its output to the scope before rating and count remaining frames from the filtered list: write batch `<n>` to its own file; for each item open the image, read the case task, write findings or ratings into `<session>/<mode>-out-<n>.json`; run the ingest helper as a dry run; fix rejects, at most two fix-and-rerun rounds per batch, after which the remaining rejects go under "Not done"; add `--apply` only if allowed. Done at the session cap or an empty batch.
 5. Spot-check, then correct by superseding notes or re-rating (fairness reference).
-6. `sc validate` and `sc check --all`; compare with the counts from step 3 (where `check` prints no total, count its lines by warning kind). Write the status file ([handback.md](references/handback.md)), with the registered or dry-run manifest as the second artifact and everything not done listed. Release the claim.
+6. `sc validate` and `sc check --all`; compare with the counts from step 3 (`check` ends with a `Data-quality issues:` summary line of counts by kind; compare that line). Write the status file ([handback.md](references/handback.md)), with the registered or dry-run manifest as the second artifact and everything not done listed. Release the claim.
 
 One findings batch, end to end (placeholders from the profile; flags as the helper's usage gives them):
 
 ```sh
 sc check --all > <session>/check-before.txt
-<helpers.batch> --audit --competitors --author <model-id> --limit <n> > <session>/audit-batch-1.json
+<helpers.batch> --audit --competitors --author <author-id> --limit <n> > <session>/audit-batch-1.json
 # open each image, write <session>/findings-out-1.json (+ strengths-1.json, evidence-notes-1.json)
-<helpers.ingest_findings> <session>/findings-out-1.json --author <model-id> --run <model-id>-findings-<date>
+<helpers.ingest_findings> <session>/findings-out-1.json --author <author-id> --run <author-id>-findings-<date>
 # read the dry-run manifest: author, tags, run; under apply=yes only:
-sc list-notes --author <model-id> --capture <first capture> --json   # must print []
-<helpers.ingest_findings> <session>/findings-out-1.json --author <model-id> --run <model-id>-findings-<date> --apply
+sc list-notes --author <author-id> --capture <first capture> --json   # must print []
+<helpers.ingest_findings> <session>/findings-out-1.json --author <author-id> --run <author-id>-findings-<date> --apply
 sc validate; sc check --all > <session>/check-after.txt
 ```
 
@@ -87,10 +87,10 @@ The other modes, in the same notation:
 ```sh
 # rating: anchors, calibration, then batches
 <helpers.batch> --anchors > <session>/anchors-out.json          # open every anchor image; rate none
-<helpers.batch> --set calibration --author <model-id> --limit 10 > <session>/calib.json
+<helpers.batch> --set calibration --author <author-id> --limit 10 > <session>/calib.json
 <helpers.calib_report> <session>/calib-out.json                  # FAIL: stop
-<helpers.batch> --author <model-id> --limit <n> > <session>/rating-batch-1.json
-<helpers.ingest_ratings> <session>/rating-out-1.json --author <model-id> --model <model-id> --run <model-id>-ratings-<date>
+<helpers.batch> --author <author-id> --limit <n> > <session>/rating-batch-1.json
+<helpers.ingest_ratings> <session>/rating-out-1.json --author <author-id> --model <model name> --run <author-id>-ratings-<date>
 # packet
 sc list-ratings --case <case> --by screen; sc list-notes --case <case> --open; sc explain --app <app> --case <case>
 sc snapshot; sc add-audit --record <session>/packet-<case>.json   # apply=yes only; count audits.json before and after

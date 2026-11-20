@@ -8,7 +8,7 @@ Name: the invoker's `status=<file>`, else `out-status-<mode>.txt` in the session
 
 | Field | Content |
 | --- | --- |
-| Mode and scope | mode, scope, `apply=yes\|no`, profile path, date, your model ID and auditor tag |
+| Mode and scope | mode, scope, `apply=yes\|no`, profile path, date, your model name, author ID and auditor tag |
 | Vision | `OK`, or `NO_VISION` (then stop; nothing else is required but "nothing registered") |
 | Frames reviewed | counts by group: home app, competitors (or the scope's own groups) |
 | Frames remaining | re-run the batch helper with a large limit and count; give the number |
@@ -35,7 +35,7 @@ Rating mode adds: the calibration result (PASS or FAIL with the report), the low
 A pass is incomplete when any of these fail; fix them, or list the item under "Not done".
 
 - Every score below the top of the scale carries `To raise this:` with concrete changes (what to move, resize, relabel, add or remove), ordered by gain, naming the part each lifts, and what a perfect score needs.
-- Every score or verdict resting on missing evidence (store art, mid-transition, no playing state, tier D, no device capture) also carries `To be sure of this:` with the capture, state and device that would settle it, and whether the score could move up or down.
+- Every score or verdict resting on missing evidence (store art, mid-transition, no playing state, tier C or D, no device capture) also carries `To be sure of this:` with the capture, state and device that would settle it, and whether the score could move up or down.
 - Every top score has one line saying why nothing would improve it.
 - Every `defect` finding ends with `To raise this:` and every `question` finding names the frame that would settle it.
 - Every packet finding whose verdict is `insufficient-evidence` or `tradeoff`, or whose evidence is tier B, C or D, has `To be sure of this:` in `next_step` (capture, state and device), and `To raise this:` in `next_step` wherever a better screen is possible; `reason` carries the tier letters.
