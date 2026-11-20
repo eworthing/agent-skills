@@ -3,7 +3,7 @@ name: screen-audit-capture
 description: >-
   Captures comparable app screenshots into a visual-audit ledger: plans the
   case x device x orientation x appearance matrix, drives simulators, a
-  physical iPhone or iPad through XCUITest, iPhone Mirroring and Mac windows,
+  physical iPhone or iPad through an agent-device session (or an XCUITest plan helper), iPhone Mirroring and Mac windows,
   verifies each frame from its pixels, and registers a provenance-complete
   manifest with the ledger CLI. Use when asked to capture competitor or
   home-app screens, fill coverage gaps, take light/dark or portrait/landscape
@@ -18,7 +18,7 @@ allowed-tools:
   - Grep
   - Bash
 metadata:
-  version: "1.1.0"
+  version: "1.3.1"
 ---
 
 # Screen Audit Capture
@@ -55,7 +55,7 @@ Full shared block, authorisation record and prompt decision table: [references/s
 1. **Native size.** Simulator and device captures at native backing pixels; iPad-on-Mac windows at the profile's device-size points. A frame whose pixel size is outside the profile's expected set is refused and logged.
 2. **Every requested variant ends with a disposition.** Light and dark, both orientations, where the matrix asks; a missing variant is `blocked`, `unavailable`, or `equivalent` with a representative capture ID. A live case (the profile's live cases: a board, playback or queue) plans a row with sound playing beside the idle row, where the channel can play disposable content: a still of an idle console cannot show whether Stop is there, so the review leaves that check unjudged. An accessibility pass, when the matrix asks for one, is 4 to 6 representative screens per app at one accessibility text size, then with Reduce Transparency and Increase Contrast on; the settings are switched as rule 3 says for appearance, and `conditions` names each one, so a rater can tell such a frame from a default one.
 3. **Appearance is set explicitly and read from the pixels.** Profile-listed simulators via `simctl ui`; the app's own appearance setting where it has one; device or Mac system appearance by the owner, or by you under an `authorizations` entry, by the profile's `appearance_control` route. Automatic is neither Light nor Dark: set the mode, confirm it at every batch, restore what you found ([references/session-setup.md](references/session-setup.md)).
-4. **Label on-Mac captures as non-native** (`platform_variant`, `layout_variant`, a NOT NATIVE note) and keep a coverage row open for the real-device recapture.
+4. **Label on-Mac captures as non-native** (`platform_variant`, `layout_variant`, a NOT NATIVE note) and keep a coverage row open for the real-device recapture. **iPad-on-Mac is a fallback**, used only when the app cannot be captured on a physical iPad (not installed there, or no device path); say why in `conditions`. An app installed on the iPad is captured on the iPad (owner decision, 2026-11-20).
 5. **Store listings are tier D** `public-still` evidence: valid, always labelled, counted apart from device captures.
 6. **Register only the right screen.** A wrong-case, mid-transition, closed-sheet or duplicate frame stays out of the manifest; one already registered gets a `defect` note tagged `wrong-case` or `retake`.
 7. **Each frame registers once and every original is kept.** Superseded frames move to `<session>/superseded-*/` with a reason in the log.
@@ -67,9 +67,9 @@ Steps, commands and limits for each channel: [references/channels.md](references
 | Channel | Can capture | Cannot | Evidence tier |
 | --- | --- | --- | --- |
 | Simulator | Home-app fixtures at native pixels; only profile-listed sims | Most competitor apps (cannot install) | B |
-| Physical device, XCUITest helper | Installed apps by bundle ID, native pixels, both orientations; first choice whenever a case can run here | Anything, when the profile names no committed helper (record the blocker) | A |
+| Physical device, agent-device session (route A) or XCUITest plan helper (route B) | Installed apps by bundle ID, native pixels, both orientations; the accessibility tree shows what is on screen and keeps state across rotation and appearance changes; first choice whenever a case can run here | Anything, when the profile names neither route (record the blocker); behind a system "Enable UI Automation" sheet only the owner clears | A |
 | iPhone Mirroring | Phone apps through the Mirroring window, with owner approval for this run | Native framebuffer (locked phone is black); clicking links | A by ledger rule, not native pixels; labelled "Mirroring window" |
-| Mac (UI test or desktop driver) | Native Mac apps; iPad or iPhone apps on Mac in a window | Native iPad or iPhone rows | A native Mac, C on-Mac |
+| Mac (UI test or desktop driver) | Native Mac apps; iPad or iPhone apps on Mac in a window (fallback only for an app that cannot run on the physical iPad) | Native iPad or iPhone rows | A native Mac, C on-Mac |
 | Public stills and demos | Store listing images, official demos | Device rows; anything unlabelled | D |
 
 ## Workflow
@@ -77,7 +77,7 @@ Steps, commands and limits for each channel: [references/channels.md](references
 1. Before anything (above). Create `<session_root>/<lane>-YYYY-MM-DD/` with `originals/`, `session-log.md`, `manifest-<pass>.json`.
 2. **Device and build check:** record model, OS, app version and build (plist or About screen), window size. The app launches past onboarding to its working screen; capture onboarding only when a case asks.
    **Pre-flight before each batch** ([references/session-setup.md](references/session-setup.md)): device or Mac availability, quiet, appearance found and set, permission parity for `real` provider rows (re-checked after every test-build install), fixture state. Done when each has a log line.
-3. **Capture loop per state:** drive to the state; confirm the target control or label is on screen (accessibility query or a look); capture; verify the frame (below). Log one line per frame. Order per app: entry, then each case, switching appearance at one checkpoint. Done when every matrix row in the plan has a verified frame or a disposition.
+3. **Capture loop per state:** scout an unknown app first (read its accessibility tree: agent-device, the desktop driver's element map or AXe; never guess labels), and check once whether the app forces a theme (same UI in both appearances). Drive to the state; confirm the target control or label is on screen (accessibility query or a look); capture every variant of that state (orientation, appearance) before moving on; verify the frame (below). Log one line per frame. Order per app: entry, then each case, switching system appearance at one checkpoint. Done when every matrix row in the plan has a verified frame or a disposition.
 4. **Write the manifest**, its `description` starting `screen-audit-capture v<metadata.version in this file's frontmatter>` so every registered frame shows which version of this skill captured it, with coverage rows for every matrix row touched and NOT NATIVE notes where needed ([references/manifest-and-naming.md](references/manifest-and-naming.md)).
 5. `sc register --manifest <session>/manifest-<pass>.json --dry-run` before every real register, however small; fix every reject; `sc snapshot`; then the same `register` without `--dry-run`. Rows reach the ledger only through the manifest's `coverage` array, never by editing `coverage.tsv`.
 6. `sc validate`; `sc check --all`; compare with Before anything step 4: captures, rows by disposition, and the warnings themselves, by kind and message (recipe: [references/manifest-and-naming.md](references/manifest-and-naming.md), "Ledger counts"). A swapped warning counts as a change even when the count is equal. With other writers active, credit this run only with its own capture IDs and the `Registered: ...` line `register` prints.
@@ -123,4 +123,5 @@ then frames refused and why; each `authorizations` entry (quoted) and what it wa
 | Writing capture metadata, a manifest, filenames or coverage rows; comparing ledger counts; publishing the viewer | [references/manifest-and-naming.md](references/manifest-and-naming.md) |
 | After every capture, before it enters a manifest | [references/verify-from-pixels.md](references/verify-from-pixels.md) |
 | A capture looks wrong, a run stalls, or registration rejects | [references/failure-patterns.md](references/failure-patterns.md) |
+| The invoker asks for like-for-like coverage, every screen, or features and settings the home app lacks; adding a case or a case group | [references/inventory.md](references/inventory.md) |
 | No profile exists, or a profile field is missing | [references/profile-template.md](references/profile-template.md) |

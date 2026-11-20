@@ -24,6 +24,8 @@ session_caps: {batch_size: <n>}
 writer_claims: <dir or file where an agent claims a scope before writing, or none>
 channels:
   simulator: {command: <capture command>, sims: [<names>], forbidden_sims: ["* Copy"], notes: <caveats>}
+  device_agent_device: {cli: <path to the agent-device bin>, env: {AGENT_DEVICE_IOS_TEAM_ID: <team>, AGENT_DEVICE_IOS_BUNDLE_ID: <runner bundle id>}, devices: {<name>: <udid>}, notes: <e.g. "needs bash; physical iOS appearance via the Settings pane">}   # route A, preferred when present
+  # inventory (optional): helpers.inventory_crawler: {script: <path>, usage: <crawl.py <bundle> <slug> <out-dir> [--depth N] [--max-screens N] [--minutes N] [--shallow "labels"]>}
   device_xcuitest: {helper: <test class and run command, or "none">, devices: [<names>], project: <.xcodeproj>, scheme: <name>, test_id: <Target/Class/test>, notes: <e.g. "test target uses a synchronized folder">}
   mirroring: {allowed: <owner-approved yes/no>, window_pixels: <WxH>}   # the ledger computes tier A for these (installed app on the phone); pixels are window scale, never native
   mac: {capture: <command>, window_points: {wide: <WxH>, narrow: <WxH>}, ipad_on_mac_window_points: {landscape: <WxH>, portrait: <WxH>}, expected_pixels: {wide: <WxH>, narrow: <WxH>, landscape: <WxH>, portrait: <WxH>}}

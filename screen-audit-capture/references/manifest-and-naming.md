@@ -42,13 +42,17 @@ Image paths resolve against the manifest's directory. `crop` is `[x, y, width, h
 | `captured_at` | ISO 8601 with UTC offset, the real capture time (file time). Never invent one |
 | `title` | One line naming the visible state, quoting a visible label |
 | `source`, `destination` | Where the flow started and where its result goes; `Not applicable (<reason>)` when none |
-| `conditions` | Channel, driver (XCUITest helper, Mirroring, computer use), rotation applied, covers dismissed, account and fixture state, authorisations granted for this run, "No owner interaction" or what the owner did, window points and pixels for Mac |
+| `conditions` | Channel, driver (agent-device session, XCUITest helper, Mirroring, computer use), rotation applied, covers dismissed, account and fixture state, authorisations granted for this run, "No owner interaction" or what the owner did, window points and pixels for Mac |
 | `pixels_per_point` | Image pixels per point of the UI shown: 3 for 3x phones (the iPhone Duo is 3x on both displays; some smaller iPhones are 2x); 2 for iPad and Retina Mac windows; omit for store art, for iPhone Mirroring windows (the window is Mac pixels showing the phone scaled, so 2 per Mac point is not the phone's scale: about 2.3 px per phone point on a 902 px window) and for iPhone apps on a Mac. A wrong value silently shifts every measured text size |
 | `crop_intent` | `bare-screen`, `window-with-title-bar` or `store-art-bezel` |
 | `comparison` | `[{case_id, grade, reason}]`; grade is `exact`, `partial` or `adjacent`, with a reason |
 | `original_url` | HTTPS listing asset URL, public stills only |
 
 For on-Mac captures also add one note per capture: kind `observation`, tag `not-native`, text "NOT NATIVE: iPad app on Mac; recapture on a real device before relying on it". The viewer derives its recapture filter from `platform_variant` and `layout_variant`; the note makes it visible in note filters.
+
+## Wording the checker scans
+
+`check` raises `weak-evidence-hint` when a captured frame's text (`title`, `notes`, `conditions`) contains words that suggest the frame is covered or unfinished: "coach mark", "unsaved", "untrimmed", "not set" and similar. Describe what is visible, not what was removed: write "tip popovers were closed" rather than "coach-mark dismissed", "the draft is still open" rather than "unsaved". A hint that is a true statement about the frame (a visible "Not set" label) stays; otherwise reword before registering.
 
 ## Filenames and capture IDs
 

@@ -11,7 +11,7 @@ A capture is worth only what it provably shows. The skill exists so that a frame
 In scope:
 
 - Planning a capture session: cases, devices, orientations, appearances and layouts, with a disposition for every matrix row.
-- Driving the channels named in the project profile: simulator, physical iPhone or iPad through an XCUITest helper, iPhone Mirroring (only when the owner approves it for the run), Mac windows (native or iPad or iPhone app on Mac), and public store stills.
+- Driving the channels named in the project profile: simulator, physical iPhone or iPad through an agent-device session (route A) or an XCUITest plan helper (route B), iPhone Mirroring (only when the owner approves it for the run), Mac windows (native or iPad or iPhone app on Mac), and public store stills.
 - Verifying each image: pixel size, orientation, appearance, visible state, duplicates and blank frames.
 - Writing the capture manifest and its coverage rows, then `register --dry-run`, `snapshot`, `register`, `validate` and `check --all` through the ledger CLI.
 - Recording blockers with a class and a clearable-by value, and handing back the counts.
