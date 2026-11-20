@@ -4,11 +4,7 @@ Open this when no profile exists or a profile field is missing. The project keep
 
 ## Finding it
 
-1. The invoker passes `profile=<path>`.
-2. Else the environment variable `SCREEN_AUDIT_PROFILE`.
-3. Else the single file matching `*screen-audit-agent-profile*.md` in the current repository, skipping dot-prefixed artifact folders, `node_modules/`, `.build/` and `DerivedData/`. Zero or several hits: stop and ask.
-
-Never guess a ledger path, bundle ID or author ID that the profile does not give. A missing field that the run needs is a stop-and-ask, not a default.
+The discovery order and the stop rule are in SKILL.md, "Before anything" step 1. A missing field that the run needs is a stop-and-ask, never a default.
 
 ## Schema
 
