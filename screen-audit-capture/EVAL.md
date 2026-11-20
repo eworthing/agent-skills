@@ -2,7 +2,7 @@
 
 **Date:** 2026-11-19
 **Evaluator:** Claude Sonnet 5.5 (agent; skill-evaluator-1.0.0). Self-assessment by the session that supervised the build, so scores are conservative and unaudited by a second reader.
-**Skill version:** Revision 4 (SKILL.md 119 lines; six references; SPEC.md; evals/evals.json with 9 cases)
+**Skill version:** Revision 5, commit c81f7d1 (SKILL.md 119 lines; six references; SPEC.md; evals/evals.json with 12 cases)
 **Automated score:** 100% (15/15 checks passed, no warnings)
 
 ---
@@ -79,7 +79,7 @@ The skill ships no scripts, so criteria written for scripted CLIs (3.2, 8.3, 8.5
 | 8.3 | Composability | 3/4 | The JSON manifest is the interface (scripted-tool criterion, scored on what instructions offer). |
 | 8.4 | Idempotency | 3/4 | Repeat register refused whole; resume needs a new manifest. |
 | 8.5 | Escape Hatches | 3/4 | `--dry-run`, `profile=`, plan-only; no force path by design. |
-| | **TOTAL** | **91/100** | Independent Sonnet score, 2026-11-19, from a full read of revision 4 (scripted-tool criteria scored on what an instruction-only skill offers). Two of its suggestions (a `--help` pointer, the profile check as a list) were applied afterwards without a re-score. Earlier independent scorers gave 82 and 86 on revision 3, so scorer spread is about ±4. |
+| | **TOTAL** | **90/100** | Median of the independent Sonnet scores on revisions 4 and 5 (91, 92, 91, 90, 89, 89); 89 on the final commit. The rows above are one scorer's full table on revision 4; see Score spread. |
 
 ## Trigger checks
 
@@ -100,6 +100,19 @@ Runner: a fresh Sonnet subagent that read the skill folder and handled the promp
 
 **Round 3 (2026-11-19, revision 4).** New evals `repeat-register` and `resume-session`, Haiku subject seeing prompts only, separate Sonnet grader: 7 of 7. On an APFS clone of the project ledger, re-registering an already-registered capture manifest was rejected whole (`invalid or existing capture ID`), which the skill now states.
 
+## Score spread and what is left
+
+Every score here is an independent Sonnet subagent reading the skill cold, told to ignore this file. Scores on the last two revisions range from 89 to 92 (median 90.5). The final commit scored 89.
+
+| Remaining suggestion | Status | Why |
+| --- | --- | --- |
+| A real simulator or device capture | Owner-only | Needs the owner's devices, unlock and approval. |
+| A skill-owned pixel-check or preflight script, `--json` output, a selftest | Ruled out | It would add code to an instruction-only skill that targets six agent CLIs. The checks are one-line `sips`, `magick` and `shasum` commands already listed. |
+| Idempotent re-register | Code change in the project's CLI | The CLI rejects a repeated manifest whole. The skill guards against that and gives a tested filter recipe. |
+| An accessibility window-resize recipe | Ruled out here | It cannot be verified without granting Accessibility permission and moving the owner's windows. |
+| A verbose/quiet/force convention | Ruled out | Force would break the append-only, owner-approved design; verbosity has no meaning for an instruction-only skill. |
+| A catalog of reject messages, a worked session-log example | Not done | Reject messages belong to the project's CLI (the README is the source of truth). The log line and the manifest shape are already given. |
+
 ## Priority Fixes
 
 ### P0 — Fix Before Publishing
@@ -116,6 +129,7 @@ Runner: a fresh Sonnet subagent that read the skill folder and handled the promp
 | Date | Score | Notes |
 |------|-------|-------|
 | 2026-11-19 | 81/100 | Baseline |
+| 2026-11-19 | 90/100 | Revision 5 (median of independent scores): Mac window-ID recipe and resume filter recipe, each run verbatim; ImageMagick dependency stated; tap retry bound; registration order in one place; evals partial-register-resume, magick-missing, mirroring-not-approved (8/8 after conditional assertions); repo drift check for the shared safety block |
 | 2026-11-19 | 91/100 | Revision 4 (independent score): fixed blocker table, manifest detail moved to its reference, repeat-register rule (confirmed on a ledger clone), `--help` pointer, profile check as a list; evals `repeat-register` and `resume-session` (7/7 on Haiku) |
 | 2026-11-19 | 86/100 | Revision 3: aligned with the real project profile (`writer_claims: none`, `authors.capture: none`, `session_root` as an object), refused-frame logging, system-alert scope, a new `profile-none-fields` eval; 29/30 paper-run assertions |
 | 2026-11-19 | 83/100 | writing-for-agents revision (single source of truth, completion criteria, positive phrasing); tool claims fact-checked against help text and local tests; profile pre-check and resume row added; 23/26 eval assertions |

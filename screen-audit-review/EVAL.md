@@ -2,7 +2,7 @@
 
 **Date:** 2026-11-19
 **Evaluator:** Claude Sonnet 5.5 (agent; skill-evaluator-1.0.0). Self-assessment by the session that supervised the build, so scores are conservative and unaudited by a second reader.
-**Skill version:** Revision 4 (SKILL.md 100 lines; seven references; SPEC.md; evals/evals.json with 14 cases)
+**Skill version:** Revision 5, commit c81f7d1 (SKILL.md 118 lines; seven references; SPEC.md; evals/evals.json with 15 cases)
 **Automated score:** 100% (15/15 checks passed, no warnings)
 
 ---
@@ -81,7 +81,7 @@ The skill ships no scripts, so criteria written for scripted CLIs (3.2, 8.3, 8.5
 | 8.3 | Composability | 3/4 | JSON in and out; status file opens with a key: value block (scripted-tool criterion). |
 | 8.4 | Idempotency | 3/4 | Findings guarded by the pre-apply check; ratings and packets deduplicated by the ledger (verified). |
 | 8.5 | Escape Hatches | 3/4 | `profile=`, `status=`, cap, `apply=`, `--offset`; no force path by design. |
-| | **TOTAL** | **89/100** | Independent Sonnet score, 2026-11-19, from a full read (scripted-tool criteria scored on what an instruction-only skill offers). Applied afterwards from its own list without a re-score: worked command sequence, key: value status block, crash-mid-ingest step, packet duplicate note, and the packet-run fixes. The earlier 86 included two points the supervising session raised itself; this score replaces it. |
+| | **TOTAL** | **90/100** | Median of the independent Sonnet scores on revisions 4 and 5 (89, 91, 90, 89, 91, 90); 90 on the final commit. The rows above are one scorer's full table on revision 4; see Score spread. |
 
 ## Trigger checks
 
@@ -105,6 +105,8 @@ Runner: a fresh Sonnet subagent per case that read the skill folder and handled 
 - Sonnet, findings, 3 frames: 5 notes dry-run OK, 0 rejected, author and `audit-leader` tag correct.
 - Sonnet, rating: calibration on 9 screens returned FAIL (MAD 0.83, rho 0.68), and the run stopped as the skill requires.
 - Haiku, findings, 4 frames: 5 notes OK; run named after its own model; the evidence problem and the strength routed to staged files.
+- Sonnet, calibration only, two more runs: PASS (rho 0.85 and 0.92). The same model's blind reference run agrees with the other reference raters at rho 0.97, so the first FAIL was sampling variance on 9 screens. The skill stopped correctly on it.
+- Adjudication on a fresh clone, by Opus through the harness's emit and ingest route: 2 accepted, 0 rejected; admission record and ratings registered after the pre-apply check; one capture adjudicated, one correctly left needs-human; validate and check unchanged in kind.
 - Validate and check counts were unchanged in every run. Each mismatch the runs exposed (hard-coded tier, default run ID, scope flag ignored in rating mode, short calibration set, missing rulings heading) was fixed in the skill text.
 
 **Apply path on a ledger clone (2026-11-19).** An APFS clone of the project ledger, with a scratch profile pointing at it:
@@ -113,6 +115,18 @@ Runner: a fresh Sonnet subagent per case that read the skill folder and handled 
 - **Tier:** `explain` derived the tier from admission (`mid/panel`), not from `extra.tier`.
 - **Packet mode:** run end to end with `apply=yes` by Sonnet: snapshot, packet added (audits 2 to 3), `validate` and `check` unchanged in kind, a repeat `add-audit` refused as a duplicate, verdict `insufficient-evidence` with both lead-ins in `next_step`.
 - **Adjudication:** not exercised. The active profile has no `tool.harness` or `endpoint_files`, so the skill correctly stops before adjudicating.
+
+## Score spread and what is left
+
+Every score here is an independent Sonnet subagent reading the skill cold, told to ignore this file. Scores on the last two revisions range from 89 to 91 (median 90). The final commit scored 90.
+
+| Remaining suggestion | Status | Why |
+| --- | --- | --- |
+| `apply=yes` on the live ledger | Owner-only | Every step has run with `apply=yes` on an APFS clone of the live ledger, with the same CLI, helper output and manifests. Writing the live ledger is the owner's call. |
+| Fixed note IDs in the ingest helper; a required `--author`; a dry run for `add-audit`; `--json` from the helpers | Code change in the project | These live in the project's helpers and CLI. The skill covers each one: an explicit `--author`, a manifest check, the pre-apply checks, and confirmation by count. |
+| An automated eval runner | Ruled out for now | The graded paper runs and the real runs here are the evidence. A runner would be repo infrastructure, not skill text. |
+| A per-mode flag cheat sheet, a quiet/verbose convention | Ruled out | The worked command sequences are in SKILL.md. Flag lists would cache the helpers' `--help` and go stale. Verbosity has no meaning for an instruction-only skill. |
+| Live claim handling with a real `writer_claims` location | Owner-only | The project has no claim mechanism (`none`); that path is tested. |
 
 ## Priority Fixes
 
@@ -132,6 +146,7 @@ Runner: a fresh Sonnet subagent per case that read the skill folder and handled 
 | Date | Score | Notes |
 |------|-------|-------|
 | 2026-11-19 | 82/100 | Baseline |
+| 2026-11-19 | 90/100 | Revision 5 (median of independent scores): adjudication run end to end on a ledger clone by a frontier model, with its fixes; packet `apply=yes` on a clone; pre-apply checks for strengths and evidence notes; mode command sequences and preflight; anchors-study completion rule; bounded retry; three Sonnet calibrations (FAIL 0.68, PASS 0.85 and 0.92); repo drift check for the shared safety block |
 | 2026-11-19 | 89/100 | Revision 4 (independent score): tier rule corrected (the ledger takes tier from admission records, so a helper's `extra.tier` label is informational); exact pre-apply duplicate check; packet verdict spelling, `add-audit` confirmation and the packet reviewer tier; worked command sequence; key: value status block; eval `helper-crash-mid-apply` (3/4 on Haiku, the miss an over-literal assertion, since reworded) |
 | 2026-11-19 | 86/100 | Revision 3 (included two self-raised points; superseded): aligned with the real helpers (explicit `--author`, `--model` and `--run`, a manifest author/tier check, numbered once-only output files, strength and evidence-note routes through `sc add-note`, `writer_claims: none`, scope filtering when a helper cannot select it); every-item-in-full rule; model routing by frontier tier (the old "Claude session" wording made Haiku refuse bulk work); pre-ingest reason self-check; 5 new evals |
 | 2026-11-19 | 82/100 | writing-for-agents revision (single source of truth, resolved the read-other-models'-notes contradiction, positive phrasing); reject-loop bound, abandoned-claim and resume rules added; 30/33 eval assertions |
