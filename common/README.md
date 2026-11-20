@@ -99,6 +99,8 @@ All three modes share one checker script (`common/scripts/eval_guard.py`), so th
 
 **Containment step on a red CI check:** either revert the offending commit, or land an immediate follow-up commit — an empty commit is fine — that adds the missing `evals/`/`tests/` (or `scripts/_*selftest*.py`) coverage, or adds a properly formatted `Eval-waiver: <reason>` trailer.
 
+**Shared Markdown blocks.** `python3 common/scripts/check_shared_blocks.py` (pre-commit Gate 2b) fails when a section that several skills carry on purpose differs between copies; the list is `SHARED_BLOCKS` in the script (today the screen-audit safety block). `--list` prints what it checks.
+
 **Exit codes** (shared discipline with `sync_common.py --check` / `check_module_size.py`): `0` pass, `1` policy fail (downgraded to `0` under report-only), `2` plumbing error (bad args, a git command itself failed, ...) — plumbing errors are never downgraded, so a broken checker still surfaces instead of silently no-op'ing.
 
 Tests: `common/tests/test_eval_guard.py` (throwaway git repos under `tmp_path`, one per fixture case: substantive-without-touch, substantive-with-touch, substantive-with-selftest-touch, substantive-with-unrelated-scripts-file, frontmatter-only, whitespace-only, valid waiver, malformed waiver, rename, deletion, report-only downgrade, `--staged` advisory-only, plumbing errors).

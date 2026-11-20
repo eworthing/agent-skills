@@ -46,6 +46,16 @@ if [[ $size_rc -ne 0 ]]; then
   exit 1
 fi
 
+# --- Gate 2b: shared Markdown blocks must stay identical across skills -------
+# Some skills carry the same section in several files on purpose (each skill
+# stands alone when installed); common/scripts/check_shared_blocks.py lists them.
+if ! python3 common/scripts/check_shared_blocks.py; then
+  echo
+  echo "pre-commit: a shared block differs between skills."
+  echo "Make the copies identical (see the diff above) and re-stage."
+  exit 1
+fi
+
 # --- Gate 3: Ruff lint + format on staged Python -----------------------------
 if ! command -v ruff >/dev/null 2>&1; then
   echo "pre-commit: ruff not found. Install the pinned version: pip install ruff==0.15.6"
