@@ -232,6 +232,12 @@ A screenshot shows the drawn control, not its hit region: target checks judge vi
 
 **Outside the review skill:** Dynamic Type at one accessibility size and Reduce Transparency with Increase Contrast, captured on 4 to 6 representative screens per app (a capture-skill matrix change); VoiceOver labels, motion and haptics belong to a runtime accessibility audit, not to screenshots.
 
+## Planned: a synthetic defect set with known answers (after the bulk pass)
+
+Every accuracy number so far compares models with each other; nothing has a known right answer. Borrowed from OwlEye and Nighthawk (defect injection) and the 21st.dev reviewer protocol (defect plus justified-exception pairs): take about 10 clean frames and inject, with `magick`, about 15 variants whose answer is known: a truncated label, an element over a row, PLAYING with ▶ and PLAYING with ⏸ at 0:00, a switch knob moved, a selection ring removed or added, a red Delete beside Save and a red Skip, low-contrast text. Score each model setting and each major version (3.0.0 first) on recall of injected defects, false positives on the justified exceptions, and nv answers counted apart from misses. No model tokens to build; it becomes part of the 3.0.0 calibration.
+
+Parked: classical-CV control bounds (UIED-style) so `sc measure` can measure control contrast and visible control size (project tool code; weak on borderless controls; spike after the pass); per-check agreement gating once the synthetic set exists. Declined: stacked caps for multiple criticals (the data runs the other way), separate passes per discipline (turns cost tokens), human-override provenance (the ledger already supersedes and never averages owner and agent ratings).
+
 ## Versioning
 
 The version is `metadata.version` in SKILL.md's frontmatter, the single source. Every run records it: the review skill puts it in the run name (`<author>-<mode>-<date>-v<version>`) and the status file's `skill_version`; the capture skill starts each manifest `description` with it. Records made before versioning (before 2026-11-20 midday) carry none; `screen-audit-review/scripts/skill_version.py --at <created_at>` maps any record to the commit then in force.
