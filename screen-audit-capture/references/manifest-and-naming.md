@@ -52,7 +52,7 @@ For on-Mac captures also add one note per capture: kind `observation`, tag `not-
 
 ## Filenames and capture IDs
 
-Take the filename and capture-ID patterns from the profile's `id_patterns`. A neutral example of a filename: `<app-slug>-<device>-<orientation>-<case-slug>-<appearance>.png`, for instance `example-app-ipad-landscape-catalog-results-dark.png`. Rules:
+Take the filename and capture-ID patterns from the profile's `id_patterns`. When that pattern is written for another evidence kind (an `installed-...` pattern for a fixture frame), copy the convention of existing captures of the same app and evidence kind in the ledger's `captures.json`, and say so in the session log. A neutral example of a filename: `<app-slug>-<device>-<orientation>-<case-slug>-<appearance>.png`, for instance `example-app-ipad-landscape-catalog-results-dark.png`. Rules:
 
 - The name and the metadata must agree. `check` raises `appearance-label` when an ID or title says Dark and the `appearance` field says Light. Fix the metadata or the capture ID before registering, never the original bytes.
 - A short visible label may be appended when it helps locate the screen.

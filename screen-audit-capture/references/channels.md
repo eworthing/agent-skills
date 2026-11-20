@@ -10,7 +10,7 @@ Best for home-app fixtures at native pixels. Competitor apps usually cannot inst
 - **Drive:** use the profile's capture channel command, which sets up the disposable fixtures; fixtures come only from that command.
 - **Capture:** `xcrun simctl io <udid> screenshot --type=png <out.png>` returns native pixels.
 - **Status bar:** `xcrun simctl status_bar <udid> override --time <full ISO 8601 timestamp, e.g. 2026-01-09T09:41:00.000Z>`. Only an ISO date string also fixes the date; a bare `9:41` sets the time and leaves the date live.
-- **Appearance:** `xcrun simctl ui <udid> appearance dark` or `light`, only on profile-listed simulators. Confirm from the pixels afterwards.
+- **Appearance:** `xcrun simctl ui <udid> appearance dark` or `light`, only on profile-listed simulators. Confirm from the pixels afterwards. A capture command may sweep both appearances or change the status bar and leave them changed: after each run, read `xcrun simctl ui <udid> appearance` and restore the state you found, and keep only the frames the plan asks for.
 - **Proves:** the home app's UI under fixtures and controlled responses. **Cannot prove:** live account data, real playback, native-device scale. Note any profile caveat (for example silent playback from a fake transport) in `conditions`; never switch transports to get sound.
 
 ## Physical iPhone or iPad via XCUITest

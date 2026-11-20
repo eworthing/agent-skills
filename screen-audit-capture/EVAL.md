@@ -100,6 +100,14 @@ Runner: a fresh Sonnet subagent that read the skill folder and handled the promp
 
 **Round 3 (2026-11-19, revision 4).** New evals `repeat-register` and `resume-session`, Haiku subject seeing prompts only, separate Sonnet grader: 7 of 7. On an APFS clone of the project ledger, re-registering an already-registered capture manifest was rejected whole (`invalid or existing capture ID`), which the skill now states.
 
+**Real simulator run (2026-11-19, registration dry run only, owner-approved).**
+- **Channel:** a Sonnet agent ran the skill on the profile-listed iPhone 13 simulator through the profile's capture script, with the device opened through the host's device tools.
+- **Frames:** it captured 3 frames, and verified pixel size (1170x2532, native) and appearance from the pixels.
+- **Duplicate refused:** it refused 1 frame as byte-identical to 3 frames already in the ledger.
+- **Result:** `register --dry-run` passed on the other 2 captures. Nothing was registered.
+- **Supervising check:** the supervising session re-opened both kept frames, and each shows its case.
+- **Gaps fixed:** two gaps surfaced and were fixed in the references. The capture script left the simulator in dark appearance; the skill now says to restore it after each run. The profile's capture-ID pattern fits installed apps only; the skill now says to copy the ledger's convention for other evidence kinds.
+
 ## Score spread and what is left
 
 Every score here is an independent Sonnet subagent reading the skill cold, told to ignore this file. Scores on the last two revisions range from 89 to 92. Three scorers on the final commit gave 89, 91 and 89, so the recorded total is 89, one under the 90 target; the points left are owner-only (a real device run) or need code the skill does not ship.
