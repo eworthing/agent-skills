@@ -132,6 +132,20 @@ Runner: a fresh Sonnet subagent per case that read the skill folder and handled 
   - Recommendation recorded for the owner: re-run the old-label work, and register a `suspended` admission for that rater configuration so its ratings stop counting.
 - **Sonnet:** 3 PASS and 2 FAIL in 5 runs. The failures are scatter at the gate's thresholds on 9 screens, in both directions. Sonnet is not the pass model, and the gate stopping a failing run is the designed behaviour.
 
+**Cross-model comparison under the current skill (2026-11-19, blind, nothing written).**
+- **Ratings, 17 captures:** the 10 calibration screens plus 7 others with frontier ratings. The reference is the blind reference raters on the calibration screens, and the ledger's Opus and Fable ratings on the rest.
+  - DeepSeek V4.1: average gap 0.47, bias +0.24, 94% within one point, rho 0.89.
+  - Sonnet: average gap 0.47, bias +0.18, 100% within one point, rho 0.85.
+  - Haiku: average gap 0.50, bias −0.18, 94% within one point, rho 0.79.
+  - Old-prompt DeepSeek on the same captures: average gap 0.85, bias −0.53, 82% within one point, rho 0.72.
+  - Two frontier models differ by an average gap of about 0.35 to 0.55 on comparable screens, so all three skill runs sit inside that spread.
+- **Findings, 8 frames, against an Opus reference run under the skill:**
+  - Same-frame, same-tag recall: DeepSeek V4.1 4/9 (44%), Sonnet 2/9, Haiku 2/9, old-prompt DeepSeek 3/9.
+  - Precision: DeepSeek V4.1 4/10, Haiku 2/6, Sonnet 2/13, old 3/14.
+  - DeepSeek V4.1 picked the same two strength-only frames as Opus.
+  - Exact-tag matching understates agreement: the Opus run itself noted issues no rubric tag fits, such as an unclear count or a missing track name. That is a gap in the project's rubric, not in the skill.
+- **Wording changes considered:** none adopted. The rating gap is already at frontier-to-frontier noise. A tested Sonnet wording change made calibration worse and was reverted. A scoring-order checklist built from the rulings was drafted after DeepSeek's three largest misses, but on 17 screens it could only fit noise.
+
 ## Score spread and what is left
 
 Every score here is an independent Sonnet subagent reading the skill cold, told to ignore this file. Scores on the last two revisions range from 89 to 91 (median 90). The final commit scored 90.
