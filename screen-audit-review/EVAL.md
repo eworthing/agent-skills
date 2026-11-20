@@ -118,13 +118,27 @@ Runner: a fresh Sonnet subagent per case that read the skill folder and handled 
 
 **Calibration wording experiment (2026-11-19, reverted).** Two failing Sonnet calibrations (rho 0.68) both scored the Walkout Mix live frame 5 against a reference of 7, stacking a 0:00 still timer and listed improvements into weaknesses. Two lines were added to `ratings.md`: score first, then advise; and a still shows one instant. They fixed that screen (7, 7, 7) but raised scores overall: bias +0.28, +0.50 and +0.72 against +0.39, +0.06, −0.06, +0.06 and +0.39 before. Dugout Dude rose to 5, 5, 5 against a reference of 3.8. The pass rate fell from 3 of 5 to 1 of 3. Both lines were reverted to the measured-better text. Sonnet sits near the gate's thresholds on 9 screens (within-1 needs 8 of 9). The gate stopping a failing run is the designed behaviour, not a defect.
 
+**Live proof and DeepSeek V4.1 under the current skill (2026-11-19).**
+- **Live `apply=yes` on the real ledger:** DeepSeek V4.1 Flash (opencode-go), findings, 3 competitor frames.
+  - It took its author ID (`deepseek-v4.1-flash`) from the profile unprompted.
+  - It took a snapshot, then ran every pre-apply check (each printed `[]`).
+  - Registered: 3 design notes through the ingest helper, plus 2 strengths and 1 `wrong-case` evidence note through `sc add-note`.
+  - Notes went from 1761 to 1767. `validate` passed. `check` showed no new warning kind; `flagged-evidence` went from 1 to 2 for the evidence note, as intended.
+  - The supervising session re-opened all 3 images: every note matches its frame. One quoted tab label reads "Tim" where the clipped glyph is closer to "Tin".
+- **Calibration, current skill, full 10 screens:** DeepSeek V4.1 PASS (rho 0.93, average gap 0.40, bias 0.00, 10/10 within one point). Opus and Fable, run on the same 10 screens directly because the helper drops screens an author has already rated: Opus rho 0.93, average gap 0.55; Fable rho 0.95, average gap 0.35.
+- **Old prompts against the current skill, same model:**
+  - 14 stratified captures re-rated blind and compared with Opus and Fable on the same captures. Average gap fell from 1.01 to 0.51; rho rose from 0.61 to 0.85; bias moved from −0.51 to +0.27.
+  - 8 frames re-audited blind. The old notes had filed 8 observations under facet tags, which later tallies count as defects; the new run filed 2 strengths correctly, with no repeated issue on a frame and no tier D exclusions broken.
+  - Recommendation recorded for the owner: re-run the old-label work, and register a `suspended` admission for that rater configuration so its ratings stop counting.
+- **Sonnet:** 3 PASS and 2 FAIL in 5 runs. The failures are scatter at the gate's thresholds on 9 screens, in both directions. Sonnet is not the pass model, and the gate stopping a failing run is the designed behaviour.
+
 ## Score spread and what is left
 
 Every score here is an independent Sonnet subagent reading the skill cold, told to ignore this file. Scores on the last two revisions range from 89 to 91 (median 90). The final commit scored 90.
 
 | Remaining suggestion | Status | Why |
 | --- | --- | --- |
-| `apply=yes` on the live ledger | Owner-only | Every step has run with `apply=yes` on an APFS clone of the live ledger, with the same CLI, helper output and manifests. Writing the live ledger is the owner's call. |
+| `apply=yes` on the live ledger | Done | Owner-approved 3-frame findings batch by DeepSeek V4.1 on the live ledger, verified against the images (above). |
 | Fixed note IDs in the ingest helper; a required `--author`; a dry run for `add-audit`; `--json` from the helpers | Code change in the project | These live in the project's helpers and CLI. The skill covers each one: an explicit `--author`, a manifest check, the pre-apply checks, and confirmation by count. |
 | An automated eval runner | Ruled out for now | The graded paper runs and the real runs here are the evidence. A runner would be repo infrastructure, not skill text. |
 | A per-mode flag cheat sheet, a quiet/verbose convention | Ruled out | The worked command sequences are in SKILL.md. Flag lists would cache the helpers' `--help` and go stale. Verbosity has no meaning for an instruction-only skill. |
