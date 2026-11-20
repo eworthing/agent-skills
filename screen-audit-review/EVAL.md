@@ -1,8 +1,8 @@
 # screen-audit-review Evaluation
 
-**Date:** 2026-11-19
+**Date:** 2026-11-20
 **Evaluator:** Claude Sonnet 5.5 (agent; skill-evaluator-1.0.0). Self-assessment by the session that supervised the build, so scores are conservative and unaudited by a second reader.
-**Skill version:** Revision 5, commit c81f7d1 (SKILL.md 118 lines; seven references; SPEC.md; evals/evals.json with 15 cases)
+**Skill version:** Revision 6, commit 9b203ec (SKILL.md 129 lines; nine references; `scripts/check_output.py` with its selftest; SPEC.md; evals/evals.json with 15 cases)
 **Automated score:** 100% (15/15 checks passed, no warnings)
 
 ---
@@ -155,15 +155,31 @@ Runner: a fresh Sonnet subagent per case that read the skill folder and handled 
 
 ## Score spread and what is left
 
-Every score here is an independent Sonnet subagent reading the skill cold, told to ignore this file. Scores on the last two revisions range from 89 to 91 (median 90). The final commit scored 90.
+Every score here is an independent Sonnet subagent reading the skill cold, told to ignore this file, three per round, median reported.
+
+| Round (commit) | Scores | Median | What changed before it |
+| --- | --- | --- | --- |
+| Revision 5 re-scored (1bf2076 + fixes, no scripts) | 85, 85, 89 | 85 | none: a cold re-score of the revision first scored 90, showing the scorer spread |
+| cca6c5a | 86, 84, 88 | 86 | `check_output.py` added (rule 13); lead-ins defined once in `lead-ins.md`; long rules split into bullets |
+| 8141f26 | 93, 90, 90 | 90 | checker hardened (malformed records, stdin, `--quiet`, per-command help and examples, limit flags); selftest |
+| 5d64362 | 91, 90, 88 | 90 | type checks; `--existing` pre-apply guard; `--verbose` and counts; drift selftest against the references; `troubleshooting.md` |
+| 9b203ec | not scored | | the three common asks of the round before: results returned instead of written into `args`; a fix hint per problem (FAIL lines on stderr, one JSON object under `--json`); status value shapes; strict batch rows; normalised duplicate match |
+
+The scorer spread is about ±3 on the same text. The last two rounds sit at 90 with no criterion below 3; what the scorers still ask for is listed below, with why each stops here.
 
 | Remaining suggestion | Status | Why |
 | --- | --- | --- |
-| `apply=yes` on the live ledger | Done | Owner-approved 3-frame findings batch by DeepSeek V4.1 on the live ledger, verified against the images (above). |
-| Fixed note IDs in the ingest helper; a required `--author`; a dry run for `add-audit`; `--json` from the helpers | Code change in the project | These live in the project's helpers and CLI. The skill covers each one: an explicit `--author`, a manifest check, the pre-apply checks, and confirmation by count. |
-| An automated eval runner | Ruled out for now | The graded paper runs and the real runs here are the evidence. A runner would be repo infrastructure, not skill text. |
-| A per-mode flag cheat sheet, a quiet/verbose convention | Ruled out | The worked command sequences are in SKILL.md. Flag lists would cache the helpers' `--help` and go stale. Verbosity has no meaning for an instruction-only skill. |
-| Live claim handling with a real `writer_claims` location | Owner-only | The project has no claim mechanism (`none`); that path is tested. |
+| A `packet` subcommand in the checker | Ruled out | The packet schema belongs to the project README; `add-audit` validates it and rejects a repeated ID. A copy of the schema in the skill would go stale. |
+| Split the checker into a package | Ruled out | One 400-line stdlib file with a selftest is easier to vendor and run than a package; nothing else imports it. |
+| A `--force` or `--strict` switch | Ruled out | The checker only reads; there is nothing to force, and its limits are flags. |
+| Automatic retry of helper calls | Ruled out | Retries belong in the project's helpers; the skill bounds fix rounds at two and documents resume. |
+| Fixed note IDs in the ingest helper; `--json` from the helpers | Code change in the project | Covered in the skill by `--existing`, the manifest check and the pre-apply checks. |
+
+## Live use (2026-11-20)
+
+- **Findings:** DeepSeek V4.1 Flash covered every frame in the ledger (competitors N1 to N13, home app H1 to H13) under `apply=yes`, with no new warning kind. Spot-checks against the images found these misreads: a switch read as on when off (×5), a ringed "none" selection read as unmarked (×2), a red Skip tagged `misleading-state` or `destructive-near-primary`, and one "full-width" claim. All were superseded, and each became a skill rule (state reading, crop before "unmarked", tag fit).
+- **Calibration:** DeepSeek V4.1 passed blind on the 10 screens (MAD 0.65, bias −0.10, within 1 on 100%, rho 0.86), with all 10 records in full.
+- **Ratings:** R1 and R2 wrote 50 ratings, every batch item in full, and the checker passes every file. The ledger had no admission record for the author, so its ratings would have counted as panel: it is now admitted as a cheap scout, and rule 1 stops before an unadmitted rating apply.
 
 ## Priority Fixes
 
@@ -171,17 +187,15 @@ Every score here is an independent Sonnet subagent reading the skill cold, told 
 1. None found.
 
 ### P1 — Should Fix
-1. The first `apply=yes` findings batch on the live ledger, spot-checked and recorded here. Every step of it has been run on a clone; only the live run is left, and that is the owner's call.
-2. Project-side, outside this skill: add `tool.harness` and `endpoint_files` to the profile before any adjudication run, and an `authors.ratings` entry for each model that will rate.
+1. Project-side, outside this skill: a `packet` and `adjudicate` run on the live ledger by a frontier model (both were run on clones only).
 
 ### P2 — Nice to Have
-1. The shared safety block and the lead-in wording repeat across files (the lead-ins on purpose, so each mode reference stands alone); a repo-level drift check for the safety block would remove the manual sync.
-2. SPEC.md numbers its hard rules differently from SKILL.md (SPEC item 13 is SKILL rule 12); align when next editing both.
-3. Scripted-tool criteria (3.2, 5.1, 8.3, 8.5) are deliberately not chased.
+1. `--existing` matches a finding by normalised text containment, which tolerates the helper's severity prefix and appended evidence; a fixed note ID from the ingest helper would make it exact (project change).
 
 ## Revision History
 | Date | Score | Notes |
 |------|-------|-------|
+| 2026-11-20 | 90/100 | Revision 6 (median of independent scores on 5d64362; 9b203ec adds the next round's common asks): output checker with selftest and drift checks, lead-ins single-sourced, troubleshooting reference, `--existing` pre-apply guard, unadmitted-author stop, calibration-only end, crop-before-unmarked; live findings pass over the whole ledger and the first rating sessions |
 | 2026-11-19 | 82/100 | Baseline |
 | 2026-11-19 | 90/100 | Revision 5 (median of independent scores): adjudication run end to end on a ledger clone by a frontier model, with its fixes; packet `apply=yes` on a clone; pre-apply checks for strengths and evidence notes; mode command sequences and preflight; anchors-study completion rule; bounded retry; three Sonnet calibrations (FAIL 0.68, PASS 0.85 and 0.92); repo drift check for the shared safety block |
 | 2026-11-19 | 89/100 | Revision 4 (independent score): tier rule corrected (the ledger takes tier from admission records, so a helper's `extra.tier` label is informational); exact pre-apply duplicate check; packet verdict spelling, `add-audit` confirmation and the packet reviewer tier; worked command sequence; key: value status block; eval `helper-crash-mid-apply` (3/4 on Haiku, the miss an over-literal assertion, since reworded) |
