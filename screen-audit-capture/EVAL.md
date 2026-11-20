@@ -2,7 +2,7 @@
 
 **Date:** 2026-11-20 (revision 8; last manual score on revision 6, 2026-11-19)
 **Evaluator:** Claude Sonnet 5.5 (agent; skill-evaluator-1.0.0) for the manual scores; automated checks re-run on every revision. Self-assessment by the sessions that built the skill, unaudited by a second reader.
-**Skill version:** Revision 8 (SKILL.md plus seven references; SPEC.md; evals/evals.json with 20 cases, IDs 0 to 19)
+**Skill version:** Revision 8, `metadata.version` 1.3.2 (SKILL.md plus eight references; SPEC.md; evals/evals.json with 20 cases, IDs 0 to 19)
 **Automated score:** 100% (15/15 checks passed, no warnings)
 **Manual score:** 91/100, recorded on revision 6. Revisions 7 and 8 are not rescored.
 
@@ -47,7 +47,7 @@ Path: screen-audit-capture
   Structural score: 100% (15/15 checks passed)
 ```
 
-Other checks run: body at most 200 lines and under 16,000 characters (90 lines); every reference at most 300 lines (largest 79); every relative link resolves and every `references/*.md` is linked from SKILL.md; isolation grep (real project names, absolute home paths, artifact folders, non-example bundle IDs) returns nothing; the shared safety block of both screen-audit skills is byte-identical.
+Other checks run (1.3.2): body at most 200 lines and under 16,000 characters (98 lines, about 15,300 characters); every reference at most 300 lines (largest 153); every relative link resolves and every `references/*.md` is linked from SKILL.md; isolation grep (real project names, absolute home paths, artifact folders, non-example bundle IDs) returns nothing; the shared safety block of both screen-audit skills is byte-identical.
 
 ## Manual Assessment
 
@@ -192,7 +192,7 @@ Source: 15 improvement ideas written by the session that captured the 2026-11-19
 
 ## Revision 8 (2026-11-20): second review from an orchestrating session
 
-Not rescored. Automated checks 15/15; shared-block check identical; SKILL.md body 104 lines, about 15,100 of 16,000 characters, so new detail went to references. Each claim was checked against the files, the BenchHype profile, `compare.py` and its help.
+Not rescored. Automated checks 15/15; shared-block check identical; SKILL.md body 104 lines, about 15,100 of 16,000 characters, so new detail went to references. Each claim was checked against the files, the project profile, `compare.py` and its help.
 
 | Review item | Outcome |
 | --- | --- |
@@ -221,7 +221,7 @@ Not rescored. Automated checks 15/15; shared-block check identical; SKILL.md bod
 | 2026-11-19 | 89/100 | Revision 5 (median of three independent scores): Mac window-ID recipe and resume filter recipe, each run verbatim; ImageMagick dependency stated; tap retry bound; registration order in one place; evals partial-register-resume, magick-missing, mirroring-not-approved (8/8 after conditional assertions); repo drift check for the shared safety block |
 | 2026-11-19 | 91/100 | Revision 6 (median of three independent scores): a real simulator capture run (dry-run registration), with the two gaps it found fixed (restore simulator state after capture scripts; ID convention for non-installed evidence) |
 | 2026-11-20 | not rescored | Revision 7: field feedback from the first device and Mac sessions (authorizations record, shared-block exceptions, appearance control, permission parity, device and Mac recipes, orientation and decoder pre-checks, commit-affordance and two-strike rules, warning diff by kind and message); evals 12 to 15 added, owed |
-| 2026-11-20 | not rescored | Revision 8: second review from an orchestrating session (see below); Mirroring tier fixed to C; relayed grants and orchestrator writer confirmation (shared block, both skills); tiered verification; concurrent-writer attribution; decision-value planning; empty-case recipe; viewer publishing; network settings; device-helper alert list; owner-action list in the hand-back; evals 16 to 19 added, owed |
+| 2026-11-20 | not rescored | Revision 8: second review from an orchestrating session (see below); Mirroring tier fixed to A by ledger rule; relayed grants and orchestrator writer confirmation (shared block, both skills); tiered verification; concurrent-writer attribution; decision-value planning; empty-case recipe; viewer publishing; network settings; device-helper alert list; owner-action list in the hand-back; evals 16 to 19 added, owed |
 
 ## Versioning
 
@@ -231,11 +231,12 @@ Bump on every change that ships: **major** when a change can move scores or find
 
 | Version | Date | Commit | What |
 | --- | --- | --- | --- |
-| 1.3.1 | 2026-11-20 | uncommitted | Inventory crawler limits (about a minute a screen, unreliable back-navigation from sheets, keyboard guard, an "Edit" or "Custom" icon can open the Photos picker) and the sunset appearance flip in session setup. |
-| 1.3.0 | 2026-11-20 | uncommitted | Inventory mode and like-for-like coverage (`references/inventory.md`): a read-only crawler for installed apps on the physical iPad, triage of each screen into a case or a new case with a `group` (the viewer's Screen type facet), `pending` landscape rows, `idea` notes for features the home app lacks, and the rule to leave out system-picker frames that can show personal content. iPad-on-Mac becomes a fallback only (owner decision relayed by the wording session): an app installed on the physical iPad is captured there. Window focus (added by the wording session): `references/channels.md` "Focus the window first" and `references/verify-from-pixels.md` check 7, coloured traffic lights, with Decoder renumbered to 8. |
-| 1.2.2 | 2026-11-20 | uncommitted | Coach-mark tips chain (clear them in a loop and look at every frame); a commit control below the fold in landscape is scrolled into view; words that trip `check`'s weak-evidence hints ("coach mark", "unsaved", "untrimmed", "not set") are reworded. |
-| 1.2.1 | 2026-11-20 | uncommitted | Physical-iPad gotchas from the first agent-device runs: `role=` selectors for ambiguous labels, system alerts read from `snapshot` (the `alert` command is refused on the iPad), runner watchdog wait, a tap can commit data, keyboard dismissal, points versus pixels, sheet scrolling by `gesture fling`, relaunch versus foreground. |
-| 1.2.0 | 2026-11-20 | uncommitted | Physical devices: route A (an agent-device session with the accessibility tree and kept state; about 1 to 5 s per action against about 35 s for the plan helper) is preferred, route B (the XCUITest plan helper) is the fallback with its two known limits (plan path unreadable on hardware, owner's Touch ID sheet). Appearance through the Settings pane, lossless landscape rotation, forced-theme check, Mac scouting. |
+| 1.3.2 | 2026-11-20 | (this commit) | Wording only (writing-for-agents audit): SKILL.md body under 16,000 characters by moving the channel table to `references/channels.md` "Choosing" and the live-case and accessibility-pass rules to `references/session-setup.md`; duplicated meanings (forced theme, rotation, tap that commits, two strikes, agent-device gotchas) kept in one home with pointers; SPEC.md points to its invariants instead of restating them; stale item numbers for the decoder check fixed; project names and the case-group list replaced by profile and `cases.json` lookups. |
+| 1.3.1 | 2026-11-20 | 7bf8533 | Inventory crawler limits (about a minute a screen, unreliable back-navigation from sheets, keyboard guard, an "Edit" or "Custom" icon can open the Photos picker) and the sunset appearance flip in session setup. |
+| 1.3.0 | 2026-11-20 | 7bf8533 | Inventory mode and like-for-like coverage (`references/inventory.md`): a read-only crawler for installed apps on the physical iPad, triage of each screen into a case or a new case with a `group` (the viewer's Screen type facet), `pending` landscape rows, `idea` notes for features the home app lacks, and the rule to leave out system-picker frames that can show personal content. iPad-on-Mac becomes a fallback only (owner decision relayed by the wording session): an app installed on the physical iPad is captured there. Window focus (added by the wording session): `references/channels.md` "Focus the window first" and `references/verify-from-pixels.md` check 7, coloured traffic lights, with Decoder renumbered to 8. |
+| 1.2.2 | 2026-11-20 | 7bf8533 | Coach-mark tips chain (clear them in a loop and look at every frame); a commit control below the fold in landscape is scrolled into view; words that trip `check`'s weak-evidence hints ("coach mark", "unsaved", "untrimmed", "not set") are reworded. |
+| 1.2.1 | 2026-11-20 | 7bf8533 | Physical-iPad gotchas from the first agent-device runs: `role=` selectors for ambiguous labels, system alerts read from `snapshot` (the `alert` command is refused on the iPad), runner watchdog wait, a tap can commit data, keyboard dismissal, points versus pixels, sheet scrolling by `gesture fling`, relaunch versus foreground. |
+| 1.2.0 | 2026-11-20 | 7bf8533 | Physical devices: route A (an agent-device session with the accessibility tree and kept state; about 1 to 5 s per action against about 35 s for the plan helper) is preferred, route B (the XCUITest plan helper) is the fallback with its two known limits (plan path unreadable on hardware, owner's Touch ID sheet). Appearance through the Settings pane, lossless landscape rotation, forced-theme check, Mac scouting. |
 | 1.1.0 | 2026-11-20 | 9c624be | `layout_variant` suffixes for what review 3.0.0 reads the device class from (iPad Split View share, Slide Over, Stage Manager; Duo split half and partly folded; on-Mac wide, narrow or fixed). Live cases plan a playing-state row beside the idle one (an idle still leaves the Stop check unjudged). Accessibility pass as a matrix row: 4 to 6 screens per app at one accessibility text size and with Reduce Transparency plus Increase Contrast, named in `conditions` (review 3.0.0 leaves these to captures, since a default still cannot show them). |
 | 1.0.1 | 2026-11-20 | 5d6e02f | `pixels_per_point`: omit for Mirroring windows (2 was the Mac's scale, not the phone's: about 15% off on measured text) and iPhone apps on a Mac; the Duo is 3x on both displays. |
 | 1.0.0 | 2026-11-20 | 6d614e3 | First versioned release. Everything before it is "unversioned" and dated by commit. |

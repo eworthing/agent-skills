@@ -81,9 +81,9 @@ Copy exact spellings of `device`, `orientation`, `layout_variant` and `platform_
 
 Notes are append-only. A note whose ID is already registered with identical content is skipped; the same ID with different content rejects the manifest. To change a note, give the new one a new ID and `supersedes: "<earlier id>"`; never edit the earlier note. Give notes a `created_at` so re-running the manifest is safe.
 
-## Before registering
+## Resuming after a partial register
 
-Resuming after a partial register: a manifest whose captures are partly registered is rejected whole, so first filter it to the frames not yet in the ledger (its `captures.json` under `ledger.project`), keeping only notes that target those frames:
+A manifest whose captures are partly registered is rejected whole, so first filter it to the frames not yet in the ledger (its `captures.json` under `ledger.project`), keeping only notes that target those frames:
 
 ```sh
 python3 - <manifest> <ledger.project>/captures.json <session>/manifest-<pass>-rest.json <<'PY'
@@ -98,6 +98,8 @@ PY
 ```
 
 Coverage rows stay in the filtered manifest: a row whose key exists is replaced, so `sc snapshot` first.
+
+## Registration order
 
 For every manifest, follow the registration order in SKILL.md, Workflow steps 5 and 6 (dry run and every reject read, snapshot, register, validate, check).
 

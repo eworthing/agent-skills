@@ -61,7 +61,7 @@ authorised_prompts: []
 | `apps_registry` | App names, groups and bundle IDs; match apps by bundle ID | yes |
 | `session_root` | Where capture sessions live | yes |
 | `disposable_fixtures` | Names the agent may create and enter | yes |
-| `authors.capture` | Author ID for notes the capture run writes; `none` means your own model ID | no |
+| `authors.capture` | Author ID for notes the capture run writes; absent or a value starting with `none` means your own model ID (SKILL.md, "Before anything" step 1) | no |
 | `helpers` | Commands the run may execute besides the CLI | when a channel uses one |
 | `session_caps` | Batch limits | no (review skill uses them) |
 | `writer_claims` | Where to claim a scope before writing; live claim means stop; `none` means confirm with the invoker | yes |

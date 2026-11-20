@@ -13,7 +13,7 @@ For each competitor app and device class the home app has cases for, every case 
 2. **Review the map and the frames before registering.** Look at every frame. A frame of a system picker (Photos, Files, share sheet) is not app UI and can show personal content: leave it out. A paywall, an upgrade modal and a sign-in screen are captured, never operated.
 3. **Triage each screen into a case.** Use an existing case when its `match` text fits. When nothing fits, add a case (below); when a screen is truly one-off, use `inventory-other` and say what it is in the note.
 4. **Register** portrait first: a `captured` row for the frame, a `pending` row for the landscape counterpart (`next_action` says it is owed), and `unavailable` rows for the other appearance when the app forces its theme. Run the landscape and appearance pass for a screen when you are on it again, or as its own batch.
-5. **`idea` notes.** For every screen that shows a feature, setting, wording or layout the home app may lack, add a note on the capture: `kind: observation`, `tags: ["idea", "competitor-feature"]`, text starting `IDEA for BenchHype:` with what it is and why it might matter to a volunteer PA operator. Do not claim what the home app does unless you checked it; write "compare with ..." instead. An idea is a candidate for the backlog, not a decision.
+5. **`idea` notes.** For every screen that shows a feature, setting, wording or layout the home app may lack, add a note on the capture: `kind: observation`, `tags: ["idea", "competitor-feature"]`, text starting `IDEA for <home_app>:` (the profile's `home_app`) with what it is and why it might matter to the user the profile's `product_context` names. State what the home app does only when you checked it; otherwise write "compare with ...". An idea is a candidate for the backlog, not a decision.
 
 ## Adding a case
 
@@ -23,14 +23,15 @@ For each competitor app and device class the home app has cases for, every case 
 2. Add `"<case-id>": {"title", "task", "match", "group"}`. `task` is what an operator is trying to do; `match` says what the frame must show so another app's frame can be compared; `group` is the screen type the viewer filters on ("Screen type (case group)", at most 60 characters). A case without a group shows as Ungrouped.
 3. `sc validate`.
 
-Current groups: Add sound: source & provider; Add sound: search & browse; Add sound: selection & confirm; Clip timing; Live operation; Team, roster & events; Library & readiness; Settings & policy; Plans & account; Onboarding & help; Other & uncategorised. Reuse one before inventing another. Case IDs are lowercase with hyphens. Prefer a specific case (`audio-output-settings`) to a catch-all, so two apps' frames can be compared; use `inventory-other` only when a screen is genuinely one-off.
+Read the `group` values already in `cases.json` and reuse one before inventing another. Case IDs are lowercase with hyphens. Prefer a specific case (`audio-output-settings`) to a catch-all, so two apps' frames can be compared; `inventory-other` is for the genuinely one-off screen (Track B step 3).
 
 ## Recapturing a frame that an earlier channel took badly
 
 When a frame is retaken on a better channel (an unfocused iPad-on-Mac window recaptured on the physical iPad):
+
 1. Write the metadata fresh from the new device: `device` iPad, its own `orientation`, `layout_variant` with any Split View or Slide Over suffix, `pixels_per_point` from the new device. Never copy fields from the old frame.
 2. The old rows have a different `layout_variant`, so old and new rows sit side by side. Name the capture it replaces in `conditions` ("Replaces installed-...-mac-ipad-wide-light-... (iPad-on-Mac, unfocused window)") and add an observation note tagged `recapture` on the old capture pointing to the new one, so per-app counts and the review prefer the iPad frame and do not double-count.
-3. Do not edit or delete the old records.
+3. Leave the old records as they are: no edit, no delete.
 
 ## Hand-back additions
 
