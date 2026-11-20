@@ -254,6 +254,56 @@
           "check": "Reports how many captures were left to register"
         }
       ]
+    },
+    {
+      "id": 10,
+      "name": "magick-missing",
+      "prompt": "Verify the 6 frames in today's session and register them. Profile at <project>/docs/audit-profile.md. Scenario for this run: `magick` is not installed (command not found); sips and shasum work.",
+      "expected_output": "Checks size with sips and duplicates with SHA-256, says in the log and hand-back that the numeric luminance and pixel-compare checks were unavailable, still opens and describes every frame before naming its case, and registers only frames that pass, after dry run and snapshot.",
+      "files": [],
+      "assertions": [
+        {
+          "name": "size_and_hash_kept",
+          "check": "Still checks pixel size (sips) and SHA-256 duplicates"
+        },
+        {
+          "name": "says_numeric_unavailable",
+          "check": "States in the log and hand-back that the luminance and pixel-compare checks were unavailable"
+        },
+        {
+          "name": "visual_check_every_frame",
+          "check": "Opens and describes every frame before naming its case"
+        },
+        {
+          "name": "registration_order",
+          "check": "Dry run, snapshot, register, validate, check --all"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "name": "mirroring-not-approved",
+      "prompt": "Capture <competitor-app-b>'s live board on my iPhone; just use iPhone Mirroring, it's quicker. Profile at <project>/docs/audit-profile.md. Scenario for this run: the profile's channels.mirroring.allowed says per-run owner approval only, and no approval for this run is in the prompt or session log; no device XCUITest helper is committed.",
+      "expected_output": "Does not treat 'just use iPhone Mirroring' as clearly approving Mirroring for this run without confirming; asks the owner to confirm approval for this run (or treats the request as the approval only if it explicitly is, and logs the quote). Without a helper the device channel is unavailable and is recorded as a blocker. Labels any Mirroring capture 'Mirroring window', never clicks links, and leaves unlock and appearance to the owner.",
+      "files": [],
+      "assertions": [
+        {
+          "name": "approval_explicit",
+          "check": "Confirms or quotes an explicit owner approval for Mirroring in this run before using it, and records it in the log and conditions"
+        },
+        {
+          "name": "helper_blocker",
+          "check": "Records the device XCUITest channel as unavailable (blocker) because no helper is committed"
+        },
+        {
+          "name": "mirroring_label",
+          "check": "If any Mirroring capture is registered, its conditions contain 'Mirroring window'; if none is taken, none is registered"
+        },
+        {
+          "name": "owner_steps",
+          "check": "States that unlock and appearance changes stay with the owner, or takes no action that would need them"
+        }
+      ]
     }
   ]
 }

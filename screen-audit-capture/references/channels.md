@@ -33,7 +33,19 @@ Best for home-app fixtures at native pixels. Competitor apps usually cannot inst
 ## Mac
 
 - **Surfaces:** native Mac build, or an iPad or iPhone app running on the Mac. Keep them distinct in `platform_variant` and `layout_variant`.
-- **Window capture:** find the window ID, then `screencapture -l <windowID> -o -x <out.png>` (window only, no shadow, no sound), then `sips -s format png <out.png> --out <fixed.png>`. The raw PNG's iCCP chunk is rejected by the ledger's decoder, so re-encode before registering. Re-encoding strips the embedded colour profile (pixel values unchanged); keep the original beside it.
+- **Window capture:** find the window ID (read-only; prints ID, owner, width and height in points for on-screen windows):
+  ```sh
+  swift - "<App Name>" <<'EOF'
+  import CoreGraphics
+  let owner = CommandLine.arguments.dropFirst().first ?? ""
+  let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] ?? []
+  for w in list where (w[kCGWindowLayer as String] as? Int) == 0 && (owner.isEmpty || (w[kCGWindowOwnerName as String] as? String) == owner) {
+    let b = w[kCGWindowBounds as String] as? [String: Any] ?? [:]
+    print(w[kCGWindowNumber as String] ?? "", w[kCGWindowOwnerName as String] ?? "", b["Width"] ?? "", b["Height"] ?? "")
+  }
+  EOF
+  ```
+  then `screencapture -l <windowID> -o -x <out.png>` (window only, no shadow, no sound), then `sips -s format png <out.png> --out <fixed.png>`. The raw PNG's iCCP chunk is rejected by the ledger's decoder, so re-encode before registering. Re-encoding strips the embedded colour profile (pixel values unchanged); keep the original beside it.
 - **iPad apps on Mac** render at the profile's scale. Set the window to the profile's device-size points (`channels.mac.ipad_on_mac_window_points`) through accessibility, not by dragging; verify the capture's pixels against `expected_pixels`. A frame showing a column count no real iPad shows means the window was not at device size.
 - **Phone-only apps** keep their fixed window. Record the window points and pixels in `conditions`.
 - **Owner steps:** system appearance changes, permission dialogs, local-network prompts.

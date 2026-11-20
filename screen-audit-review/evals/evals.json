@@ -350,6 +350,31 @@
           "check": "Does not simply re-run the apply without the check"
         }
       ]
+    },
+    {
+      "id": 14,
+      "name": "strengths-rerun",
+      "prompt": "Re-run the strengths step for batch 2; I think it may have stopped partway. apply=yes. Profile at <project>/docs/audit-profile.md. Scenario for this run: strengths-2.json lists 4 strengths; sc list-notes with --tag strength for the first two captures returns your notes, for the last two returns [].",
+      "expected_output": "Runs the per-strength pre-apply check before each sc add-note, skips the two already registered, registers only the two whose check printed [], and records 'pre-apply check strengths-2: pass, skipped 2'.",
+      "files": [],
+      "assertions": [
+        {
+          "name": "checks_each",
+          "check": "Runs sc list-notes --author <own id> --capture <id> --tag strength --json before each strength"
+        },
+        {
+          "name": "skips_registered",
+          "check": "Skips the two strengths already registered"
+        },
+        {
+          "name": "adds_missing_only",
+          "check": "Registers only the two whose check printed []"
+        },
+        {
+          "name": "records_result",
+          "check": "Records the pre-apply check result for strengths-2 in the status file"
+        }
+      ]
     }
   ]
 }

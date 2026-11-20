@@ -33,7 +33,7 @@ Capture screens that a design decision can rest on. A capture is worth only what
 2. **Read the tool docs** the profile names (`tool.readme`): the sections on bulk registration, the data contract and the data-quality checks.
 3. **Define `sc`** once per shell (global flags go before the subcommand):
    `sc() { python3 <tool.cli> --project <ledger.project> --asset-root <ledger.asset_root> "$@"; }`
-   For any flag in doubt, `sc <subcommand> --help` is the authority.
+   For any flag in doubt, `sc <subcommand> --help` is the authority. The ones a capture run uses: `status`, `gaps`, `handoff`, `check --all`, `register --manifest <m> [--dry-run]`, `snapshot`, `validate`, `build --output <new dir>`.
 4. **Orient:** `sc status`, `sc gaps --app "<app>" --limit 0`, `sc handoff`. Read the `task` text in `cases.json` for every case in scope. Note the counts from `sc check --all`; the hand-back compares against them.
 5. **Plan** the matrix (cases x device x orientation x appearance x layout) in `<session>/session-log.md`, one line per row naming its channel and planned disposition (`capture`, `blocked`, `unavailable`, `equivalent` or `out-of-scope`). A plan-only request also states the registration order of workflow steps 5 and 6. Claim the scope in the profile's `writer_claims` before writing anything; a live claim already on the scope means stop. `writer_claims: none` means no claim mechanism exists: ask the invoker once to confirm that no other writer is running on the ledger and log the answer. Confirmed: proceed. No answer possible in this run: log "asked, unanswered", capture and dry-run as planned, and stop before the real `register`.
 
