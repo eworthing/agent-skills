@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from collections import Counter
 from dataclasses import dataclass, field
@@ -23,6 +24,25 @@ from pathlib import Path
 
 RAISE = "To raise this:"
 SURE = "To be sure of this:"
+# A control state named in words ("switch on", "'Hide explicit' off", "on but disabled") must carry the crop it was read from.
+END = r"(?=\s*[,.;:)]|\s*$|\s+(?:and|with|but|while|yet|over|so)\b)"
+STATE_CLAIM = re.compile(
+    r"\b(?:switch|toggle)(?:es)?\b(?:\s+(?:is|reads|shows|set))?\s+(?:on|off)"
+    + END
+    + r"|['\"\u2018\u2019\u201c\u201d][^'\"\u2018\u2019\u201c\u201d]{1,40}['\"\u2018\u2019\u201c\u201d]\s+(?:switch\s+|toggle\s+)?(?:is\s+|reads\s+|set\s+)?(?:on|off)"
+    + END
+    + r"|\b(?:on|off)\s+but\s+disabled\b",
+    re.IGNORECASE,
+)
+CROP_BOX = re.compile(r"\bcrop\b\D{0,12}\d+\s*,\s*\d+", re.IGNORECASE)
+
+
+def state_without_crop(text: str) -> bool:
+    """True when text names a switch state but gives no crop box (x, y, ...) it was read from."""
+    described = text.split(RAISE, 1)[0]
+    return bool(STATE_CLAIM.search(described)) and not CROP_BOX.search(text)
+
+
 KINDS = {"defect", "observation", "question"}
 SEVERITIES = {"high", "medium", "low"}
 STATUS_KEYS = (
@@ -51,6 +71,7 @@ FIXES = (
     ("repeated", "merge the records into one per capture"),
     ("without 'To", "add the lead-in (references/lead-ins.md)"),
     ("characters", "shorten the problem clause and keep the lead-ins"),
+    ("crop box", "crop the control and add the box: (crop x,y,w,h: knob right, tinted track)"),
     ("strengths file", "move it to strengths-<n>.json (references/findings.md, Strengths)"),
     ("every score is equal", "re-open the images and rate again; never pad"),
     ("already", "applied before: skip this file or item"),
@@ -197,6 +218,8 @@ def check_finding(where: str, f: object, args: argparse.Namespace) -> list[str]:
         out.append(f"{where}: evidence over {args.max_evidence} characters")
     if kind == "defect" and RAISE not in text:
         out.append(f"{where}: defect without '{RAISE}'")
+    if state_without_crop(text):
+        out.append(f"{where}: switch state named without its crop box")
     if kind == "question" and SURE not in text:
         out.append(f"{where}: question without '{SURE}'")
     return out
@@ -284,6 +307,8 @@ def check_ratings(args: argparse.Namespace) -> Result:
             problems.append(
                 f"{cid}: reason is {len(reason)} characters (at most {args.max_reason})"
             )
+        if state_without_crop(reason):
+            problems.append(f"{cid}: switch state named without its crop box")
         if valid and score < 10 and RAISE not in reason:
             problems.append(f"{cid}: score below the top without '{RAISE}'")
     if len(scores) >= 8 and len(set(scores)) == 1:

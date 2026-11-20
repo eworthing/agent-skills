@@ -123,6 +123,34 @@ def main() -> int:
             )[1]
         ):
             failures.append("findings existing: repeat not reported")
+        sw = write(
+            tmp,
+            "sw.json",
+            [
+                {
+                    "capture_id": c,
+                    "score": 7,
+                    "reason": "Sheet: 'Hide explicit' on, two rows. " + REASON,
+                }
+                for c in "ab"
+            ],
+        )
+        if "crop box" not in run(tmp, "ratings", batch, sw)[1]:
+            failures.append("ratings: switch state without a crop box not reported")
+        swc = write(
+            tmp,
+            "swc.json",
+            [
+                {
+                    "capture_id": c,
+                    "score": 7,
+                    "reason": "Sheet: 'Hide explicit' on (crop 10,20,80,40: knob right, tinted track). "
+                    + REASON,
+                }
+                for c in "ab"
+            ],
+        )
+        expect("ratings switch with crop", run(tmp, "ratings", batch, swc)[0], 0)
         code, out = run(tmp, "ratings", batch, good_r, "--verbose")
         if out.count("ok ") != 2 or "(2 ratings, scores 7 to 7)" not in out:
             failures.append("verbose: expected two ok lines and the summary")
