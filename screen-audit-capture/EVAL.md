@@ -79,7 +79,7 @@ The skill ships no scripts, so criteria written for scripted CLIs (3.2, 8.3, 8.5
 | 8.3 | Composability | 3/4 | The JSON manifest is the interface (scripted-tool criterion, scored on what instructions offer). |
 | 8.4 | Idempotency | 3/4 | Repeat register refused whole; resume needs a new manifest. |
 | 8.5 | Escape Hatches | 3/4 | `--dry-run`, `profile=`, plan-only; no force path by design. |
-| | **TOTAL** | **89/100** | Final commit c81f7d1, median of three independent Sonnet scores on it (89, 91, 89), one point under the 90 target. Scores on revisions 4 and 5 ranged 89 to 92. The rows above are one scorer's full table on revision 4; see Score spread. |
+| | **TOTAL** | **91/100** | Commit 7af2ecd, median of three independent Sonnet scores (90, 94, 91) after the real simulator run. Points held back: the physical-device channel (no committed device helper in the project) and scripted-CLI criteria an instruction-only skill cannot meet. The rows above are one scorer's full table on revision 4; see Score spread. |
 
 ## Trigger checks
 
@@ -114,7 +114,7 @@ Every score here is an independent Sonnet subagent reading the skill cold, told 
 
 | Remaining suggestion | Status | Why |
 | --- | --- | --- |
-| A real simulator or device capture | Owner-only | Needs the owner's devices, unlock and approval. |
+| A real simulator capture | Done | iPhone 13 simulator run, registration dry run only (above). A physical-device run still needs a committed device helper in the project. |
 | A skill-owned pixel-check or preflight script, `--json` output, a selftest | Ruled out | It would add code to an instruction-only skill that targets six agent CLIs. The checks are one-line `sips`, `magick` and `shasum` commands already listed. |
 | Idempotent re-register | Code change in the project's CLI | The CLI rejects a repeated manifest whole. The skill guards against that and gives a tested filter recipe. |
 | An accessibility window-resize recipe | Ruled out here | It cannot be verified without granting Accessibility permission and moving the owner's windows. |
@@ -137,6 +137,7 @@ Every score here is an independent Sonnet subagent reading the skill cold, told 
 | Date | Score | Notes |
 |------|-------|-------|
 | 2026-11-19 | 81/100 | Baseline |
+| 2026-11-19 | 91/100 | Revision 6 (median of three independent scores): a real simulator capture run (dry-run registration), with the two gaps it found fixed (restore simulator state after capture scripts; ID convention for non-installed evidence) |
 | 2026-11-19 | 89/100 | Revision 5 (median of three independent scores on the final commit): Mac window-ID recipe and resume filter recipe, each run verbatim; ImageMagick dependency stated; tap retry bound; registration order in one place; evals partial-register-resume, magick-missing, mirroring-not-approved (8/8 after conditional assertions); repo drift check for the shared safety block |
 | 2026-11-19 | 91/100 | Revision 4 (independent score): fixed blocker table, manifest detail moved to its reference, repeat-register rule (confirmed on a ledger clone), `--help` pointer, profile check as a list; evals `repeat-register` and `resume-session` (7/7 on Haiku) |
 | 2026-11-19 | 86/100 | Revision 3: aligned with the real project profile (`writer_claims: none`, `authors.capture: none`, `session_root` as an object), refused-frame logging, system-alert scope, a new `profile-none-fields` eval; 29/30 paper-run assertions |
