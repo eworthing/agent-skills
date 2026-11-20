@@ -1,6 +1,6 @@
 # Troubleshooting
 
-Open when: a run stops, a check fails, or a helper rejects something. Each row names the symptom, its usual cause and the next action. Anything not listed is a stop-and-report: record it in the status file under "Not done".
+Each row names the symptom, its usual cause and the next action. Anything not listed is a stop-and-report: record it in the status file under "Not done".
 
 ## Step 0 and setup
 

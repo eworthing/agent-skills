@@ -1,6 +1,6 @@
 # Lead-ins
 
-Open when: writing any score, defect, question, packet verdict or adjudication, and before hand-back. This file is the single definition; the mode references add only their worked examples.
+This file is the single definition; the mode references add only their worked examples.
 
 A judgment without the way up is not useful, and a confident number on thin evidence misleads. Neither has a field of its own, so both go inside existing fields under two fixed lead-ins that can be found by search. No schema change is assumed.
 
@@ -11,7 +11,7 @@ A judgment without the way up is not useful, and a confident number on thin evid
    - Order them by gain, largest first. A rating puts the estimated gain in points, estimated from the rubric's anchors and caps, never from a new scale.
    - Name the part each change lifts (clarity, speed, safety, or the rubric's own parts).
    - End with what a perfect score needs, if that is more than the list.
-2. **`To be sure of this:`** follows whenever the judgment rests on what the frame cannot show: store art, mid-transition, no playing state, tier C or D, no device capture, and for a packet verdict also a verdict-carrying capture resting on scouts only (who rated is never a reason on a single rating).
+2. **`To be sure of this:`** follows whenever the judgment rests on what the frame cannot show: store art, mid-transition, no playing state, tier C or D (for a packet verdict, tier B too), no device capture, and for a packet verdict also a verdict-carrying capture resting on scouts only (who rated is never a reason on a single rating).
    - Name the capture, state and device that would settle it.
    - Say which way the judgment could move: a score up, down or both; a finding dropped or worse; a verdict flipped.
    - Every `question` finding, and every `tradeoff` or `insufficient-evidence` verdict, carries it.
@@ -25,7 +25,7 @@ A judgment without the way up is not useful, and a confident number on thin evid
 | rating, adjudication | `reason` | 400 characters, even where a tool allows more: an ingest helper may cut a longer reason silently, and the cut lands on the lead-ins at its end |
 | packet | each finding's `next_step`; `reason` carries the tier letters and may name the gap; a scorecard row below the top score puts `To raise this:` in its `notes` | the README schema |
 
-When the limit cannot hold it, shorten the problem first and keep the lead-ins. A rating that still does not fit registers the rest as an `observation` note on the capture with `sc add-note`, starting with the same lead-in. Keep lead-ins out of `todo` and `question` notes elsewhere: an open one flags the capture as questionable evidence. A strength needs neither lead-in.
+When the limit cannot hold it, shorten the problem first and keep the lead-ins. A rating that still does not fit registers the rest as an `observation` note on the capture with `sc add-note`, starting with the same lead-in. That overflow note is an `observation`, not a `todo` or `question` note added with `sc add-note`: an open one of those kinds flags the capture as questionable evidence. (A `question` finding in a findings batch is different and always carries `To be sure of this:`.) A strength needs neither lead-in.
 
 An invoker asking for numbers only is told once that the lead-ins are required, and the reply gives each score with its full reason, one line per capture.
 

@@ -1,18 +1,14 @@
 # Rating mode
 
-Open when: the mode is `rating` (1 to 10 scores per capture, v1 or v2).
-
-The scale, anchors, profiles, caps, the frame-state rules and the rulings live in the tool README section "Screen ratings" and in the rubric file, both named in the profile. Read them at the start of the session and work from the files themselves: cite an anchor by its own words, so the scale stays the rubric's and never drifts into a paraphrase.
+1 to 10 scores per capture, v1 or v2 (the v2 route is at the end).
 
 ## Setup
 
-1. Profile, vision check and writer claim as in SKILL.md.
-2. Open the rubric file and the README rulings the profile names. Note which checks and caps apply to each case profile (live play versus setup).
-3. `sc check --all`; note counts. With `apply=yes`, `sc snapshot` first.
+Open the rubric file and the README rulings the profile names (tool README section "Screen ratings"): the scale, anchors, profiles, caps, frame-state rules and rulings live there, never here. Cite an anchor by its own words, so the scale stays the rubric's and never drifts into a paraphrase. Note which checks and caps apply to each case profile (live play versus setup).
 
 ## Anchors study (no ratings written)
 
-Run the profile's batch helper in anchors mode (`<helpers.batch> --anchors > <session>/anchors-out.json`). Open each anchor image, read its reference score and reason, and use them to set your scale. Do not write ratings for anchors. Done when every anchor image has been opened; list the anchor IDs you opened in the status file, and re-open any you skipped (a mistyped path counts as skipped) before calibration. If the first anchor image will not open as pixels, that is the vision failure: `NO_VISION`, stop.
+Run the profile's batch helper in anchors mode (`<helpers.batch> --anchors > <session>/anchors-out.json`). Open each anchor image, read its reference score and reason, and use them to set your scale. Done when every anchor image has been opened; list the anchor IDs you opened in the status file, and re-open any you skipped (a mistyped path counts as skipped) before calibration. If the first anchor image will not open as pixels, that is the vision failure: `NO_VISION`, stop.
 
 ## Calibration
 
@@ -22,13 +18,13 @@ Run the profile's batch helper in anchors mode (`<helpers.batch> --anchors > <se
 
 ## Batch loop
 
-Repeat until the batch helper returns nothing or `session_caps.rating_frames` is reached:
+Inside SKILL.md's Workflow step 4. Repeat until the batch helper returns nothing or `session_caps.rating_frames` is reached:
 
 1. `<helpers.batch> --author <your author ID> --limit <rating batch size> > <session>/rating-batch-<n>.json`. The helper skips captures that author already rated; without your author it skips another model's.
 2. Leave out any item that carries an open evidence-problem note (`wrong-case`, `retake` or `mislabeled`, kind `defect`; `sc list-notes --capture <id> --kind defect --open` shows it): a score for the wrong screen misleads every average it joins. List those under "Not done" as awaiting recapture, and rate the rest of the batch. An item whose pixels contradict its own record (its title or conditions claim one screen, the frame shows another: [findings.md](findings.md), How the ledger stores them) is treated the same way: register the evidence note by that route and leave the item unrated, never rate it as an adjacent view.
-   For each remaining item, open the image first and look at the whole of it; read the `task` and the `profile` (live or setup). Answer in the order the README gives: checks if the route uses them, frame state (`complete` or `partial`), states read as [findings.md](findings.md) says (Discipline: from a crop, switches by knob position, selections by ring, outline, fill or checkmark; a switch state named in the reason carries its crop box), tags (only from the rubric, only what you can point to, and only where the tag's rubric meaning fits, by the same tag-fit rules as findings: [findings.md](findings.md), the `tag` row; a red safe control is misleading colour, never `destructive-near-primary`; an issue no tag fits stays in the reason, untagged), dimension scores, the overall score, the reason.
-3. Write `<session>/rating-out-<n>.json`, a JSON array with one complete object per batch item, `capture_id` copied exactly, and exactly the fields the ingest helper's usage line lists (typically the overall score, each part score, frame state, tags and reason). Before ingesting, check the file: one complete object per batch item; in every reason the `To raise this:` gains are in descending order, and every `To be sure of this:` names a capture, a state and a device and says whether the score could move up, down or both. Fix any reason that fails before the dry run; `check_output.py ratings <batch> <output>` must exit 0.
-4. Ingest as a dry run (`<helpers.ingest_ratings> <session>/rating-out-<n>.json --author <your author ID> --model <your model name> --run <run name>`); read the output and the manifest it wrote (author, model and run on the first rating are yours, SKILL.md rule 1; a tier label in `extra` is checked as rule 1 says); fix only rejected items and rerun them, at most two rounds. Add `--apply` only under `apply=yes`, once per output file, after `sc list-ratings --author <your author ID> --capture <first capture in the file> --json` shows none of yours, or `check_output.py ratings ... --existing <your ratings as JSON>` exits 0 (record `pre-apply check <file>: pass|skipped`; the ledger also skips an identical rating registered twice).
+   For each remaining item, open the image first and look at the whole of it; read the `task` and the `profile` (live or setup). Answer in the order the README gives: checks if the route uses them, frame state (`complete` or `partial`), states read from a crop as [findings.md](findings.md) Discipline says (a switch state named in the reason carries its crop box), tags (only from the rubric, only what you can point to, and only where the tag's rubric meaning fits, by the same tag-fit rules as findings: [findings.md](findings.md), the `tag` row; a red safe control is misleading colour, never `destructive-near-primary`; an issue no tag fits stays in the reason, untagged), dimension scores, the overall score, the reason.
+3. Write `<session>/rating-out-<n>.json`, a JSON array with one complete object per batch item, `capture_id` copied exactly, and exactly the fields the ingest helper's usage line lists (typically the overall score, each part score, frame state, tags and reason). Before ingesting, check the file: one complete object per batch item; in every reason the `To raise this:` gains are in descending order, and every `To be sure of this:` names a capture, a state and a device and says whether the score could move up, down or both. Fix any reason that fails before the dry run; `check_output.py ratings <batch> <output>` (SKILL.md rule 13) must exit 0.
+4. Ingest as a dry run (`<helpers.ingest_ratings> <session>/rating-out-<n>.json --author <your author ID> --model <your model name> --run <run name>`); read the output and the manifest it wrote (author, model and run on the first rating are yours, SKILL.md rule 1; a tier label in `extra` is checked as rule 1 says); fix only rejected items and rerun them, at most two rounds. Add `--apply` (SKILL.md rule 11) after `sc list-ratings --author <your author ID> --capture <first capture in the file> --json` shows none of yours, or `check_output.py ratings ... --existing <your ratings as JSON>` exits 0 (record `pre-apply check <file>: pass|skipped`; the ledger also skips an identical rating registered twice).
 5. If the helper refuses a batch because every score is equal, you are not rating: re-open the images and rate again. Never pad scores to get past the check.
 
 ## Rules specific to ratings
@@ -43,12 +39,12 @@ Repeat until the batch helper returns nothing or `session_caps.rating_frames` is
 - **Unverifiable is neutral.** What the still cannot show (hit regions, hover, menus, motion, a playing state it did not catch) lowers your confidence, stated under `To be sure of this:`, never the score; answer those checks nv.
 - **The tier comes from the capture, not the helper.** A batch helper's tier label can be lossy (one label for every installed-app frame); read `platform_variant`, `conditions` and the README's evidence-tier table for the frame's real tier.
 - **Tier C and D frames are provisional.** Device scale, empty space and store framing never move the score.
-- **Withdrawals** use `score: null`, never an edit and never a delete. Parts are not allowed with a null score.
+- **Withdrawals** use `score: null` (SKILL.md rule 6), with no parts.
 - **Humans and agents are never averaged together.** Do not add, mix or reconcile an owner's rating into yours.
 
 ## Say how to raise the score, and how sure it is
 
-Both lead-ins go in the rating's `reason`, within 400 characters, as [lead-ins.md](lead-ins.md) defines; never hide a low-confidence score behind a confident number. Run `check_output.py ratings <batch> <output>` (SKILL.md rule 13) before each dry run.
+Both lead-ins go in the rating's `reason`, within 400 characters, as [lead-ins.md](lead-ins.md) defines; a low-confidence score says so under `To be sure of this:`, never behind a confident number.
 
 Worked example, design change (placeholder names):
 `<app> / <case>, score 6.` Reason: "Tiles readable; Stop is a small icon beside Delete. To raise this: widen Stop to a full-width bar (+2, safety); move Delete behind a long-press (+1, safety); wrap tile names to two lines (+1, clarity). To reach 10: also show the playing tile's name in the Stop bar (+1, speed)."

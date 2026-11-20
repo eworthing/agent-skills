@@ -1,7 +1,5 @@
 # Fairness and verification
 
-Open when: comparing apps, counting defects or strengths, spot-checking a session, or before any hand-back.
-
 ## Same-auditor comparisons only
 
 Models notice different amounts. In a measured pass, one Claude model wrote about 2.1 design-defect notes per frame and a DeepSeek-class model about 0.9. A defect rate that differs between two apps therefore proves nothing when different auditors covered them.
@@ -9,7 +7,7 @@ Models notice different amounts. In a measured pass, one Claude model wrote abou
 - Report a home-versus-competitor difference in tag counts or defect rates only when **one auditor family covered both sides**. Otherwise write "auditors differ, not comparable", name the auditors on each side, and propose a same-auditor pass (the batch helper's `--own-only` mode, or the profile's equivalent).
 - Count **distinct auditor families**, not notes. Ten notes from one family are one auditor's view.
 - When two model versions share one auditor tag (a helper that derives the tag from a name prefix), compare by `author` ID (`sc list-notes --author <id>`), not by tag, and say in the status file which model versions sit under the shared tag.
-- Strengths (`observation` notes tagged `strength`) are not defect evidence and are never counted as a defect or a facet. Do not add them to a tag tally.
+- Strengths (`observation` notes tagged `strength`) are not defect evidence: keep them out of defect counts, facet counts and tag tallies.
 - A rating spread between auditors is not a defect difference; a score gap between auditors on one capture is a split, handled by `adjudicate`, not by averaging.
 - Never present a count as a finding about an app when the frames behind it are of a different tier (an on-Mac frame against a native one, store art against a device capture). Say the tiers.
 
@@ -32,7 +30,7 @@ Mark the basis of every statement in a status file, a packet or a summary:
 - **from the ledger**: read from notes, ratings, derivations or the registry, not re-checked against the image.
 - **not checked**: neither; say what would check it.
 
-Do not turn "from the ledger" into "seen in the image" by repeating it confidently.
+A statement stays "from the ledger" however confidently it is repeated; only re-opening the image makes it "seen in the image".
 
 ## Other checks that protect fairness
 

@@ -1,7 +1,5 @@
 # Audit packets and adjudication
 
-Open when: the mode is `packet` (one per-case verdict) or `adjudicate` (settle split ratings).
-
 ## Packet mode
 
 A packet is one reviewed judgment about one question, with one finding per case. Read the README section "Visual audits" for the exact schema; the shape is:
@@ -17,7 +15,7 @@ Verdict values are exactly the README's list: the home app's lead value carries 
 
 ### Steps
 
-1. Profile, vision check and writer claim as in SKILL.md. Find the cases and apps in scope from the invoker's request.
+1. Find the cases and apps in scope from the invoker's request.
 2. For each case read, without copying numbers from memory: `sc list-ratings --case <case> --by screen`, `sc list-notes --case <case> --open`, and `sc explain --app <app> --case <case>` for the derivation behind each score (rater tier, role, weight, policy, escalation state).
 3. Open the evidence images you will cite. A packet is a judgment about screens: re-open every capture you name in `evidence`, and no capture you did not open.
 4. Pick the verdict from what the images show, not from the average. If the evidence is thin, one auditor family only, or a verdict-carrying capture rests on scouts alone, the verdict is `insufficient-evidence` or `tradeoff`, and `next_step` names what would settle it.
@@ -31,7 +29,7 @@ Comparisons between apps inside a packet follow `fairness-and-verification.md`: 
 
 ## Adjudicate mode
 
-An adjudication settles a capture whose current agent ratings disagree by 2 or more points (state `needs-adjudication`). A frontier adjudicator's rating then decides the capture's score. Route: Claude (or the model the invoker names as adjudicator), never the cheap bulk model.
+An adjudication settles a capture whose current agent ratings disagree by 2 or more points (state `needs-adjudication`). A frontier adjudicator's rating then decides the capture's score. Route: a frontier model (SKILL.md, Model routing), or the model the invoker names as adjudicator.
 
 1. Find the captures: `sc list-ratings --state needs-adjudication --json`, used only to collect the distinct capture IDs (pipe it through a one-line extraction; leave the ratings and reasons in it unread). Write the IDs to `<session>/items.json` (a JSON list, or one ID per line).
 2. Run the harness in adjudicator role with `--emit-requests`: `python3 <tool.harness> run --role adjudicator --endpoint <endpoint file> --project <ledger.project> --items <session>/items.json --emit-requests <ADJ_DIR>`. The harness freezes the ratings shown to you in its plan; it never shows the owner's.
@@ -43,4 +41,4 @@ An adjudication settles a capture whose current agent ratings disagree by 2 or m
 8. A capture with fewer than two current agent ratings, or one already adjudicated, stops the run before any call. A split that remains after adjudication becomes `needs-human`: list it in the status file, do not resolve it yourself. It is expected, not an error, when the outlying ratings stay current: the ledger measures the spread over every current rating, so an adjudication sets the score without always clearing the split.
 9. `sc validate`; `sc check --all`; counts into the status file.
 
-Packet and adjudicate runs are verdict-carrying work, never the cheap bulk model's: a packet's reviewer is a model admitted at frontier or mid tier (`sc explain` shows each rater's tier), adjudication is frontier only, and the status file says which model did which step.
+Packet and adjudicate runs are verdict-carrying work, routed by tier as SKILL.md's Model routing says (`sc explain` shows each rater's tier); the status file says which model did which step.

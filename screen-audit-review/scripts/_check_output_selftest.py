@@ -32,19 +32,24 @@ STATUS = "\n".join(
 )
 
 
-def run(tmp: Path, *argv: str) -> tuple[int, str]:
-    """Run the checker; return its exit code and stdout plus stderr."""
+def capture(*argv: str) -> tuple[int, str, str]:
+    """Run the checker; return its exit code, stdout and stderr."""
     out, err = io.StringIO(), io.StringIO()
     with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
         code = co.main(list(argv))
-    return code, out.getvalue() + err.getvalue()
+    return code, out.getvalue(), err.getvalue()
 
 
-def run_stdout(tmp: Path, *argv: str) -> tuple[int, str]:
-    out = io.StringIO()
-    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
-        code = co.main(list(argv))
-    return code, out.getvalue()
+def run(*argv: str) -> tuple[int, str]:
+    """Exit code and stdout plus stderr."""
+    code, out, err = capture(*argv)
+    return code, out + err
+
+
+def run_stdout(*argv: str) -> tuple[int, str]:
+    """Exit code and stdout only (for --json and --quiet)."""
+    code, out, _ = capture(*argv)
+    return code, out
 
 
 def write(tmp: Path, name: str, data: object) -> str:
@@ -65,11 +70,11 @@ def main() -> int:
         batch = write(tmp, "batch.json", BATCH)
         good_f = write(tmp, "f.json", [{"capture_id": "a", "findings": [DEFECT]}])
         strengths = write(tmp, "s.json", [{"capture_id": "b", "text": "Clear.", "evidence": "x"}])
-        expect("findings pass", run(tmp, "findings", batch, good_f, "--strengths", strengths)[0], 0)
-        expect("findings missing item", run(tmp, "findings", batch, good_f)[0], 1)
+        expect("findings pass", run("findings", batch, good_f, "--strengths", strengths)[0], 0)
+        expect("findings missing item", run("findings", batch, good_f)[0], 1)
         no_lead = dict(DEFECT, text="Title cut mid-word, which slows the operator.")
         bad_f = write(tmp, "bf.json", [{"capture_id": "a", "findings": [no_lead]}, "junk"])
-        code, out = run(tmp, "findings", batch, bad_f, "--strengths", strengths)
+        code, out = run("findings", batch, bad_f, "--strengths", strengths)
         expect("findings bad", code, 1)
         if "not a JSON object" not in out or "without 'To raise this:'" not in out:
             failures.append(
@@ -78,13 +83,13 @@ def main() -> int:
         good_r = write(
             tmp, "r.json", [{"capture_id": c, "score": 7, "reason": REASON} for c in "ab"]
         )
-        expect("ratings pass", run(tmp, "ratings", batch, good_r)[0], 0)
+        expect("ratings pass", run("ratings", batch, good_r)[0], 0)
         bad_r = write(
             tmp,
             "br.json",
             [{"capture_id": "a", "score": 11, "reason": "x" * 450, "created_at": "now"}, ["x"]],
         )
-        code, out = run(tmp, "ratings", batch, bad_r)
+        code, out = run("ratings", batch, bad_r)
         expect("ratings bad", code, 1)
         for needle in (
             "not rated",
@@ -96,31 +101,29 @@ def main() -> int:
             if needle not in out:
                 failures.append(f"ratings bad: '{needle}' not reported")
         flat = write(tmp, "flat.json", [{"capture_id": "a", "score": 5, "reason": REASON}] * 8)
-        if "every score is equal" not in run(tmp, "ratings", batch, flat)[1]:
+        if "every score is equal" not in run("ratings", batch, flat)[1]:
             failures.append("ratings flat: equal scores not reported")
-        expect("status pass", run(tmp, "status", write(tmp, "st.txt", STATUS))[0], 0)
-        expect("status missing", run(tmp, "status", write(tmp, "st2.txt", "mode: x"))[0], 1)
-        expect("unreadable input", run(tmp, "ratings", batch, str(tmp / "nope.json"))[0], 2)
-        expect("bad batch", run(tmp, "ratings", write(tmp, "bb.json", {"x": 1}), good_r)[0], 2)
+        expect("status pass", run("status", write(tmp, "st.txt", STATUS))[0], 0)
+        expect("status missing", run("status", write(tmp, "st2.txt", "mode: x"))[0], 1)
+        expect("unreadable input", run("ratings", batch, str(tmp / "nope.json"))[0], 2)
+        expect("bad batch", run("ratings", write(tmp, "bb.json", {"x": 1}), good_r)[0], 2)
         bad_type = write(
             tmp, "bt.json", [{"capture_id": "a", "findings": [dict(DEFECT, tag=["x"])]}]
         )
         if (
             "tag must be a string"
-            not in run(tmp, "findings", batch, bad_type, "--strengths", strengths)[1]
+            not in run("findings", batch, bad_type, "--strengths", strengths)[1]
         ):
             failures.append("findings type: non-string tag not reported")
         mine = write(tmp, "mine.json", [{"capture_id": "a", "score": 7}])
-        if "already rated" not in run(tmp, "ratings", batch, good_r, "--existing", mine)[1]:
+        if "already rated" not in run("ratings", batch, good_r, "--existing", mine)[1]:
             failures.append("ratings existing: repeat not reported")
         notes = write(
             tmp, "notes.json", [{"target": {"capture_id": "a"}, "text": "[low] " + DEFECT["text"]}]
         )
         if (
             "already registered"
-            not in run(
-                tmp, "findings", batch, good_f, "--strengths", strengths, "--existing", notes
-            )[1]
+            not in run("findings", batch, good_f, "--strengths", strengths, "--existing", notes)[1]
         ):
             failures.append("findings existing: repeat not reported")
         sw = write(
@@ -135,7 +138,7 @@ def main() -> int:
                 for c in "ab"
             ],
         )
-        if "crop box" not in run(tmp, "ratings", batch, sw)[1]:
+        if "crop box" not in run("ratings", batch, sw)[1]:
             failures.append("ratings: switch state without a crop box not reported")
         swc = write(
             tmp,
@@ -150,27 +153,27 @@ def main() -> int:
                 for c in "ab"
             ],
         )
-        expect("ratings switch with crop", run(tmp, "ratings", batch, swc)[0], 0)
-        code, out = run(tmp, "ratings", batch, good_r, "--verbose")
+        expect("ratings switch with crop", run("ratings", batch, swc)[0], 0)
+        code, out = run("ratings", batch, good_r, "--verbose")
         if out.count("ok ") != 2 or "(2 ratings, scores 7 to 7)" not in out:
             failures.append("verbose: expected two ok lines and the summary")
         bad_status = STATUS.replace("apply: yes", "apply: maybe").replace(
             "rejected: 3", "rejected: none"
         )
-        out = run(tmp, "status", write(tmp, "st3.txt", bad_status))[1]
+        out = run("status", write(tmp, "st3.txt", bad_status))[1]
         if "apply must be yes or no" not in out or "rejected must give a number" not in out:
             failures.append("status values: bad apply or count not reported")
-        code, out = run_stdout(tmp, "--json", "ratings", batch, bad_r)
+        code, out = run_stdout("--json", "ratings", batch, bad_r)
         problems = json.loads(out)["problems"]
         if not problems or not all(p.get("fix") for p in problems):
             failures.append("json problems: each needs a message and a fix")
-        code, out = run_stdout(tmp, "--json", "ratings", write(tmp, "nb.json", [{"x": 1}]), good_r)
+        code, out = run_stdout("--json", "ratings", write(tmp, "nb.json", [{"x": 1}]), good_r)
         if code != 2 or json.loads(out).get("ok") is not False:
             failures.append("json input error: expected one JSON object and exit 2")
-        code, out = run_stdout(tmp, "--json", "ratings", batch, good_r)
+        code, out = run_stdout("--json", "ratings", batch, good_r)
         if code != 0 or json.loads(out).get("ok") is not True:
             failures.append("json output: expected ok true")
-        code, out = run_stdout(tmp, "ratings", batch, bad_r, "--quiet")
+        code, out = run_stdout("ratings", batch, bad_r, "--quiet")
         if out.count("\n") != 1:
             failures.append("quiet: expected one line")
 

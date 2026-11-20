@@ -1,6 +1,6 @@
 # Hand-back
 
-Open when: the end of a session, when writing the status file, or when stopping early (cap reached, blocker, `NO_VISION`).
+The same file is written when a session stops early (cap reached, blocker, `NO_VISION`).
 
 ## The status file
 
@@ -44,8 +44,6 @@ Re-run in the same session folder. A helper that crashed or timed out mid-ingest
 
 ## Before you write it
 
-- Counts come from the CLI and the helpers, not from memory.
-- Release the writer claim, and say so.
+- Counts come from the CLI and the helpers ([fairness-and-verification.md](fairness-and-verification.md), Other checks).
 - Say what the numbers do not support (a tag rate across auditors, a screen's score from scouts alone, a tier C frame's score as final).
-- Keep the wording to what you saw in the images and read in the ledger; separate the two ([claim vocabulary](fairness-and-verification.md)).
-- Do not mention anything personal visible in a frame.
+- Mark each statement with the claim vocabulary ([fairness-and-verification.md](fairness-and-verification.md)): what you saw in the images, apart from what you read in the ledger.

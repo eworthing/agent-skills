@@ -4,7 +4,8 @@
 Read-only. Stdlib only. Exit 0 = pass, 1 = problems found, 2 = usage or unreadable input.
 
   check_output.py findings BATCH.json FINDINGS-OUT.json [--strengths S.json] [--evidence E.json]
-  check_output.py ratings  BATCH.json RATING-OUT.json [--max-reason 400]
+                           [--existing MINE.json]
+  check_output.py ratings  BATCH.json RATING-OUT.json [--max-reason 400] [--existing MINE.json]
   check_output.py status   STATUS.txt
 
 An output path of "-" reads stdin. --json prints a machine-readable result; --quiet prints only
@@ -34,15 +35,8 @@ STATE_CLAIM = re.compile(
     + r"|\b(?:on|off)\s+but\s+disabled\b",
     re.IGNORECASE,
 )
-CROP_BOX = re.compile(r"\bcrop\b\D{0,12}\d+\s*,\s*\d+", re.IGNORECASE)
-
-
-def state_without_crop(text: str) -> bool:
-    """True when text names a switch state but gives no crop box (x, y, ...) it was read from."""
-    described = text.split(RAISE, 1)[0]
-    return bool(STATE_CLAIM.search(described)) and not CROP_BOX.search(text)
-
-
+# The crop it was read from: "(crop 10,20,80,40: ...)" or a named tile ("tile t2").
+CROP_BOX = re.compile(r"\bcrop\b\D{0,12}\d+\s*,\s*\d+|\btile\s+t\d\b", re.IGNORECASE)
 KINDS = {"defect", "observation", "question"}
 SEVERITIES = {"high", "medium", "low"}
 STATUS_KEYS = (
@@ -63,7 +57,6 @@ STATUS_KEYS = (
     "skill_version",
 )
 
-
 FIXES = (
     ("not rated", "write the missing items in full (SKILL.md rule 10)"),
     ("have no findings", "write the missing items in full (SKILL.md rule 10)"),
@@ -82,6 +75,12 @@ FIXES = (
         "write every key in the status file's key: value block (references/handback.md)",
     ),
 )
+
+
+def state_without_crop(text: str) -> bool:
+    """True when text names a switch state but gives no crop box (x, y, ...) it was read from."""
+    described = text.split(RAISE, 1)[0]
+    return bool(STATE_CLAIM.search(described)) and not CROP_BOX.search(text)
 
 
 def fix_for(message: str) -> str:
@@ -139,11 +138,17 @@ def records(rows: list, label: str, problems: list[str]) -> list[dict]:
     return kept
 
 
-def batch_ids(path: str) -> list[str]:
+def strict_records(path: str, label: str) -> list[dict]:
+    """Like records(), but a non-object row makes the whole file unusable (exit 2)."""
     problems: list[str] = []
-    rows = records(load_array(path, "batch"), "batch", problems)
+    rows = records(load_array(path, label), label, problems)
     if problems:
-        raise InputError(f"batch {path}: " + "; ".join(problems))
+        raise InputError(f"{label} {path}: " + "; ".join(problems))
+    return rows
+
+
+def batch_ids(path: str) -> list[str]:
+    rows = strict_records(path, "batch")
     lacking = [str(n) for n, r in enumerate(rows, 1) if not isinstance(r.get("capture_id"), str)]
     if lacking:
         raise InputError(f"batch {path}: rows without a capture_id: {', '.join(lacking)}")
@@ -182,13 +187,7 @@ def capture_ids(rows: list[dict], label: str, problems: list[str]) -> list[str]:
 
 def existing_records(path: str | None) -> list[dict]:
     """Your own notes or ratings already in the ledger (sc list-notes|list-ratings --author <you> --json)."""
-    if not path:
-        return []
-    problems: list[str] = []
-    rows = records(load_array(path, "existing"), "existing", problems)
-    if problems:
-        raise InputError(f"existing {path}: " + "; ".join(problems))
-    return rows
+    return strict_records(path, "existing") if path else []
 
 
 def record_capture(row: dict) -> str:
@@ -243,7 +242,9 @@ def check_findings(args: argparse.Namespace) -> Result:
         problems.append(
             f"{len(missing)} batch item(s) have no findings, strength or evidence note: {', '.join(missing)}"
         )
-    existing = existing_records(args.existing)
+    registered: dict[str, list[str]] = {}
+    for e in existing_records(args.existing):
+        registered.setdefault(record_capture(e), []).append(normalise(str(e.get("text", ""))))
     for obj in out:
         cid = obj.get("capture_id", "?")
         findings = obj.get("findings")
@@ -252,14 +253,11 @@ def check_findings(args: argparse.Namespace) -> Result:
             continue
         if sum(1 for f in findings if isinstance(f, dict) and f.get("kind") == "observation") > 2:
             problems.append(f"{cid}: more than 2 findings of kind observation")
+        mine = registered.get(cid, []) if isinstance(cid, str) else []
         for i, f in enumerate(findings, 1):
             problems += check_finding(f"{cid} finding {i}", f, args)
-            text = str(f.get("text", "")) if isinstance(f, dict) else ""
-            want = normalise(text)
-            if want and any(
-                record_capture(e) == cid and want in normalise(str(e.get("text", "")))
-                for e in existing
-            ):
+            want = normalise(str(f.get("text", ""))) if isinstance(f, dict) else ""
+            if want and any(want in text for text in mine):
                 problems.append(
                     f"{cid} finding {i}: already registered under your author; applying would duplicate it"
                 )
