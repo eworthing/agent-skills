@@ -202,6 +202,16 @@ The scorer spread is about ±3 on the same text. The last two rounds sit at 90 w
 | 2026-11-19 | 86/100 | Revision 3 (included two self-raised points; superseded): aligned with the real helpers (explicit `--author`, `--model` and `--run`, a manifest author/tier check, numbered once-only output files, strength and evidence-note routes through `sc add-note`, `writer_claims: none`, scope filtering when a helper cannot select it); every-item-in-full rule; model routing by frontier tier (the old "Claude session" wording made Haiku refuse bulk work); pre-ingest reason self-check; 5 new evals |
 | 2026-11-19 | 82/100 | writing-for-agents revision (single source of truth, resolved the read-other-models'-notes contradiction, positive phrasing); reject-loop bound, abandoned-claim and resume rules added; 30/33 eval assertions |
 
+## Decided for 3.0.0 (ships after the bulk pass, with a two-run calibration)
+
+`cap-misleading` wording, decided 2026-11-20 on the evidence below:
+
+- **Contradiction, cap 3:** a PLAYING badge or label, or an advancing non-zero timestamp or progress bar, shown with a ▶ play icon where a playing transport shows ⏸ or ⏹; a non-zero timestamp that disagrees with the scrub position; a state badge that contradicts the main action (a "Completed" badge over a "Start" button).
+- **No cap, idle or paused:** ▶ with a PAUSED label, an idle screen or no playback label. ▶ is an action control there, never a claim that something is playing.
+- **No cap, first moment of playback:** PLAYING with ⏸ and a 0:00 timer or empty progress ring; a still can catch the first instant of playback.
+
+Evidence: on the Walkout Mix calibration frame (PLAYING row tag; now-playing card shows ▶ at 0:00), GPT-6.2 Sol, Astra and GPT-6.1 Terra all scored 3, and DeepSeek V4.1 scored 3 on a blind re-look after first missing the ▶. The reference 7 came from plain-prompt runs made before the rubric's caps were applied; it becomes 3, with the reason recorded beside the calibration set. Before comparing 2.x and 3.0.0 averages, list existing notes and ratings that mention cap-misleading or a play button, so frames scored under the old reading are known.
+
 ## Versioning
 
 The version is `metadata.version` in SKILL.md's frontmatter, the single source. Every run records it: the review skill puts it in the run name (`<author>-<mode>-<date>-v<version>`) and the status file's `skill_version`; the capture skill starts each manifest `description` with it. Records made before versioning (before 2026-11-20 midday) carry none; `screen-audit-review/scripts/skill_version.py --at <created_at>` maps any record to the commit then in force.
