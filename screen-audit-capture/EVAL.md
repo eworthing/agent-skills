@@ -2,7 +2,7 @@
 
 **Date:** 2026-11-19
 **Evaluator:** Claude Sonnet 5.5 (agent; skill-evaluator-1.0.0). Self-assessment by the session that supervised the build, so scores are conservative and unaudited by a second reader.
-**Skill version:** Initial version, uncommitted (SKILL.md body 90 lines, about 10,100 characters; six references; SPEC.md; evals/evals.json)
+**Skill version:** Revision 3 (SKILL.md 109 lines; six references; SPEC.md; evals/evals.json with 7 cases)
 **Automated score:** 100% (15/15 checks passed, no warnings)
 
 ---
@@ -64,22 +64,22 @@ The skill ships no scripts, so criteria written for scripted CLIs (3.2, 8.3, 8.5
 | 3.2 | Execution Efficiency | 3/4 | Orients with status and gaps before capturing; no scripts to optimise. |
 | 4.1 | Learnability | 3/4 | One behavioural run per case shows a fresh model follows it (see below); not tested cold against real hardware. |
 | 4.2 | Consistency | 4/4 | One `sc` function, one disposition and blocker vocabulary throughout. |
-| 4.3 | Feedback Quality | 3/4 | Hand-back fields listed; counts only from verified frames. |
+| 4.3 | Feedback Quality | 4/4 | One log line per frame (`verify-from-pixels.md`); a refused frame logs the failed check, the producing step and the frame name, repeated in the hand-back; counts compared with pre-run counts. |
 | 4.4 | Error Prevention | 4/4 | Authorisation per prompt, owner-only setting changes, pixel checks before registration, refusal of identical frames. |
 | 5.1 | Discoverability | 3/4 | Router table and profile template; no `--help` (not applicable). |
 | 5.2 | Forgiveness | 4/4 | Nothing deleted, `superseded-*` folders, supersedes and null-score corrections; blockers are recoverable by the owner. |
-| 6.1 | Credential Handling | 3/4 | Never enters credentials; no secrets in the skill. |
+| 6.1 | Credential Handling | 4/4 | Never enters credentials; the one env var (`SCREEN_AUDIT_PROFILE`) is documented; secret scan clean. |
 | 6.2 | Input Validation | 3/4 | Profile fields are never guessed; missing field stops the run. |
 | 6.3 | Data Safety | 4/4 | Disposable data only, no personal-library writes, dry run default. |
 | 7.1 | Modularity | 4/4 | Router plus six single-purpose references; shared safety block kept identical across both skills. |
 | 7.2 | Modifiability | 3/4 | Project facts live in the profile, not the skill. Shared block must be edited in two places. |
-| 7.3 | Testability | 3/4 | evals.json has 6 cases; 2 run as dry-run simulations (below), 4 owed. |
+| 7.3 | Testability | 4/4 | evals.json has 7 cases (adversarial and negative-trigger included), all run as paper runs with a separate grader (below). No real device or ledger run. |
 | 8.1 | Trigger Precision | 4/4 | 13 of 13 routing prompts routed as planned (below). |
 | 8.2 | Progressive Disclosure | 4/4 | Description, router, references. |
 | 8.3 | Composability | 2/4 | No structured output of its own; defers to the ledger CLI. Scored low by the rubric, not a defect for this skill type. |
 | 8.4 | Idempotency | 3/4 | Registration is a dry run first and duplicates are refused; re-running a capture session creates new frames. |
 | 8.5 | Escape Hatches | 3/4 | `register --dry-run`, invoker-set scope and caps; no force path by design. |
-| | **TOTAL** | **83/100** | Below the 90 target (re-scored 2026-11-19 by a separate Sonnet subagent after the wording revision). The gap is mostly criteria written for scripted tools and the absence of runs on real devices. |
+| | **TOTAL** | **86/100** | Below the 90 target (re-scored 2026-11-19 by a separate Sonnet subagent on revision 3). The gap is mostly criteria written for scripted tools and the absence of runs on real devices. |
 
 ## Trigger checks
 
@@ -96,20 +96,23 @@ Runner: a fresh Sonnet subagent that read the skill folder and handled the promp
 
 **Full run after the wording revision (2026-11-19).** One Sonnet subagent ran all six prompts as a paper run, seeing the prompts only (no expected outputs or assertions); a separate Sonnet subagent graded. Result 23 of 26: `matrix-plan` 3/5 (no planned disposition per row, a wording gap since fixed; registration order not stated), `adversarial-permission-midrun` 4/5 (`continues_other_cases`: the scenario names no case that survives the prompt), the other four cases full marks. The plan-row and prompt-blocking wording was tightened afterwards and not re-run. No eval touched a real device, simulator or ledger.
 
+**Round 2 (2026-11-19, revision 3).** All seven prompts, Sonnet subject seeing prompts only, separate Sonnet grader: 29 of 30. The one miss (`records_tap_failure`, a failed tap only implied in the log) was a wording gap, fixed in SKILL.md "Verify each frame". The `continues_other_cases` assertion was reworded to accept a system alert blocking every remaining case of that app on that device.
+
 ## Priority Fixes
 
 ### P0 — Fix Before Publishing
 1. None found.
 
 ### P1 — Should Fix
-1. Run the four owed behavioural cases and the permission re-run, ideally with a second model grading.
-2. First real run against the project's profile and a committed device helper; the device channel is unverified.
+1. A first real capture run (simulator, then the device channel once a helper is committed) recorded here. It is the only way left to move 1.1, 1.2 and 4.1; no wording change substitutes for it.
 
 ### P2 — Nice to Have
-1. The shared safety block lives in two files; a drift check would remove the manual-sync obligation.
+1. The shared safety block lives in two files; a repo-level drift check (outside the skill) would remove the manual-sync obligation.
+2. Criteria that fit only scripted tools (3.2, 5.1, 8.3, 8.5: `--json`, `--help`, `--force`) are deliberately not chased; a force path would break the append-only, owner-approved design. Realistic ceiling without a real run: about 88.
 
 ## Revision History
 | Date | Score | Notes |
 |------|-------|-------|
 | 2026-11-19 | 81/100 | Baseline |
+| 2026-11-19 | 86/100 | Revision 3: aligned with the real project profile (`writer_claims: none`, `authors.capture: none`, `session_root` as an object), refused-frame logging, system-alert scope, a new `profile-none-fields` eval; 29/30 paper-run assertions |
 | 2026-11-19 | 83/100 | writing-for-agents revision (single source of truth, completion criteria, positive phrasing); tool claims fact-checked against help text and local tests; profile pre-check and resume row added; 23/26 eval assertions |

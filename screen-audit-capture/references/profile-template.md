@@ -16,12 +16,12 @@ tool: {cli: <path to compare.py>, readme: <path>, rubric: <path to rubric json>}
 ledger: {project: <dir>, asset_root: <dir>, snapshots: <dir>, viewer_build_parent: <dir>}
 cases: <path to cases.json>
 apps_registry: <path to project.json>
-session_root: <dir pattern, e.g. <root>/<lane>-YYYY-MM-DD/>
+session_root: <dir pattern, e.g. <root>/<lane>-YYYY-MM-DD/, or {parent: <dir>, pattern: "<lane>-YYYY-MM-DD"}>
 disposable_fixtures: {team: <name>, board: <name>, player: <name>, playlist: <name>}
-authors: {capture: <agent id>}
+authors: {capture: <agent id, or none>}
 helpers: {<name>: <command>}
 session_caps: {batch_size: <n>}
-writer_claims: <dir or file where an agent claims a scope before writing>
+writer_claims: <dir or file where an agent claims a scope before writing, or none>
 channels:
   simulator: {command: <capture command>, sims: [<names>], forbidden_sims: ["* Copy"], notes: <caveats>}
   device_xcuitest: {helper: <test class and run command, or "none">, devices: [<names>]}
@@ -46,10 +46,10 @@ authorised_prompts: []
 | `apps_registry` | App names, groups and bundle IDs; match apps by bundle ID | yes |
 | `session_root` | Where capture sessions live | yes |
 | `disposable_fixtures` | Names the agent may create and enter | yes |
-| `authors.capture` | Author ID for notes the capture run writes | yes |
+| `authors.capture` | Author ID for notes the capture run writes; `none` means your own model ID | no |
 | `helpers` | Commands the run may execute besides the CLI | when a channel uses one |
 | `session_caps` | Batch limits | no (review skill uses them) |
-| `writer_claims` | Where to claim a scope before writing; live claim means stop | yes |
+| `writer_claims` | Where to claim a scope before writing; live claim means stop; `none` means confirm with the invoker | yes |
 | `channels` | Per-channel commands, devices, simulators (and forbidden ones), caveats | yes |
 | `expected_pixels` | Pixel size per device model and orientation | yes |
 | `id_patterns` | Capture-ID and filename patterns | yes |

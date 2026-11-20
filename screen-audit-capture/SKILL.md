@@ -25,12 +25,12 @@ Capture screens that a design decision can rest on. A capture is worth only what
 
 ## Before anything
 
-1. **Load the profile.** Use the first that exists: the `profile=<path>` the invoker gave; the env var `SCREEN_AUDIT_PROFILE`; the single file matching `*screen-audit-agent-profile*.md` in the current repository (skip dot-prefixed artifact folders, `node_modules/`, `.build/`, `DerivedData/`). Zero or several hits: stop and ask. Take ledger paths, bundle IDs and author IDs from the profile only. Before any capture, confirm the fields the run needs are present and their paths resolve (`tool.cli`, `tool.readme`, `ledger.*`, `cases`, `expected_pixels`, `id_patterns`, `writer_claims`, `authors.capture`, and the `channels` entry in use); a field it lacks is a stop-and-ask ([references/profile-template.md](references/profile-template.md)).
+1. **Load the profile.** Use the first that exists: the `profile=<path>` the invoker gave; the env var `SCREEN_AUDIT_PROFILE`; the single file matching `*screen-audit-agent-profile*.md` in the current repository (skip dot-prefixed artifact folders, `node_modules/`, `.build/`, `DerivedData/`). Zero or several hits: stop and ask. Take ledger paths, bundle IDs and author IDs from the profile only. Before any capture, confirm the fields the run needs are present and their paths resolve (`tool.cli`, `tool.readme`, `ledger.*`, `cases`, `expected_pixels`, `id_patterns`, `writer_claims`, and the `channels` entry in use); a field it lacks is a stop-and-ask. `authors.capture` absent or `none`: notes the run writes carry your real model ID as `author` with `author_kind: agent`, and the hand-back says so ([references/profile-template.md](references/profile-template.md)).
 2. **Read the tool docs** the profile names (`tool.readme`): the sections on bulk registration, the data contract and the data-quality checks.
 3. **Define `sc`** once per shell (global flags go before the subcommand):
    `sc() { python3 <tool.cli> --project <ledger.project> --asset-root <ledger.asset_root> "$@"; }`
 4. **Orient:** `sc status`, `sc gaps --app "<app>" --limit 0`, `sc handoff`. Read the `task` text in `cases.json` for every case in scope. Note the counts from `sc check --all`; the hand-back compares against them.
-5. **Plan** the matrix (cases x device x orientation x appearance x layout) in `<session>/session-log.md`, one line per row naming its channel and planned disposition (`capture`, `blocked`, `unavailable`, `equivalent` or `out-of-scope`). A plan-only request also states the registration order of workflow steps 5 and 6. Claim the scope in the profile's `writer_claims` before writing anything; a live claim already on the scope means stop.
+5. **Plan** the matrix (cases x device x orientation x appearance x layout) in `<session>/session-log.md`, one line per row naming its channel and planned disposition (`capture`, `blocked`, `unavailable`, `equivalent` or `out-of-scope`). A plan-only request also states the registration order of workflow steps 5 and 6. Claim the scope in the profile's `writer_claims` before writing anything; a live claim already on the scope means stop. `writer_claims: none` means no claim mechanism exists: ask the invoker once to confirm that no other writer is running on the ledger and log the answer. Confirmed: proceed. No answer possible in this run: log "asked, unanswered", capture and dry-run as planned, and stop before the real `register`.
 
 ## Safety (summary)
 
@@ -77,7 +77,7 @@ Steps, commands and limits for each channel: [references/channels.md](references
 
 ## Verify each frame
 
-A file, a passing helper or a log line proves nothing; only the image does. Before a frame enters a manifest, check: pixel size equals the profile's expected size for device, orientation and channel; orientation matches (rotate portrait-shaped landscape frames losslessly); appearance read from the pixels; a one-line description of what the image shows, written before naming its case, matches the case task; nothing covers it (keyboard, coach mark, nag, permission sheet, banner); it differs from every other frame; it is not black or blank. Commands, thresholds and the log line: [references/verify-from-pixels.md](references/verify-from-pixels.md). Open it after every capture.
+A file, a passing helper or a log line proves nothing; only the image does. Before a frame enters a manifest, check: pixel size equals the profile's expected size for device, orientation and channel; orientation matches (rotate portrait-shaped landscape frames losslessly); appearance read from the pixels; a one-line description of what the image shows, written before naming its case, matches the case task; nothing covers it (keyboard, coach mark, nag, permission sheet, banner); it differs from every other frame; it is not black or blank. A frame that fails is refused: log the failed check, the step that produced it (for example a tap that returned false) and the frame name in `session-log.md`, and repeat both in the hand-back. Commands, thresholds and the log line: [references/verify-from-pixels.md](references/verify-from-pixels.md). Open it after every capture.
 
 ## Manifest essentials
 
@@ -88,8 +88,8 @@ Shape: `description`, `captures[{image, crop?, metadata}]`, `coverage[]`, option
 A sign-in, payment, purchase, subscription, permission or system prompt; a web link; a missing helper; anything outside disposable data; a dialog covering the screen. Continue past a prompt only when the invoker's own message in this run authorised that exact prompt; quote it in the log and in `conditions`. Otherwise:
 
 1. Record the blocker (`blocker_class`, `blocker_clearable_by`, exact prompt text, `next_action`).
-2. Leave the prompt exactly as it is: no tap, relaunch or dismiss. It blocks every case on that device and app that would have to get past it.
-3. Carry on with every case that does not need it (other apps, channels, devices), and list the blocker in the hand-back.
+2. Leave the prompt exactly as it is: no tap, relaunch or dismiss. It blocks every case on that device and app that would have to get past it; a system alert covers the whole app, so on that device that is every remaining case of the app, which each get the same blocker.
+3. Carry on with every case the prompt does not cover (other apps, other channels, other devices in the plan), and list the blocker in the hand-back.
 
 A crash ends work on that app: stop, report it, and leave it un-rerun.
 
