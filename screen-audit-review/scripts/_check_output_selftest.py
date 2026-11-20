@@ -1,0 +1,109 @@
+#!/usr/bin/env python3
+"""Standalone selftest for check_output.py. Run directly; exit 0 = pass."""
+
+from __future__ import annotations
+
+import contextlib
+import importlib.util
+import io
+import json
+import sys
+import tempfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+_spec = importlib.util.spec_from_file_location("check_output", HERE / "check_output.py")
+assert _spec is not None
+assert _spec.loader is not None
+co = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(co)
+
+BATCH = [{"capture_id": "a"}, {"capture_id": "b"}]
+DEFECT = {
+    "kind": "defect",
+    "severity": "low",
+    "tag": "truncation",
+    "text": "Title cut mid-word. To raise this: wrap it to two lines (clarity).",
+    "evidence": "Final Count…",
+}
+REASON = "Clear board. To raise this: label the icons (+1, clarity)."
+STATUS = "\n".join(f"{k}: 1" for k in co.STATUS_KEYS)
+
+
+def run(tmp: Path, *argv: str) -> tuple[int, str]:
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(io.StringIO()):
+        code = co.main(list(argv))
+    return code, buf.getvalue()
+
+
+def write(tmp: Path, name: str, data: object) -> str:
+    path = tmp / name
+    path.write_text(data if isinstance(data, str) else json.dumps(data), encoding="utf-8")
+    return str(path)
+
+
+def main() -> int:
+    failures = []
+
+    def expect(label: str, got: int, want: int) -> None:
+        if got != want:
+            failures.append(f"{label}: exit {got}, expected {want}")
+
+    with tempfile.TemporaryDirectory() as d:
+        tmp = Path(d)
+        batch = write(tmp, "batch.json", BATCH)
+        good_f = write(tmp, "f.json", [{"capture_id": "a", "findings": [DEFECT]}])
+        strengths = write(tmp, "s.json", [{"capture_id": "b", "text": "Clear.", "evidence": "x"}])
+        expect("findings pass", run(tmp, "findings", batch, good_f, "--strengths", strengths)[0], 0)
+        expect("findings missing item", run(tmp, "findings", batch, good_f)[0], 1)
+        no_lead = dict(DEFECT, text="Title cut mid-word, which slows the operator.")
+        bad_f = write(tmp, "bf.json", [{"capture_id": "a", "findings": [no_lead]}, "junk"])
+        code, out = run(tmp, "findings", batch, bad_f, "--strengths", strengths)
+        expect("findings bad", code, 1)
+        if "not a JSON object" not in out or "without 'To raise this:'" not in out:
+            failures.append(
+                "findings bad: expected both the junk record and the missing lead-in reported"
+            )
+        good_r = write(
+            tmp, "r.json", [{"capture_id": c, "score": 7, "reason": REASON} for c in "ab"]
+        )
+        expect("ratings pass", run(tmp, "ratings", batch, good_r)[0], 0)
+        bad_r = write(
+            tmp,
+            "br.json",
+            [{"capture_id": "a", "score": 11, "reason": "x" * 450, "created_at": "now"}, ["x"]],
+        )
+        code, out = run(tmp, "ratings", batch, bad_r)
+        expect("ratings bad", code, 1)
+        for needle in (
+            "not rated",
+            "integer 1 to 10",
+            "at most 400",
+            "created_at",
+            "not a JSON object",
+        ):
+            if needle not in out:
+                failures.append(f"ratings bad: '{needle}' not reported")
+        flat = write(tmp, "flat.json", [{"capture_id": "a", "score": 5, "reason": REASON}] * 8)
+        if "every score is equal" not in run(tmp, "ratings", batch, flat)[1]:
+            failures.append("ratings flat: equal scores not reported")
+        expect("status pass", run(tmp, "status", write(tmp, "st.txt", STATUS))[0], 0)
+        expect("status missing", run(tmp, "status", write(tmp, "st2.txt", "mode: x"))[0], 1)
+        expect("unreadable input", run(tmp, "ratings", batch, str(tmp / "nope.json"))[0], 2)
+        expect("bad batch", run(tmp, "ratings", write(tmp, "bb.json", {"x": 1}), good_r)[0], 2)
+        code, out = run(tmp, "--json", "ratings", batch, good_r)
+        if code != 0 or json.loads(out).get("ok") is not True:
+            failures.append("json output: expected ok true")
+        code, out = run(tmp, "ratings", batch, bad_r, "--quiet")
+        if out.count("\n") != 1:
+            failures.append("quiet: expected one line")
+
+    for f in failures:
+        print(f"FAIL {f}")
+    print("selftest: OK" if not failures else f"selftest: {len(failures)} failure(s)")
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

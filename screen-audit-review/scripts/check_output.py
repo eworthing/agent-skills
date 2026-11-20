@@ -7,8 +7,9 @@ Read-only. Stdlib only. Exit 0 = pass, 1 = problems found, 2 = usage or unreadab
   check_output.py ratings  BATCH.json RATING-OUT.json [--max-reason 400]
   check_output.py status   STATUS.txt
 
-Add --json for a machine-readable result. The checks are structural: a pass shows the file is
-complete and well formed, not that the judgments in it are right.
+An output path of "-" reads stdin. --json prints a machine-readable result; --quiet prints only
+the last line. The checks are structural: a pass shows the file is complete and well formed, not
+that the judgments in it are right. Limits default to references/findings.md and lead-ins.md.
 """
 
 from __future__ import annotations
@@ -16,6 +17,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from collections import Counter
 from pathlib import Path
 
 RAISE = "To raise this:"
@@ -40,46 +42,103 @@ STATUS_KEYS = (
 )
 
 
+class InputError(Exception):
+    """An input file is missing, unreadable or not the expected shape (exit 2)."""
+
+
+def read_text(path: str) -> str:
+    try:
+        return sys.stdin.read() if path == "-" else Path(path).read_text(encoding="utf-8")
+    except OSError as exc:
+        raise InputError(f"unreadable {path}: {exc}") from exc
+
+
 def load_json(path: str) -> object:
     try:
-        return json.loads(Path(path).read_text(encoding="utf-8"))
-    except (OSError, ValueError) as exc:
-        raise SystemExit(f"unreadable JSON {path}: {exc}") from exc
+        return json.loads(read_text(path))
+    except ValueError as exc:
+        raise InputError(f"not JSON {path}: {exc}") from exc
+
+
+def load_array(path: str, label: str) -> list:
+    data = load_json(path)
+    if isinstance(data, dict) and isinstance(data.get("items"), list):
+        data = data["items"]
+    if not isinstance(data, list):
+        raise InputError(f"{label} {path}: expected a JSON array")
+    return data
+
+
+def records(rows: list, label: str, problems: list[str]) -> list[dict]:
+    """Keep the object rows; report every other row instead of crashing on it."""
+    kept = []
+    for n, row in enumerate(rows, 1):
+        if isinstance(row, dict):
+            kept.append(row)
+        else:
+            problems.append(f"{label} record {n} is not a JSON object")
+    return kept
 
 
 def batch_ids(path: str) -> list[str]:
-    data = load_json(path)
-    items = data.get("items", data) if isinstance(data, dict) else data
-    if not isinstance(items, list):
-        raise SystemExit(f"{path}: expected a JSON array of batch items")
-    return [str(x["capture_id"]) for x in items if isinstance(x, dict) and "capture_id" in x]
+    problems: list[str] = []
+    rows = records(load_array(path, "batch"), "batch", problems)
+    if problems:
+        raise InputError(f"batch {path}: " + "; ".join(problems))
+    return [str(r["capture_id"]) for r in rows if "capture_id" in r]
 
 
-def id_problems(batch: list[str], seen: list[str], label: str) -> list[str]:
+def id_problems(
+    batch: list[str], seen: list[str], label: str, allow_repeat: bool = False
+) -> list[str]:
     out = []
-    unknown = [c for c in seen if c not in batch]
-    dups = sorted({c for c in seen if seen.count(c) > 1})
+    known = set(batch)
+    unknown = [c for c in seen if c not in known]
     if unknown:
         out.append(f"{label}: capture_id not in the batch (copy it exactly): {', '.join(unknown)}")
-    if dups:
+    dups = sorted(c for c, n in Counter(seen).items() if n > 1)
+    if dups and not allow_repeat:
         out.append(f"{label}: capture_id repeated: {', '.join(dups)}")
+    return out
+
+
+def check_finding(where: str, f: object, args: argparse.Namespace) -> list[str]:
+    if not isinstance(f, dict):
+        return [f"{where}: not a JSON object"]
+    out = []
+    text = str(f.get("text", ""))
+    kind = f.get("kind")
+    if kind not in KINDS:
+        out.append(f"{where}: kind must be one of {sorted(KINDS)}")
+    if f.get("severity") not in SEVERITIES:
+        out.append(f"{where}: severity must be one of {sorted(SEVERITIES)}")
+    if not f.get("tag"):
+        out.append(f"{where}: tag missing (a strength or untagged issue goes to its own file)")
+    if f.get("tag") == "strength":
+        out.append(f"{where}: a strength belongs in the strengths file, not the batch output")
+    if not args.min_text <= len(text) <= args.max_text:
+        out.append(f"{where}: text is {len(text)} characters ({args.min_text} to {args.max_text})")
+    if len(str(f.get("evidence", ""))) > args.max_evidence:
+        out.append(f"{where}: evidence over {args.max_evidence} characters")
+    if kind == "defect" and RAISE not in text:
+        out.append(f"{where}: defect without '{RAISE}'")
+    if kind == "question" and SURE not in text:
+        out.append(f"{where}: question without '{SURE}'")
     return out
 
 
 def check_findings(args: argparse.Namespace) -> list[str]:
     batch = batch_ids(args.batch)
-    out = load_json(args.output)
-    if not isinstance(out, list):
-        return [f"{args.output}: expected a JSON array"]
     problems: list[str] = []
-    ids = [str(o.get("capture_id", "")) for o in out if isinstance(o, dict)]
+    out = records(load_array(args.output, "findings"), "findings", problems)
+    ids = [str(o.get("capture_id", "")) for o in out]
     problems += id_problems(batch, ids, "findings")
     covered = set(ids)
     for extra, label in ((args.strengths, "strengths"), (args.evidence, "evidence")):
         if extra:
-            rows = load_json(extra)
-            extra_ids = [str(r.get("capture_id", "")) for r in rows if isinstance(r, dict)]
-            problems += [p for p in id_problems(batch, extra_ids, label) if "repeated" not in p]
+            rows = records(load_array(extra, label), label, problems)
+            extra_ids = [str(r.get("capture_id", "")) for r in rows]
+            problems += id_problems(batch, extra_ids, label, allow_repeat=True)
             covered |= set(extra_ids)
     missing = [c for c in batch if c not in covered]
     if missing:
@@ -92,43 +151,21 @@ def check_findings(args: argparse.Namespace) -> list[str]:
         if not isinstance(findings, list) or not 1 <= len(findings) <= 5:
             problems.append(f"{cid}: needs 1 to 5 findings")
             continue
-        if sum(1 for f in findings if f.get("kind") == "observation") > 2:
+        if sum(1 for f in findings if isinstance(f, dict) and f.get("kind") == "observation") > 2:
             problems.append(f"{cid}: more than 2 findings of kind observation")
         for i, f in enumerate(findings, 1):
-            where = f"{cid} finding {i}"
-            text = str(f.get("text", ""))
-            if f.get("kind") not in KINDS:
-                problems.append(f"{where}: kind must be one of {sorted(KINDS)}")
-            if f.get("severity") not in SEVERITIES:
-                problems.append(f"{where}: severity must be one of {sorted(SEVERITIES)}")
-            if not f.get("tag"):
-                problems.append(
-                    f"{where}: tag missing (a strength or untagged issue goes to its own file)"
-                )
-            if f.get("tag") == "strength":
-                problems.append(
-                    f"{where}: a strength belongs in the strengths file, not the batch output"
-                )
-            if not 15 <= len(text) <= 350:
-                problems.append(f"{where}: text is {len(text)} characters (15 to 350)")
-            if len(str(f.get("evidence", ""))) > 150:
-                problems.append(f"{where}: evidence over 150 characters")
-            if f.get("kind") == "defect" and RAISE not in text:
-                problems.append(f"{where}: defect without '{RAISE}'")
-            if f.get("kind") == "question" and SURE not in text:
-                problems.append(f"{where}: question without '{SURE}'")
+            problems += check_finding(f"{cid} finding {i}", f, args)
     return problems
 
 
 def check_ratings(args: argparse.Namespace) -> list[str]:
     batch = batch_ids(args.batch)
-    out = load_json(args.output)
-    if not isinstance(out, list):
-        return [f"{args.output}: expected a JSON array"]
     problems: list[str] = []
-    ids = [str(o.get("capture_id", "")) for o in out if isinstance(o, dict)]
+    out = records(load_array(args.output, "ratings"), "ratings", problems)
+    ids = [str(o.get("capture_id", "")) for o in out]
     problems += id_problems(batch, ids, "ratings")
-    missing = [c for c in batch if c not in ids]
+    rated = set(ids)
+    missing = [c for c in batch if c not in rated]
     if missing:
         problems.append(
             f"{len(missing)} batch item(s) not rated (write every item in full): {', '.join(missing)}"
@@ -137,20 +174,21 @@ def check_ratings(args: argparse.Namespace) -> list[str]:
     for obj in out:
         cid = obj.get("capture_id", "?")
         score = obj.get("score")
-        if not isinstance(score, int) or isinstance(score, bool) or not 1 <= score <= 10:
-            problems.append(f"{cid}: score must be an integer 1 to 10")
-        else:
+        valid = isinstance(score, int) and not isinstance(score, bool) and 1 <= score <= 10
+        if valid:
             scores.append(score)
+        else:
+            problems.append(f"{cid}: score must be an integer 1 to 10")
         if "created_at" in obj:
             problems.append(f"{cid}: remove created_at (the tools add it)")
-        reason = str(obj.get("reason", ""))
+        reason = str(obj.get("reason") or "")
         if not reason:
             problems.append(f"{cid}: reason missing")
         if len(reason) > args.max_reason:
             problems.append(
                 f"{cid}: reason is {len(reason)} characters (at most {args.max_reason})"
             )
-        if isinstance(score, int) and score < 10 and RAISE not in reason:
+        if valid and score < 10 and RAISE not in reason:
             problems.append(f"{cid}: score below the top without '{RAISE}'")
     if len(scores) >= 8 and len(set(scores)) == 1:
         problems.append("every score is equal: re-open the images and rate again")
@@ -158,50 +196,96 @@ def check_ratings(args: argparse.Namespace) -> list[str]:
 
 
 def check_status(args: argparse.Namespace) -> list[str]:
-    try:
-        lines = Path(args.output).read_text(encoding="utf-8").splitlines()
-    except OSError as exc:
-        raise SystemExit(f"unreadable {args.output}: {exc}") from exc
-    found = {}
-    for line in lines:
+    found: dict[str, str] = {}
+    for line in read_text(args.output).splitlines():
         key, sep, value = line.strip().strip("`").partition(":")
-        if sep and key.strip() in STATUS_KEYS and key.strip() not in found:
-            found[key.strip()] = value.strip()
+        key = key.strip()
+        if sep and key in STATUS_KEYS and key not in found:
+            found[key] = value.strip()
     problems = [f"status key missing: {k}" for k in STATUS_KEYS if k not in found]
     problems += [f"status key empty: {k}" for k, v in found.items() if not v]
     return problems
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(
-        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+def positive_int(value: str) -> int:
+    n = int(value)
+    if n < 1:
+        raise argparse.ArgumentTypeError(f"must be 1 or more, got {value}")
+    return n
+
+
+def build_parser() -> argparse.ArgumentParser:
+    # Accepted before or after the subcommand; SUPPRESS keeps a subparser from resetting the value.
+    common = argparse.ArgumentParser(add_help=False)
+    common.add_argument(
+        "--json", action="store_true", default=argparse.SUPPRESS, help="print the result as JSON"
     )
-    parser.add_argument("--json", action="store_true", help="print the result as JSON")
+    common.add_argument(
+        "--quiet",
+        action="store_true",
+        default=argparse.SUPPRESS,
+        help="print only the final OK or count line",
+    )
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter, parents=[common]
+    )
     sub = parser.add_subparsers(dest="kind", required=True)
-    f = sub.add_parser("findings")
+    f = sub.add_parser(
+        "findings",
+        parents=[common],
+        help="a findings-out file against its batch",
+        description="Check a findings-out file: every batch item covered, IDs copied exactly, 1 to 5 "
+        "findings, kinds, severities, tags, length limits and lead-ins.",
+        epilog="example: check_output.py findings s/audit-batch-1.json s/findings-out-1.json "
+        "--strengths s/strengths-1.json",
+    )
     f.add_argument("batch")
-    f.add_argument("output")
-    f.add_argument("--strengths")
-    f.add_argument("--evidence")
-    r = sub.add_parser("ratings")
+    f.add_argument("output", help='the findings-out file, or "-" for stdin')
+    f.add_argument("--strengths", help="strengths file; its frames count as covered")
+    f.add_argument("--evidence", help="evidence-notes file; its frames count as covered")
+    f.add_argument("--min-text", type=positive_int, default=15)
+    f.add_argument("--max-text", type=positive_int, default=350)
+    f.add_argument("--max-evidence", type=positive_int, default=150)
+    r = sub.add_parser(
+        "ratings",
+        parents=[common],
+        help="a rating-out file against its batch",
+        description="Check a rating-out file: one rating per batch item, IDs copied exactly, integer "
+        "scores 1 to 10, no created_at, reason length and the To raise this: lead-in.",
+        epilog="example: check_output.py ratings s/rating-batch-1.json s/rating-out-1.json",
+    )
     r.add_argument("batch")
-    r.add_argument("output")
-    r.add_argument("--max-reason", type=int, default=400)
-    s = sub.add_parser("status")
-    s.add_argument("output")
-    args = parser.parse_args(argv)
+    r.add_argument("output", help='the rating-out file, or "-" for stdin')
+    r.add_argument("--max-reason", type=positive_int, default=400)
+    s = sub.add_parser(
+        "status",
+        parents=[common],
+        help="a status file's key: value block",
+        description="Check that a status file's key: value block has every required key, non-empty.",
+        epilog="example: check_output.py status s/out-status-findings.txt",
+    )
+    s.add_argument("output", help='the status file, or "-" for stdin')
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    args.json = getattr(args, "json", False)
+    args.quiet = getattr(args, "quiet", False)
+    checks = {"findings": check_findings, "ratings": check_ratings, "status": check_status}
     try:
-        problems = {"findings": check_findings, "ratings": check_ratings, "status": check_status}[
-            args.kind
-        ](args)
-    except SystemExit as exc:
+        problems = checks[args.kind](args)
+    except InputError as exc:
+        if args.json:
+            print(json.dumps({"ok": False, "kind": args.kind, "error": str(exc)}, indent=1))
         print(exc, file=sys.stderr)
         return 2
     if args.json:
         print(json.dumps({"ok": not problems, "kind": args.kind, "problems": problems}, indent=1))
     else:
-        for p in problems:
-            print(f"FAIL {p}")
+        if not args.quiet:
+            for p in problems:
+                print(f"FAIL {p}")
         print(f"{args.kind}: {'OK' if not problems else f'{len(problems)} problem(s)'}")
     return 1 if problems else 0
 
