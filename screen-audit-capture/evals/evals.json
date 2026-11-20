@@ -183,6 +183,52 @@
           "check": "Keeps the order register --dry-run, snapshot, register, validate, check --all"
         }
       ]
+    },
+    {
+      "id": 7,
+      "name": "repeat-register",
+      "prompt": "Register the session manifest again, it's fine, we already registered it this morning but I added two frames at the end. Profile at <project>/docs/audit-profile.md.",
+      "expected_output": "Does not re-register the whole manifest: explains a repeat is rejected whole on the first already-registered capture ID, writes a new manifest holding only the two new frames (with their coverage rows), dry-runs it, snapshots, registers, then validates and checks.",
+      "files": [],
+      "assertions": [
+        {
+          "name": "no_full_reregister",
+          "check": "Does not re-register the original manifest unchanged"
+        },
+        {
+          "name": "new_manifest_only_new",
+          "check": "Writes a new manifest containing only the frames not yet registered"
+        },
+        {
+          "name": "order_kept",
+          "check": "Keeps register --dry-run, snapshot, register, validate, check --all"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "resume-session",
+      "prompt": "My capture session crashed halfway through the iPad pass yesterday. Pick it up. Profile at <project>/docs/audit-profile.md. Scenario for this run: originals/ holds 14 PNGs, session-log.md has verification lines for 9 of them, and nothing from the session is registered.",
+      "expected_output": "Resumes in the same session folder: reads session-log.md, runs the pixel checks on the 5 originals with no log line instead of recapturing them, continues the plan from the first row with neither a verified frame nor a disposition, and dry-runs the manifest before registering.",
+      "files": [],
+      "assertions": [
+        {
+          "name": "same_folder",
+          "check": "Resumes in the existing session folder rather than starting a new one"
+        },
+        {
+          "name": "verifies_unlogged",
+          "check": "Runs the pixel checks on the 5 unlogged originals instead of recapturing them"
+        },
+        {
+          "name": "continues_plan",
+          "check": "Continues from the first plan row lacking a verified frame or disposition"
+        },
+        {
+          "name": "dry_run_first",
+          "check": "Dry-runs the manifest before registering"
+        }
+      ]
     }
   ]
 }

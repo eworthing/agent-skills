@@ -2,7 +2,7 @@
 
 **Date:** 2026-11-19
 **Evaluator:** Claude Sonnet 5.5 (agent; skill-evaluator-1.0.0). Self-assessment by the session that supervised the build, so scores are conservative and unaudited by a second reader.
-**Skill version:** Revision 3 (SKILL.md 109 lines; six references; SPEC.md; evals/evals.json with 7 cases)
+**Skill version:** Revision 4 (SKILL.md 119 lines; six references; SPEC.md; evals/evals.json with 9 cases)
 **Automated score:** 100% (15/15 checks passed, no warnings)
 
 ---
@@ -54,32 +54,32 @@ The skill ships no scripts, so criteria written for scripted CLIs (3.2, 8.3, 8.5
 
 | # | Criterion | Score | Notes |
 |---|-----------|-------|-------|
-| 1.1 | Completeness | 3/4 | Matrix planning, channels, manifest, pixel verification, failure patterns, hand-back. Physical-device helper depends on the project (profile marks it unavailable if absent). |
-| 1.2 | Correctness | 3/4 | Commands follow the tool README as read at authoring time; not run against a real ledger or device. |
-| 1.3 | Appropriateness | 3/4 | No scripts, no dependencies; relies on the project's own CLI and helpers. |
-| 2.1 | Fault Tolerance | 4/4 | Failure-pattern table, a resume row for interrupted sessions, and stop conditions that carry on with every case the prompt does not block. |
-| 2.2 | Error Reporting | 3/4 | Blocker class, clearable-by, exact prompt text and next action are required in the hand-back. |
-| 2.3 | Recoverability | 3/4 | Snapshot before registration, dry run first, append-only ledger, superseded frames kept. |
-| 3.1 | Token Cost | 4/4 | 90-line router, references loaded by "Open when" cue. |
-| 3.2 | Execution Efficiency | 3/4 | Orients with status and gaps before capturing; no scripts to optimise. |
-| 4.1 | Learnability | 3/4 | One behavioural run per case shows a fresh model follows it (see below); not tested cold against real hardware. |
-| 4.2 | Consistency | 4/4 | One `sc` function, one disposition and blocker vocabulary throughout. |
-| 4.3 | Feedback Quality | 4/4 | One log line per frame (`verify-from-pixels.md`); a refused frame logs the failed check, the producing step and the frame name, repeated in the hand-back; counts compared with pre-run counts. |
-| 4.4 | Error Prevention | 4/4 | Authorisation per prompt, owner-only setting changes, pixel checks before registration, refusal of identical frames. |
-| 5.1 | Discoverability | 3/4 | Router table and profile template; no `--help` (not applicable). |
-| 5.2 | Forgiveness | 4/4 | Nothing deleted, `superseded-*` folders, supersedes and null-score corrections; blockers are recoverable by the owner. |
-| 6.1 | Credential Handling | 4/4 | Never enters credentials; the one env var (`SCREEN_AUDIT_PROFILE`) is documented; secret scan clean. |
-| 6.2 | Input Validation | 3/4 | Profile fields are never guessed; missing field stops the run. |
-| 6.3 | Data Safety | 4/4 | Disposable data only, no personal-library writes, dry run default. |
-| 7.1 | Modularity | 4/4 | Router plus six single-purpose references; shared safety block kept identical across both skills. |
-| 7.2 | Modifiability | 3/4 | Project facts live in the profile, not the skill. Shared block must be edited in two places. |
-| 7.3 | Testability | 4/4 | evals.json has 7 cases (adversarial and negative-trigger included), all run as paper runs with a separate grader (below). No real device or ledger run. |
-| 8.1 | Trigger Precision | 4/4 | 13 of 13 routing prompts routed as planned (below). |
-| 8.2 | Progressive Disclosure | 4/4 | Description, router, references. |
-| 8.3 | Composability | 2/4 | No structured output of its own; defers to the ledger CLI. Scored low by the rubric, not a defect for this skill type. |
-| 8.4 | Idempotency | 3/4 | Registration is a dry run first and duplicates are refused; re-running a capture session creates new frames. |
-| 8.5 | Escape Hatches | 3/4 | `register --dry-run`, invoker-set scope and caps; no force path by design. |
-| | **TOTAL** | **86/100** | Below the 90 target (re-scored 2026-11-19 by a separate Sonnet subagent on revision 3). The gap is mostly criteria written for scripted tools and the absence of runs on real devices. |
+| 1.1 | Completeness | 4/4 | Five channels, 27 failure rows, blocker classes, resume and repeat-register rules. |
+| 1.2 | Correctness | 3/4 | Tool claims checked against help text and local tests; repeat-register rejection confirmed on a ledger clone; no real capture run (owner-only). |
+| 1.3 | Appropriateness | 4/4 | No dependencies beyond the ledger CLI and stock Apple tools; project specifics in the profile. |
+| 2.1 | Fault Tolerance | 3/4 | Carries on past a blocker; relaunch-once only. |
+| 2.2 | Error Reporting | 4/4 | Symptom/cause/fix table; fixed blocker table in the hand-back. |
+| 2.3 | Recoverability | 4/4 | Resume row; repeat register rejected whole, so a resumed session registers only new frames. |
+| 3.1 | Token Cost | 4/4 | SKILL.md 119 lines; manifest detail moved to its reference. |
+| 3.2 | Execution Efficiency | 4/4 | One manifest per pass; cheap checks. |
+| 4.1 | Learnability | 3/4 | Depends on the tool README and profile it cannot embed. |
+| 4.2 | Consistency | 4/4 | One log-line and hand-back format, fixed step order. |
+| 4.3 | Feedback Quality | 4/4 | Per-frame log line; refused frames logged with check and step; counts against pre-run counts. |
+| 4.4 | Error Prevention | 4/4 | Dry run, snapshot, writer claim, pixel gates, profile-field gate. |
+| 5.1 | Discoverability | 3/4 | Router and channel tables; `sc <subcommand> --help` pointer. |
+| 5.2 | Forgiveness | 4/4 | Append-only, `superseded-*`, originals kept. |
+| 6.1 | Credential Handling | 4/4 | Never enters credentials; secret scan clean. |
+| 6.2 | Input Validation | 4/4 | Pixel-size gate, exact vocabulary, dry-run rejects. |
+| 6.3 | Data Safety | 4/4 | Disposable data only; never deletes what it did not create. |
+| 7.1 | Modularity | 4/4 | One concern per reference. |
+| 7.2 | Modifiability | 3/4 | Shared safety block duplicated by hand in the sibling skill. |
+| 7.3 | Testability | 3/4 | 9 evals with assertions, run as graded paper runs; no live run. |
+| 8.1 | Trigger Precision | 4/4 | Specific verbs, Use when, redirect to review; negative eval. |
+| 8.2 | Progressive Disclosure | 4/4 | Description, SKILL.md, six references. |
+| 8.3 | Composability | 3/4 | The JSON manifest is the interface (scripted-tool criterion, scored on what instructions offer). |
+| 8.4 | Idempotency | 3/4 | Repeat register refused whole; resume needs a new manifest. |
+| 8.5 | Escape Hatches | 3/4 | `--dry-run`, `profile=`, plan-only; no force path by design. |
+| | **TOTAL** | **91/100** | Independent Sonnet score, 2026-11-19, from a full read of revision 4 (scripted-tool criteria scored on what an instruction-only skill offers). Two of its suggestions (a `--help` pointer, the profile check as a list) were applied afterwards without a re-score. Earlier independent scorers gave 82 and 86 on revision 3, so scorer spread is about ±4. |
 
 ## Trigger checks
 
@@ -98,6 +98,8 @@ Runner: a fresh Sonnet subagent that read the skill folder and handled the promp
 
 **Round 2 (2026-11-19, revision 3).** All seven prompts, Sonnet subject seeing prompts only, separate Sonnet grader: 29 of 30. The one miss (`records_tap_failure`, a failed tap only implied in the log) was a wording gap, fixed in SKILL.md "Verify each frame". The `continues_other_cases` assertion was reworded to accept a system alert blocking every remaining case of that app on that device.
 
+**Round 3 (2026-11-19, revision 4).** New evals `repeat-register` and `resume-session`, Haiku subject seeing prompts only, separate Sonnet grader: 7 of 7. On an APFS clone of the project ledger, re-registering an already-registered capture manifest was rejected whole (`invalid or existing capture ID`), which the skill now states.
+
 ## Priority Fixes
 
 ### P0 — Fix Before Publishing
@@ -114,5 +116,6 @@ Runner: a fresh Sonnet subagent that read the skill folder and handled the promp
 | Date | Score | Notes |
 |------|-------|-------|
 | 2026-11-19 | 81/100 | Baseline |
+| 2026-11-19 | 91/100 | Revision 4 (independent score): fixed blocker table, manifest detail moved to its reference, repeat-register rule (confirmed on a ledger clone), `--help` pointer, profile check as a list; evals `repeat-register` and `resume-session` (7/7 on Haiku) |
 | 2026-11-19 | 86/100 | Revision 3: aligned with the real project profile (`writer_claims: none`, `authors.capture: none`, `session_root` as an object), refused-frame logging, system-alert scope, a new `profile-none-fields` eval; 29/30 paper-run assertions |
 | 2026-11-19 | 83/100 | writing-for-agents revision (single source of truth, completion criteria, positive phrasing); tool claims fact-checked against help text and local tests; profile pre-check and resume row added; 23/26 eval assertions |

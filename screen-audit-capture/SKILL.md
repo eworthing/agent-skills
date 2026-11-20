@@ -25,10 +25,15 @@ Capture screens that a design decision can rest on. A capture is worth only what
 
 ## Before anything
 
-1. **Load the profile.** Use the first that exists: the `profile=<path>` the invoker gave; the env var `SCREEN_AUDIT_PROFILE`; the single file matching `*screen-audit-agent-profile*.md` in the current repository (skip dot-prefixed artifact folders, `node_modules/`, `.build/`, `DerivedData/`). Zero or several hits: stop and ask. Take ledger paths, bundle IDs and author IDs from the profile only. Before any capture, confirm the fields the run needs are present and their paths resolve (`tool.cli`, `tool.readme`, `ledger.*`, `cases`, `expected_pixels`, `id_patterns`, `writer_claims`, and the `channels` entry in use); a field it lacks is a stop-and-ask. `authors.capture` absent or `none`: notes the run writes carry your real model ID as `author` with `author_kind: agent`, and the hand-back says so ([references/profile-template.md](references/profile-template.md)).
+1. **Load the profile.** Use the first that exists: the `profile=<path>` the invoker gave; the env var `SCREEN_AUDIT_PROFILE`; the single file matching `*screen-audit-agent-profile*.md` in the current repository (skip dot-prefixed artifact folders, `node_modules/`, `.build/`, `DerivedData/`). Zero or several hits: stop and ask. Take ledger paths, bundle IDs and author IDs from the profile only. Before any capture, confirm these are present and their paths resolve; a missing one is a stop-and-ask:
+   - `tool.cli`, `tool.readme`, `ledger.*`, `cases`
+   - `expected_pixels`, `id_patterns`, `writer_claims`
+   - the `channels` entry in use
+   `authors.capture` absent or `none`: notes the run writes carry your real model ID as `author` with `author_kind: agent`, and the hand-back says so ([references/profile-template.md](references/profile-template.md)).
 2. **Read the tool docs** the profile names (`tool.readme`): the sections on bulk registration, the data contract and the data-quality checks.
 3. **Define `sc`** once per shell (global flags go before the subcommand):
    `sc() { python3 <tool.cli> --project <ledger.project> --asset-root <ledger.asset_root> "$@"; }`
+   For any flag in doubt, `sc <subcommand> --help` is the authority.
 4. **Orient:** `sc status`, `sc gaps --app "<app>" --limit 0`, `sc handoff`. Read the `task` text in `cases.json` for every case in scope. Note the counts from `sc check --all`; the hand-back compares against them.
 5. **Plan** the matrix (cases x device x orientation x appearance x layout) in `<session>/session-log.md`, one line per row naming its channel and planned disposition (`capture`, `blocked`, `unavailable`, `equivalent` or `out-of-scope`). A plan-only request also states the registration order of workflow steps 5 and 6. Claim the scope in the profile's `writer_claims` before writing anything; a live claim already on the scope means stop. `writer_claims: none` means no claim mechanism exists: ask the invoker once to confirm that no other writer is running on the ledger and log the answer. Confirmed: proceed. No answer possible in this run: log "asked, unanswered", capture and dry-run as planned, and stop before the real `register`.
 
@@ -79,9 +84,9 @@ Steps, commands and limits for each channel: [references/channels.md](references
 
 A file, a passing helper or a log line proves nothing; only the image does. Before a frame enters a manifest, check: pixel size equals the profile's expected size for device, orientation and channel; orientation matches (rotate portrait-shaped landscape frames losslessly); appearance read from the pixels; a one-line description of what the image shows, written before naming its case, matches the case task; nothing covers it (keyboard, coach mark, nag, permission sheet, banner); it differs from every other frame; it is not black or blank. A frame that fails is refused: log the failed check, the step that produced it (for example a tap that returned false) and the frame name in `session-log.md`, and repeat both in the hand-back. Commands, thresholds and the log line: [references/verify-from-pixels.md](references/verify-from-pixels.md). Open it after every capture.
 
-## Manifest essentials
+## Manifest
 
-Shape: `description`, `captures[{image, crop?, metadata}]`, `coverage[]`, optional `notes[]`. Required per capture: `capture_id` (profile pattern), `case_id` (the case the frame actually shows), `app` (exact registry name), `device`, `orientation`, `evidence_kind`, `capture_build`, `captured_at` (real time, UTC offset). Installed and fixture captures also need `os`, `layout_variant`, `appearance`. On-Mac runs add `platform_variant`. Always write `conditions` (channel, driver, rotation, covers dismissed, fixture state, authorisations, owner interaction). Copy ledger vocabulary character for character: rows close only on exact strings. Field table, naming and coverage-row rules: [references/manifest-and-naming.md](references/manifest-and-naming.md). Open it when writing metadata.
+Open [references/manifest-and-naming.md](references/manifest-and-naming.md) when writing metadata: it holds the shape, the required fields per capture, `conditions`, naming, vocabulary and coverage-row rules. Two rules that bind every manifest: `case_id` is the case the frame actually shows, and ledger vocabulary is copied character for character, since rows close only on exact strings. Register each manifest once. A repeat is rejected whole on the first capture ID already in the ledger, so a resumed session registers a new manifest holding only frames not yet registered.
 
 ## Stop conditions
 
@@ -95,7 +100,12 @@ A crash ends work on that app: stop, report it, and leave it un-rerun.
 
 ## Hand back
 
-Report: apps and cases captured (counts per app x device x orientation x appearance); coverage rows closed and opened; blockers with class and clearable-by; frames refused and why; authorisations used (quoted); the validate and check counts against the pre-run counts; the snapshot path; unverified items. Write "not checked" for anything you did not re-open.
+Report: apps and cases captured (counts per app x device x orientation x appearance); coverage rows closed and opened; a blocker table with one row per blocker:
+
+| App | Case | Device | `blocker_class` | `blocker_clearable_by` | Exact prompt text | `next_action` |
+| --- | --- | --- | --- | --- | --- | --- |
+
+then frames refused and why; authorisations used (quoted); the validate and check counts against the pre-run counts; the snapshot path; unverified items. Write "not checked" for anything you did not re-open.
 
 ## Reference router
 

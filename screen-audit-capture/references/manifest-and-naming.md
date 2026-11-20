@@ -19,6 +19,8 @@ Open this when writing capture metadata, a manifest, filenames or coverage rows.
 }
 ```
 
+Required per capture: `capture_id` (profile pattern), `case_id`, `app`, `device`, `orientation`, `evidence_kind`, `capture_build`, `captured_at`; installed and fixture captures add `os`, `layout_variant`, `appearance`; on-Mac runs add `platform_variant`; every capture has `conditions`. Details in the field table below.
+
 Image paths resolve against the manifest's directory. `crop` is `[x, y, width, height]` in original pixels; the original bytes are never edited. One manifest per pass: `add` re-validates every image on each call and is slow per capture.
 
 ## Capture metadata fields
