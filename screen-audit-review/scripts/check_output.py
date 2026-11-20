@@ -40,6 +40,7 @@ STATUS_KEYS = (
     "validate_ok",
     "new_warning_kinds",
     "not_done_count",
+    "skill_version",
 )
 
 

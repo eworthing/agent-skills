@@ -17,6 +17,8 @@ allowed-tools:
   - Glob
   - Grep
   - Bash
+metadata:
+  version: "1.0.0"
 ---
 
 # Screen Audit Capture
@@ -76,7 +78,7 @@ Steps, commands and limits for each channel: [references/channels.md](references
 2. **Device and build check:** record model, OS, app version and build (plist or About screen), window size. The app launches past onboarding to its working screen; capture onboarding only when a case asks.
    **Pre-flight before each batch** ([references/session-setup.md](references/session-setup.md)): device or Mac availability, quiet, appearance found and set, permission parity for `real` provider rows (re-checked after every test-build install), fixture state. Done when each has a log line.
 3. **Capture loop per state:** drive to the state; confirm the target control or label is on screen (accessibility query or a look); capture; verify the frame (below). Log one line per frame. Order per app: entry, then each case, switching appearance at one checkpoint. Done when every matrix row in the plan has a verified frame or a disposition.
-4. **Write the manifest** with coverage rows for every matrix row touched and NOT NATIVE notes where needed ([references/manifest-and-naming.md](references/manifest-and-naming.md)).
+4. **Write the manifest**, its `description` starting `screen-audit-capture v<metadata.version in this file's frontmatter>` so every registered frame shows which version of this skill captured it, with coverage rows for every matrix row touched and NOT NATIVE notes where needed ([references/manifest-and-naming.md](references/manifest-and-naming.md)).
 5. `sc register --manifest <session>/manifest-<pass>.json --dry-run` before every real register, however small; fix every reject; `sc snapshot`; then the same `register` without `--dry-run`. Rows reach the ledger only through the manifest's `coverage` array, never by editing `coverage.tsv`.
 6. `sc validate`; `sc check --all`; compare with Before anything step 4: captures, rows by disposition, and the warnings themselves, by kind and message (recipe: [references/manifest-and-naming.md](references/manifest-and-naming.md), "Ledger counts"). A swapped warning counts as a change even when the count is equal. With other writers active, credit this run only with its own capture IDs and the `Registered: ...` line `register` prints.
 7. Optional viewer: `sc build --output <viewer_build_parent>/<name>-YYYYMMDD-HHMM`, always a new, empty directory beside the live viewer folder, then `python3 <tool.cli> --project <that dir> --asset-root <that dir> validate`. Publishing it to a served folder: [references/manifest-and-naming.md](references/manifest-and-naming.md), "Publishing the viewer".

@@ -222,3 +222,13 @@ Not rescored. Automated checks 15/15; shared-block check identical; SKILL.md bod
 | 2026-11-19 | 91/100 | Revision 6 (median of three independent scores): a real simulator capture run (dry-run registration), with the two gaps it found fixed (restore simulator state after capture scripts; ID convention for non-installed evidence) |
 | 2026-11-20 | not rescored | Revision 7: field feedback from the first device and Mac sessions (authorizations record, shared-block exceptions, appearance control, permission parity, device and Mac recipes, orientation and decoder pre-checks, commit-affordance and two-strike rules, warning diff by kind and message); evals 12 to 15 added, owed |
 | 2026-11-20 | not rescored | Revision 8: second review from an orchestrating session (see below); Mirroring tier fixed to C; relayed grants and orchestrator writer confirmation (shared block, both skills); tiered verification; concurrent-writer attribution; decision-value planning; empty-case recipe; viewer publishing; network settings; device-helper alert list; owner-action list in the hand-back; evals 16 to 19 added, owed |
+
+## Versioning
+
+The version is `metadata.version` in SKILL.md's frontmatter, the single source. Every run records it: the review skill puts it in the run name (`<author>-<mode>-<date>-v<version>`) and the status file's `skill_version`; the capture skill starts each manifest `description` with it. Records made before versioning (before 2026-11-20 midday) carry none; `screen-audit-review/scripts/skill_version.py --at <created_at>` maps any record to the commit then in force.
+
+Bump on every change that ships: **major** when a change can move scores or findings on the same frame (a rule, cap, crop or scale change; it also needs a fresh two-run calibration for each model setting), **minor** for a new behaviour that leaves judgments alone (a new check, step or field), **patch** for wording.
+
+| Version | Date | Commit | What |
+| --- | --- | --- | --- |
+| 1.0.0 | 2026-11-20 | (this commit) | First versioned release. Everything before it is "unversioned" and dated by commit. |

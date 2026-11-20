@@ -4,7 +4,7 @@ Open when: the end of a session, when writing the status file, or when stopping 
 
 ## The status file
 
-Name: the invoker's `status=<file>`, else `out-status-<mode>.txt` in the session folder. It opens with a `key: value` block that scripts can read (`mode`, `scope`, `apply`, `model`, `frames_reviewed`, `frames_remaining`, `added`, `staged`, `rejected`, `strengths`, `spot_checked`, `validate_ok`, `new_warning_kinds`, `not_done_count`), then the fields below. Write it even when you stop at Step 0. It is plain text, short, and lists every field name below with its value, "none", "not done", or "n/a (<mode>)" for a field the mode has no use for (frames remaining in packet mode); a summary such as "all fields" does not count.
+Name: the invoker's `status=<file>`, else `out-status-<mode>.txt` in the session folder. It opens with a `key: value` block that scripts can read (`mode`, `scope`, `apply`, `model`, `frames_reviewed`, `frames_remaining`, `added`, `staged`, `rejected`, `strengths`, `spot_checked`, `validate_ok`, `new_warning_kinds`, `not_done_count`, `skill_version`), then the fields below. Write it even when you stop at Step 0. It is plain text, short, and lists every field name below with its value, "none", "not done", or "n/a (<mode>)" for a field the mode has no use for (frames remaining in packet mode); a summary such as "all fields" does not count.
 
 | Field | Content |
 | --- | --- |

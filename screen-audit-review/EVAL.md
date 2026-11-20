@@ -201,3 +201,13 @@ The scorer spread is about ±3 on the same text. The last two rounds sit at 90 w
 | 2026-11-19 | 89/100 | Revision 4 (independent score): tier rule corrected (the ledger takes tier from admission records, so a helper's `extra.tier` label is informational); exact pre-apply duplicate check; packet verdict spelling, `add-audit` confirmation and the packet reviewer tier; worked command sequence; key: value status block; eval `helper-crash-mid-apply` (3/4 on Haiku, the miss an over-literal assertion, since reworded) |
 | 2026-11-19 | 86/100 | Revision 3 (included two self-raised points; superseded): aligned with the real helpers (explicit `--author`, `--model` and `--run`, a manifest author/tier check, numbered once-only output files, strength and evidence-note routes through `sc add-note`, `writer_claims: none`, scope filtering when a helper cannot select it); every-item-in-full rule; model routing by frontier tier (the old "Claude session" wording made Haiku refuse bulk work); pre-ingest reason self-check; 5 new evals |
 | 2026-11-19 | 82/100 | writing-for-agents revision (single source of truth, resolved the read-other-models'-notes contradiction, positive phrasing); reject-loop bound, abandoned-claim and resume rules added; 30/33 eval assertions |
+
+## Versioning
+
+The version is `metadata.version` in SKILL.md's frontmatter, the single source. Every run records it: the review skill puts it in the run name (`<author>-<mode>-<date>-v<version>`) and the status file's `skill_version`; the capture skill starts each manifest `description` with it. Records made before versioning (before 2026-11-20 midday) carry none; `screen-audit-review/scripts/skill_version.py --at <created_at>` maps any record to the commit then in force.
+
+Bump on every change that ships: **major** when a change can move scores or findings on the same frame (a rule, cap, crop or scale change; it also needs a fresh two-run calibration for each model setting), **minor** for a new behaviour that leaves judgments alone (a new check, step or field), **patch** for wording.
+
+| Version | Date | Commit | What |
+| --- | --- | --- | --- |
+| 2.0.0 | 2026-11-20 | (this commit) | First versioned release. Everything before it is "unversioned" and dated by commit. |
