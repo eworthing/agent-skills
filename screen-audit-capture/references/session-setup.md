@@ -1,0 +1,66 @@
+# Session setup
+
+Open this when planning a session, before each batch, and at the hand-back. It holds the pre-flight checks, appearance control, permission parity, fixture state and the session-log template. Project values (routes, permissions, sizes, test home) come from the profile fields named below; the rules for authorisations are in [safety-and-authorisation.md](safety-and-authorisation.md).
+
+## Plan columns
+
+Each matrix row in the plan names: app, case, device, orientation, appearance, layout, channel, **provider** and planned disposition. `provider` is where the screen's content comes from: `fixture` (the home app's disposable fixture data) or `real` (a live catalog, library or account the app reads). Read the profile's `known_limitations` and `provider_cases` at plan time: a case the fixture cannot show (for example a preview control that needs a preview URL the fixture lacks) is planned on `real` or as `blocked` with the limitation quoted, before any attempt.
+
+## Pre-flight, before each batch
+
+Done when every item below has a line in the session log.
+
+1. **Authorizations.** The `authorizations` block exists in the log, even if empty. Anything the batch needs that no entry covers (a permission prompt, a setting, the Mac pointer, temporary code) is asked for now, quoting the action, not discovered mid-batch.
+2. **Availability.**
+   - Physical device: the owner confirms it is unlocked and not in use. Note the device's Auto-Lock setting from the profile (`devices_auto_lock`) or ask, and keep each run shorter than it. The owner says they need the device: stop at the next frame, and record the remaining rows `pending` with "paused for owner" as `next_action`.
+   - Mac pointer work (desktop driver, Mac UI tests): these take the real pointer and keyboard. Read the idle time (`ioreg -c IOHIDSystem | awk '/HIDIdleTime/ {print $NF/1000000000; exit}'`, seconds) and look at a screenshot first. Idle under a minute means someone is using the Mac: ask before starting. Taking the pointer needs an entry of kind `pointer-control`.
+3. **Quiet.** Read the volume (`osascript -e 'output volume of (get volume settings)'`). Ask at plan time whether to mute. Muting is a system setting: only under an entry of kind `system-setting`, with `found` recorded and the volume restored at the hand-back unless the entry says `keep`.
+4. **Appearance** (next section): the current mode is read and recorded, and the batch's mode is set explicitly.
+5. **Permission parity** (below) for every row whose `provider` is `real`.
+6. **Fixture state** (below) is recorded.
+
+## Appearance control
+
+The profile's `appearance_control` says, per surface, who switches appearance and by which route: `simulator` (agent, `simctl ui`, profile-listed simulators only), `in_app` (the app's own appearance setting, if it has one), `device` and `mac` (`owner`, or `agent-authorised` with the route). OS menus move between releases, so the route text comes from the profile, never from memory.
+
+- **Prefer the app's own setting.** An appearance picker inside the app under test changes only that app and leaves the system alone; it counts as in-app data. Record it in `conditions` ("app appearance set in <route>") and restore the app's original value at the end.
+- **System appearance** on a device or the Mac is the owner's unless an `authorizations` entry of kind `system-setting` names it. With the entry, the agent may switch it by the profile's route (for example a device helper run that opens the system settings app). Record `found` first.
+- **Automatic is neither Light nor Dark.** A system on Automatic flips at sunset in the middle of a batch. Read the mode before each batch; set Light or Dark explicitly (owner or authorised agent); confirm from the first frame's pixels and again on the batch's last frame; restore the mode you found (Automatic included) at the hand-back.
+- The recorded `appearance` is always what the pixels show.
+
+## Permission parity
+
+A screen that reads a real catalog or library fails quietly when its permission is missing: the app shows no results or an error that looks like an app defect. Before a batch with `provider: real` rows:
+
+1. Look up the permission each case needs in the profile's `provider_cases`.
+2. Check the grant without changing it: the system privacy pane the profile names (`permission_checks`), or the app's own status screen. The app absent from the pane means it has never asked.
+3. Missing grant: the row's precondition is unmet, not the app's behaviour. Request it only through the app's own connect or authorise control, and only when an `authorizations` entry covers that permission prompt. Otherwise record `blocked`, `blocker_class: owner-action`, `blocker_clearable_by: owner`, `next_action` naming the grant.
+4. **Re-check after every install of a test build.** Reinstalling an app, which XCUITest runs can do, may reset its grants; the 2026-11-19 trial lost a media grant this way and four rows looked like app failures.
+5. Write the grant state in `conditions` ("media access granted in the installed app").
+
+## Fixture state
+
+Disposable data drifts: a flow that saves adds a duplicate next time ("That name is already used"), and editors accumulate entries.
+
+- Start each session from a fresh test home or reset fixture when the profile gives one (`test_home`, `fixture_reset`); record which in the log.
+- Prefer non-mutating routes: open the editor, capture, then Cancel or Back instead of Save. For a destination frame, use an existing fixture assignment or the profile's disposable player rather than creating a new one each run.
+- Log the fixture state at the start and end of each batch (what was added, what was restored). At the hand-back restore what the run changed to the state the session found, and report anything left changed.
+
+## Session-log template
+
+`<session>/session-log.md`, sections in this order:
+
+```text
+# <lane> session YYYY-MM-DD
+## Scope and matrix          one line per row: app | case | device | orientation | appearance | layout | channel | provider | planned disposition
+## Authorizations            the yaml block (empty list if none), then one line per use: <auth id> covers <prompt or action>
+## Pre-flight                availability, quiet (volume found), appearance found and set, permission checks, fixture state
+## Commands and result bundles  each build, test and capture command with its result-bundle or output path
+## Captures                  one verify line per frame (verify-from-pixels.md), grouped by app, device, appearance, channel
+## Refused frames            file | failed check | step that produced it | what was done
+## Blockers                  app | case | device | blocker_class | blocker_clearable_by | exact text or observed behaviour | next_action
+## Temporary code            the authorizations entry, the diff, why, and the git status line after the revert; or "none"
+## Fixture state and cleanup what changed, what was restored, settings restored to their found values
+## Ledger counts             pre and post: captures, rows by disposition, warning kinds and messages added or removed
+## Unverified                anything not re-opened, written as "not checked"
+```

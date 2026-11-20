@@ -19,9 +19,9 @@ In scope:
 Out of scope:
 
 - Scoring, rating, auditing or annotating captures. Those belong to `screen-audit-review`.
-- Changing product code, test code, simulator settings, system settings or the gate's simulators.
+- Changing product code, test code, system settings or the gate's simulators, except through the two owner-authorised, recorded exceptions in the shared safety block (a named setting, restored at the end; temporary capture-only code, never committed and reverted).
 - Designing or critiquing a screen, validating App Store screenshots for submission, or capturing a screen to clone an app's design.
-- Writing scripts. The ledger CLI and the helpers named by the profile do the work.
+- Writing scripts or helpers. The ledger CLI and the helpers named by the profile do the work; short read-only one-liners (window list, warning diff, attachment mapping) are given in the references.
 
 ## Users And Trigger Context
 
@@ -49,7 +49,7 @@ Non-triggers (should route elsewhere):
 
 1. Capture at real device size. Simulator and device frames come out at native backing pixels; iPad-on-Mac windows are set to the profile's device-size points. A frame whose pixel size is not in the profile's expected set is refused and logged.
 2. Capture each case in light and dark and in both orientations where the session matrix asks. A missing variant gets a disposition (`blocked`, `unavailable`, or `equivalent` with a representative capture ID), never silence.
-3. The owner switches system appearance on the Mac and on physical devices. The skill asks, waits, then confirms the appearance from the pixels. Only profile-listed simulators may be switched by the agent.
+3. Appearance is set explicitly and confirmed from the pixels at every batch. The agent switches profile-listed simulators and the app's own appearance setting; device and Mac system appearance stays the owner's unless the run's `authorizations` record names it (route from the profile's `appearance_control`). Automatic counts as neither mode, and every changed value is restored at the hand-back.
 4. iPad-on-Mac and iPhone-on-Mac captures are labelled non-native (`platform_variant`, `layout_variant`, a NOT NATIVE observation note) and keep a coverage row open for the real-device recapture.
 5. Store listing images are tier D `public-still` evidence: valid, always labelled, never counted as a device capture.
 6. Verify by looking. A file on disk, a test that passed or a helper that returned is not a captured screen. A case name is used only after the image has been described.
@@ -57,10 +57,13 @@ Non-triggers (should route elsewhere):
 8. A frame is never registered twice. Original files are never deleted. Superseded frames move to a `superseded-*` folder inside the session, with the reason in the session log.
 9. `register --dry-run` runs first; `snapshot` runs before any registration that replaces coverage rows; `validate` and `check --all` run after, and the counts are reported.
 10. `build` writes into a new, empty output directory, never into the live viewer folder.
+11. A frame for a case that commits or selects shows the commit control and the destination label; a frame where the window clips them is refused even when accessibility finds the control.
+12. A control that does not respond after two identical attempts is recorded as app behaviour (`unavailable` for an absent feature, `blocked`/`other` for an inert control) with the observed behaviour, and the run moves on.
+13. Authorisations live in a quoted `authorizations` record in the session log; a scope covers only what its quote names. Sign-in, account, payment, purchase and subscription are never covered.
 
 ### Safety and authorisation
 
-Appendix A of the screen-audit planning document is the canonical shared safety block. The copy in `references/safety-and-authorisation.md` of both skills must stay identical to it; a diff between the two copies is a failed gate.
+Appendix A of the screen-audit planning document is the canonical shared safety block. The copy in `references/safety-and-authorisation.md` of both skills must stay identical; a diff between the two copies is a failed gate (`common/scripts/check_shared_blocks.py`). Revision 7 changed the block in both skills (purchase and account prompts are always stops; a named system setting and temporary capture-only code are owner-authorised, recorded exceptions); Appendix A in the planning document needs the same change by its owner.
 
 ### Profile discovery order
 
@@ -75,7 +78,7 @@ The profile holds the ledger location, the tool's CLI and README paths, the case
 
 ### Stop conditions
 
-Sign-in, payment, purchase, subscription, permission, system-setting and web-link prompts stop the capture of that case. The skill records the blocker with its class and clearable-by value and moves to the next case. It continues past a prompt only when the invoker has authorised that specific prompt for this run, and quotes the authorisation.
+Sign-in, payment, purchase, subscription, permission, system-setting and web-link prompts stop the capture of that case. The skill records the blocker with its class and clearable-by value and moves to the next case. It continues past a permission prompt only when an entry of the run's `authorizations` record covers it, and quotes the authorisation. Sign-in, account, payment, purchase and subscription prompts always stop.
 
 ## Verification Gates
 
@@ -94,9 +97,10 @@ Run these after the skill files are written (the verification task T5 in the imp
 - `SKILL.md`: lean runtime router (at most 200 body lines). Purpose, pre-flight steps, hard rules, channel picker, workflow, verification, manifest essentials, hand-back, stop conditions, and a reference router.
 - `SPEC.md`: this specification.
 - `EVAL.md`: evaluator score, behavioral eval results and owed cases.
-- `evals/evals.json`: six behavioral cases (matrix planning, mid-run permission, file-exists trap, iPad-on-Mac labels, store art, negative trigger).
-- `references/safety-and-authorisation.md`: Appendix A in full, the authorisation record format, and the decision table for prompts, settings and web links.
-- `references/channels.md`: per-channel preconditions, steps, capture commands and limits (simulator, physical device, Mirroring, Mac, public stills).
+- `evals/evals.json`: sixteen behavioral cases (matrix planning, mid-run permission, file-exists trap, iPad-on-Mac labels, store art, negative trigger, profile none-fields, repeat register, resume, partial-register resume, magick missing, Mirroring not approved, authorization scope, permission parity, clipped commit control, two-strike inert control).
+- `references/safety-and-authorisation.md`: Appendix A in full, the `authorizations` record and how to match it, and the decision table for prompts, settings, temporary code and web links.
+- `references/channels.md`: per-channel preconditions, steps, capture commands and limits (simulator, physical device with the run and export recipe, Mirroring, Mac launch, sizing and capture, the desktop-driver capability table, public stills) and the channel preference order.
+- `references/session-setup.md`: plan columns (provider), per-batch pre-flight (availability, quiet, appearance, permission parity, fixture state), appearance control and the session-log template.
 - `references/manifest-and-naming.md`: manifest shape, field table, filename and capture-ID patterns, vocabulary and coverage-row rules.
 - `references/verify-from-pixels.md`: the per-image checklist with commands, expected-pixel lookup and duplicate checks.
 - `references/failure-patterns.md`: symptom, cause, fix and record table for stalls, duplicates, alerts, rotation, appearance and registration rejects.

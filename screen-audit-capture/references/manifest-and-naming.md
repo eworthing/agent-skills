@@ -68,7 +68,8 @@ Copy exact spellings of `device`, `orientation`, `layout_variant` and `platform_
 - A `captured` row needs a matching app, case, device, orientation and layout, and, for explicit Light and Dark rows, the same appearance. Public and archived captures close only their own reference variants.
 - An `equivalent` row points to a representative capture in another orientation, with verified equivalence.
 - Every row that is not `captured` needs a `next_action`.
-- A `blocked` row needs `blocker_class` (`hardware`, `paywall`, `account`, `crash`, `owner-action`, `declined`, `other`), `blocker_clearable_by` (`owner`, `agent`, `none`) and a `next_action`. Blocker fields are rejected on `captured` and `equivalent` rows, so clear them when a row closes.
+- A `blocked` row needs `blocker_class`, `blocker_clearable_by` (enums in SKILL.md, Stop conditions step 1; the README's "Blocker classes" is the authority) and a `next_action`. Blocker fields are rejected on `captured` and `equivalent` rows, so clear them when a row closes.
+- The manifest's `coverage` array (or `set-coverage`) is the only write path for rows. Never edit `coverage.tsv` or any other ledger file by hand: a row that cites a capture not yet registered fails `validate`.
 - `unavailable` rows carry evidence that the app lacks the feature, platform, orientation or appearance (for example "app forces light"), cited in `next_action` or a note.
 - Missing variants are never silent: every requested matrix row ends as `captured`, `pending`, `blocked`, `unavailable`, `equivalent` or `out-of-scope`.
 
@@ -95,3 +96,22 @@ PY
 Coverage rows stay in the filtered manifest: a row whose key exists is replaced, so `sc snapshot` first.
 
 For every manifest, follow the registration order in SKILL.md, Workflow steps 5 and 6 (dry run and every reject read, snapshot, register, validate, check).
+
+## Ledger counts before and after
+
+`check --json` gives each issue an `id` of the form `<kind>:<position>`, which shifts when any issue is added or removed, so compare issues by kind and message, not by `id`. Before the run and after `validate`:
+
+```sh
+sc check --all --json > <session>/check-pre.json    # and check-post.json after the run
+python3 - <session>/check-pre.json <session>/check-post.json <<'PY'
+import json, sys
+load = lambda p: {(i["severity"], i["kind"], i["message"]) for i in json.load(open(p))}
+pre, post = load(sys.argv[1]), load(sys.argv[2])
+for tag, items in (("added", post - pre), ("removed", pre - post)):
+    for severity, kind, message in sorted(items):
+        print(tag, severity, kind, message)
+PY
+```
+
+Every added warning is explained in the hand-back or fixed; equal counts with a different set still count as a change.
+

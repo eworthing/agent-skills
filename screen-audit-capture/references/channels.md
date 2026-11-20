@@ -15,12 +15,26 @@ Best for home-app fixtures at native pixels. Competitor apps usually cannot inst
 
 ## Physical iPhone or iPad via XCUITest
 
-- **Preconditions:** the profile's `channels.device_xcuitest.helper` names a committed test class and run command. If it says `none` or the file does not exist, treat this channel as unavailable: record the blocker (`hardware` or `other`, clearable by `owner`), and never write product or test code yourself.
-- **Owner steps:** the owner unlocks the device, confirms it is idle, and switches device appearance. Ask, wait, confirm from the pixels.
+- **Preconditions:** the profile's `channels.device_xcuitest.helper` names a committed test class and run command. If it says `none` or the file does not exist, treat this channel as unavailable: record the blocker (`hardware` or `other`, clearable by `owner`). Writing a helper yourself is temporary code: only under an `authorizations` entry of kind `temporary-code` ([safety-and-authorisation.md](safety-and-authorisation.md)).
+- **Owner steps:** the owner unlocks the device and confirms it is idle (pre-flight in [session-setup.md](session-setup.md)). Device appearance follows `appearance_control`.
 - **Drive:** the helper launches the other app by bundle ID (`XCUIApplication(bundleIdentifier:)`). Tap helpers return a Bool; that Bool must gate the capture, or a failed tap produces a duplicate frame.
-- **System alerts:** reach the runner through the springboard app element (`com.apple.springboard`) or an interruption monitor. Never accept one unless the invoker authorised that exact prompt for this run.
-- **Landscape:** a device screenshot can arrive in the panel's native portrait shape. Compare width with height; when a landscape frame is portrait-shaped, rotate it losslessly and say so in `conditions`.
+- **System alerts:** reach the runner through the springboard app element (`com.apple.springboard`) or an interruption monitor. Pass one only when an `authorizations` entry covers that prompt.
 - **Proves:** native installed-app UI at device pixels (tier A). **Cannot prove:** anything behind a sign-in or paywall you may not pass.
+
+### Run and export recipe
+
+Use the profile's helper command when it has one. When the profile gives the parts instead (`channels.device_xcuitest`: `project`, `scheme`, `test_id`), the helper does this:
+
+```sh
+xcodebuild build-for-testing -project <project> -scheme <scheme> -destination 'id=<udid>' -allowProvisioningUpdates
+xcodebuild test-without-building -project <project> -scheme <scheme> -destination 'id=<udid>' \
+  -only-testing:<test_id> -resultBundlePath <session>/raw/<run>.xcresult   # a new path per run
+xcrun xcresulttool export attachments --path <session>/raw/<run>.xcresult --output-path <session>/raw/<run>-att
+```
+
+- Build once per code or build change; repeat only `test-without-building` per run. Each install of the test build can reset the app's grants: re-check permission parity after it.
+- The export writes `manifest.json`: per test, each attachment's `exportedFileName`, `suggestedHumanReadableName` and `timestamp` (UNIX seconds). Name originals from `suggestedHumanReadableName`, dropping any trailing `_<n>_<UUID>` the runner added, and take `captured_at` from `timestamp`. Map names through the manifest, never by file order.
+- Then the decoder and orientation fixes in [verify-from-pixels.md](verify-from-pixels.md): device PNGs can carry an orientation tag, and landscape frames can arrive portrait-shaped.
 
 ## iPhone Mirroring
 
@@ -33,7 +47,8 @@ Best for home-app fixtures at native pixels. Competitor apps usually cannot inst
 ## Mac
 
 - **Surfaces:** native Mac build, or an iPad or iPhone app running on the Mac. Keep them distinct in `platform_variant` and `layout_variant`.
-- **Window capture:** find the window ID (read-only; prints ID, owner, width and height in points for on-screen windows):
+- **Launch:** start the app with `open -n <App>.app --args <launch flags>`. Running the binary inside the bundle directly can start a process with no window. A test home or other environment value goes in with `open --env VAR=<value>`, which reaches only that process; changing the session environment (`launchctl setenv`) is a system setting.
+- **Find the window by ID** (read-only; prints ID, owner, width and height in points for on-screen windows). Window titles change with the screen shown, so target the ID:
   ```sh
   swift - "<App Name>" <<'EOF'
   import CoreGraphics
@@ -45,12 +60,35 @@ Best for home-app fixtures at native pixels. Competitor apps usually cannot inst
   }
   EOF
   ```
-  then `screencapture -l <windowID> -o -x <out.png>` (window only, no shadow, no sound), then `sips -s format png <out.png> --out <fixed.png>`. The raw PNG's iCCP chunk is rejected by the ledger's decoder, so re-encode before registering. Re-encoding strips the embedded colour profile (pixel values unchanged); keep the original beside it.
-- **iPad apps on Mac** render at the profile's scale. Set the window to the profile's device-size points (`channels.mac.ipad_on_mac_window_points`) through accessibility, not by dragging; verify the capture's pixels against `expected_pixels`. A frame showing a column count no real iPad shows means the window was not at device size.
+- **Size the window** to the profile's points (`channels.mac.window_points` for native layouts, `ipad_on_mac_window_points` for iPad apps) with the desktop driver's set-bounds command by window ID (below), not by dragging; UI tests often cannot resize a Mac window. Re-read the window list to confirm the size. Some apps ignore resizing: record the fixed size in `conditions`.
+- **Capture:** `screencapture -l <windowID> -o -x <out.png>` (window only, no shadow, no sound, native Retina pixels). Attached windows such as sheets are included unless `-a` is passed; look at the frame to confirm the sheet is there. If a sheet is still missing, capture the window's screen rectangle instead, `screencapture -x -R<x>,<y>,<w>,<h> <out.png>` with the bounds in points from the window list, and check nothing else overlaps it. A driver's element-map screenshot is usually 1x and fails the pixel-size check; use it for driving only.
+- **Then** the decoder fix and pixel checks in [verify-from-pixels.md](verify-from-pixels.md).
+- **iPad apps on Mac** render at the profile's scale; verify the capture's pixels against `expected_pixels`. A frame showing a column count no real iPad shows means the window was not at device size.
 - **Phone-only apps** keep their fixed window. Record the window points and pixels in `conditions`.
-- **Owner steps:** system appearance changes, permission dialogs, local-network prompts.
+- **Appearance:** the app's own appearance setting when it has one; system appearance per `appearance_control` ([session-setup.md](session-setup.md)).
+- **Owner steps:** permission dialogs, local-network prompts, and the pointer itself (an entry of kind `pointer-control`).
 - **Label:** every on-Mac capture of an iPad or iPhone app is non-native (tier C): `platform_variant`, `layout_variant`, a NOT NATIVE note, and a coverage row kept open for the real-device recapture.
 - **Proves:** the layout and behaviour of that app on the Mac. **Cannot prove:** native iPad or iPhone rows (touch targets, scale, rotation).
+
+## Desktop driver
+
+Mac apps without a committed UI test are driven by a desktop-automation tool: the profile's `desktop_driver` names it and its commands (a CLI such as Peekaboo, the host's computer-use tool, or another harness). The skill needs these capabilities; the profile maps each to a command:
+
+| Capability | Used for | Peekaboo 4 example |
+| --- | --- | --- |
+| List windows with IDs and bounds | Targeting by ID | `peekaboo window list --app <app> --json` |
+| Set window bounds by ID | Device-size and narrow windows | `peekaboo window set-bounds --window-id <id> --x <x> --y <y> --width <w> --height <h>` |
+| Bring an app to the foreground | Before any click | `peekaboo app switch --to <app> --foreground` |
+| Element map | Finding controls | `peekaboo see --app <app> --json` (its screenshot is 1x) |
+| Set a field's value | Search text | `peekaboo set-value <text> --on <element id> --app <app>` |
+| Click, type | Driving | `peekaboo click <query or element>`, `peekaboo type <text>` (each command's `--help` for targets) |
+
+Behaviour to expect from any driver:
+
+- **Foreground first.** Element actions on a background app, and on sheets and dialogs, may be refused or land elsewhere. Switch the app to the foreground, then act; a coordinate click can work where an element click fails focus checks.
+- **Read back, then retry.** A typing or click command can report failure while the action happened. Read the field value or re-capture before retrying; setting a field's value directly is more deterministic than typing into it.
+- **Change channel for controls the driver cannot address.** A control missing from the accessibility tree (some menus, radio groups) cannot be reached by element; try a coordinate click once, then the other Mac channel (UI test or desktop driver), then record the two-strike blocker ([failure-patterns.md](failure-patterns.md)).
+- The driver takes the real pointer: pre-flight availability and an entry of kind `pointer-control` first.
 
 ## Public stills and demos
 
@@ -62,4 +100,6 @@ Best for home-app fixtures at native pixels. Competitor apps usually cannot inst
 
 ## Choosing
 
-Prefer, in order: the profile's simulator for home-app cases; the device helper for installed competitor apps when a committed helper exists; the Mac for apps with a Mac or iPad-on-Mac edition; Mirroring only with owner approval; public stills last and always labelled. Where a channel is unavailable, close the row with the right disposition (`blocked` with a blocker class) rather than substituting a weaker channel silently.
+Prefer the strongest evidence a case can have: a physical device through the committed helper (tier A); the profile's simulator for home-app fixture cases (tier B); the Mac for apps with a Mac or iPad-on-Mac edition; Mirroring only with owner approval; public stills last and always labelled. When a case can run on both a physical device and a simulator, capture on the device; an existing simulator row is no reason to skip the device capture. Where a channel is unavailable, close the row with the right disposition (`blocked` with a blocker class) rather than substituting a weaker channel silently.
+
+A device frame whose matrix row already exists under a simulator `layout_variant` gets a row under the device's own `layout_variant`. Changing the spelling on existing captures or rows is a ledger edit the CLI has no command for: write a `todo` note on those captures naming the old and new values, list it in the hand-back, and leave the records as they are.

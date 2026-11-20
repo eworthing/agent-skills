@@ -24,9 +24,22 @@ session_caps: {batch_size: <n>}
 writer_claims: <dir or file where an agent claims a scope before writing, or none>
 channels:
   simulator: {command: <capture command>, sims: [<names>], forbidden_sims: ["* Copy"], notes: <caveats>}
-  device_xcuitest: {helper: <test class and run command, or "none">, devices: [<names>]}
+  device_xcuitest: {helper: <test class and run command, or "none">, devices: [<names>], project: <.xcodeproj>, scheme: <name>, test_id: <Target/Class/test>, notes: <e.g. "test target uses a synchronized folder">}
   mirroring: {allowed: <owner-approved yes/no>, window_pixels: <WxH>}
-  mac: {capture: <command>, ipad_on_mac_window_points: {landscape: <WxH>, portrait: <WxH>}, expected_pixels: {landscape: <WxH>, portrait: <WxH>}}
+  mac: {capture: <command>, window_points: {wide: <WxH>, narrow: <WxH>}, ipad_on_mac_window_points: {landscape: <WxH>, portrait: <WxH>}, expected_pixels: {wide: <WxH>, narrow: <WxH>, landscape: <WxH>, portrait: <WxH>}}
+desktop_driver: {name: <tool and version, or none>, list: <cmd>, set_bounds: <cmd>, foreground: <cmd>, element_map: <cmd>, set_value: <cmd>, click: <cmd>}
+appearance_control:
+  simulator: agent (simctl ui, listed sims only)
+  in_app: {<app>: <route to the app's own appearance setting, or none>}
+  device: {who: <owner | agent-authorised>, route: <OS version: menu path>}
+  mac: {who: <owner | agent-authorised>, route: <OS version: menu path>}
+capture_launch_options: {<flag>: <what it sets up, e.g. a window size or fixture>}
+test_home: <path a test or capture launch uses as its home, and how to start it fresh>
+fixture_reset: <command or steps that restore the disposable fixtures, or none>
+provider_cases: {<case_id>: {provider: <fixture | real>, permission: <e.g. media library>}}
+permission_checks: {<permission>: <OS version: where the grant is visible, read-only>}
+devices_auto_lock: {<device>: <minutes>}
+known_limitations: [<app, case or screen: observed behaviour and date>]
 expected_pixels: {<device model + orientation>: <WxH>}
 id_patterns: {capture_id: <pattern>, filename: <pattern>}
 vocabulary: <where the ledger's exact device and layout spellings are listed>
@@ -54,6 +67,13 @@ authorised_prompts: []
 | `expected_pixels` | Pixel size per device model and orientation | yes |
 | `id_patterns` | Capture-ID and filename patterns | yes |
 | `vocabulary` | Where exact spellings are listed | yes |
+| `desktop_driver` | The Mac desktop-automation tool and its command per capability ([channels.md](channels.md), Desktop driver) | when the Mac channel uses one |
+| `appearance_control` | Who switches appearance per surface and the route, per OS version | yes, for any dark or light pass |
+| `capture_launch_options` | Launch flags that set up a capture state (window size, fixture) without code changes | no (saves temporary code) |
+| `test_home`, `fixture_reset` | Where fixture state lives and how to start fresh | when fixtures persist between runs |
+| `provider_cases`, `permission_checks` | Cases that read a real catalog or library, the permission each needs, and where to check the grant | yes, for `real` provider rows |
+| `devices_auto_lock` | Auto-Lock per physical device, to keep runs shorter | no (useful) |
+| `known_limitations` | Observed app behaviours that block cases (missing feature, inert control, screens that clip at a size), with dates | no (read at plan time) |
 | `authorised_prompts` | Empty by default; a run's own authorisations go in its session log, never here | no (never a source of authorisation) |
 
 Fields in the schema that only the review skill uses (`authors.findings`, `helpers` for batching and ingest, `session_caps.findings_frames` and `rating_frames`) may be present and are ignored here.

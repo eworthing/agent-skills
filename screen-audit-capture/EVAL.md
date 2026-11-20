@@ -133,10 +133,36 @@ Every score here is an independent Sonnet subagent reading the skill cold, told 
 1. The shared safety block lives in two files; a repo-level drift check (outside the skill) would remove the manual-sync obligation.
 2. Criteria that fit only scripted tools (3.2, 5.1, 8.3, 8.5: `--json`, `--help`, `--force`) are deliberately not chased; a force path would break the append-only, owner-approved design. Realistic ceiling without a real run: about 88.
 
+## Revision 7 (2026-11-20): field feedback from the first real device and Mac sessions
+
+Not rescored: the manual total above (91) belongs to revision 6. Automated checks on revision 7: 15/15, no warnings; shared-block check identical; SKILL.md body 104 lines, 14,293 characters; largest reference 117 lines. The four new evals (12 to 15) are owed, not run.
+
+Source: 15 improvement ideas written by the session that captured the 2026-11-19 physical iPad and native Mac passes without the skill. Each was checked against the tool README, `compare.py --help`, tool help on this Mac (Peekaboo 4.9.9, `screencapture` man page, `xcresulttool` 25407, ImageMagick 7.1.2, `open -h`) and the registered originals. That session's transcript is not on disk, so claims only it could show (OS menu routes, the grant reset, app limitations) went into the project profile as dated observations, not into the skill.
+
+| Change | Why (evidence) |
+| --- | --- |
+| `authorizations` record: kind, scope, verbatim quote, match-before-acting, hard stops for sign-in, account, payment, purchase, subscription; general phrases grant nothing | Grants were given in prose and read ad hoc; the registered manifests say "No owner interaction" although a media grant and Mac pointer use were authorised |
+| Shared block (both skills): two recorded exceptions (a named setting, restored; temporary capture-only code, never committed, reverted) | The Mac narrow pass needed a temporary DEBUG window hook, and device passes switched appearance; the old wording forced either a silent rule break or failed rows |
+| Appearance: explicit mode, Automatic is neither, re-confirm each batch, restore; in-app setting preferred; routes in the profile | A system on Automatic turned a light batch dark |
+| Permission-parity pre-flight and a `provider` plan column | A test-build reinstall reset a media grant and four rows looked like app failures; the fixture has no preview URLs |
+| Device run and export recipe; attachment names and `captured_at` from `manifest.json` (schema checked) | Repeated by hand dozens of times |
+| Orientation tag check (`%[orientation]`, `-auto-orient`) | 22 registered landscape iPad originals still carry `LeftBottom`; the viewer's thumbnails run `-auto-orient`, so they show sideways |
+| Decoder pre-check `magick identify -regard-warnings` (the exact check `compare.py` runs), fix into a new file | The ledger rejects any ImageMagick warning; an in-place `-strip` also loses the original |
+| Mac: launch via `open -n`, environment via `open --env` (not `launchctl setenv`), window by ID, sheets via `-l` or `-R` | `screencapture` includes attached windows unless `-a`; `launchctl setenv` changes the session environment |
+| Desktop-driver capability table with Peekaboo examples | The skill named no driver; set-bounds, foreground and set-value commands checked against `--help` |
+| Commit-affordance completeness in the state check | 640x600 narrow frames clipped "Add 2 to board" and were registered |
+| Two-strike rule for inert controls and absent features | Silent taps were retried instead of recorded |
+| Fixture reset and non-mutating routes | Drifted test home: "That name is already used" |
+| Physical device preferred over simulator; respelling is a `todo` note, not a hand edit | No retag command exists; hand edits of ledger files are refused by design |
+| Warnings compared by kind and message | `check --json` ids are positional (`kind:N`), so an id diff is meaningless (checked on the pilot ledger, 414 issues) |
+| Availability, quiet and Auto-Lock pre-flight; muting needs an authorisation | Owner used the phone mid-run; volume is a system setting |
+| Session-log template; blocker enums in SKILL.md | Two enum rejects; hand-back sections assembled ad hoc |
+
 ## Revision History
 | Date | Score | Notes |
 |------|-------|-------|
 | 2026-11-19 | 81/100 | Baseline |
+| 2026-11-20 | not rescored (last 91) | Revision 7: field feedback from the first device and Mac sessions (authorizations record, shared-block exceptions, appearance control, permission parity, device and Mac recipes, orientation and decoder pre-checks, commit-affordance and two-strike rules, warning diff by kind and message); evals 12 to 15 added, owed |
 | 2026-11-19 | 91/100 | Revision 6 (median of three independent scores): a real simulator capture run (dry-run registration), with the two gaps it found fixed (restore simulator state after capture scripts; ID convention for non-installed evidence) |
 | 2026-11-19 | 89/100 | Revision 5 (median of three independent scores on the final commit): Mac window-ID recipe and resume filter recipe, each run verbatim; ImageMagick dependency stated; tap retry bound; registration order in one place; evals partial-register-resume, magick-missing, mirroring-not-approved (8/8 after conditional assertions); repo drift check for the shared safety block |
 | 2026-11-19 | 91/100 | Revision 4 (independent score): fixed blocker table, manifest detail moved to its reference, repeat-register rule (confirmed on a ledger clone), `--help` pointer, profile check as a list; evals `repeat-register` and `resume-session` (7/7 on Haiku) |
