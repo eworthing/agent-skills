@@ -234,6 +234,16 @@ A screenshot shows the drawn control, not its hit region: target checks judge vi
 
 ## The synthetic defect set with known answers (part of the 3.0.0 calibration)
 
+**Results so far (key v2, frozen images; `BenchHype/.artifacts/screen-compare-work/synthetic-3.0-key/`):**
+
+| Run | Defect recall (firm) | False alarms | Contradiction | Gates |
+| --- | --- | --- | --- | --- |
+| DeepSeek V4.1 high, 3.0.0 | 0.46 (0.60) | 2 of 4 | pass | fail: defect mean drop 0.15 |
+| DeepSeek V4.1 high, 3.1.0 | 0.39 (0.50) | 1 of 4 | pass | fail: defect mean drop -0.08 |
+| Opus 5.5, 3.0.0 | 0.69 (0.80) | 0 of 4 | pass | fail: controls mean move 0.67 over 3 frames |
+
+DeepSeek read switches from track colour and missed both flips; Opus cropped and caught both. 3.1.0 made a named state carry its crop box, and DeepSeek answered by no longer naming switch states at all: the check stops wrong claims but cannot make the model see. DeepSeek's holistic calibration is good (3.1.0 rho 0.95, MAD 0.45; runs 1 and 2 within 1 point on 10 of 10), so its weakness is detecting small injected defects and states, not overall ranking.
+
 Every accuracy number so far compares models with each other; nothing has a known right answer. Borrowed from OwlEye and Nighthawk (defect injection); the defect plus justified-exception pairs are our own, from the false positives seen here (red Skip, ringed "×"), since no source was found for a 21st.dev protocol of that kind. ScreenProof (arXiv 2611.10234, November 2026) supports the design: reference-free fault judges raise false alarms on many clean screens, so the clean bases and the justified exceptions weigh as much as recall. The set: take about 10 clean frames and inject, with `magick`, about 15 variants whose answer is known: a truncated label, an element over a row, PLAYING with ▶ and PLAYING with ⏸ at 0:00, a switch knob moved, a selection ring removed or added, a red Delete beside Save and a red Skip, low-contrast text. Score each model setting and each major version (3.0.0 first) on recall of injected defects, false positives on the justified exceptions, and nv answers counted apart from misses. No model tokens to build; it becomes part of the 3.0.0 calibration. Design rules for the set:
 
 1. **Matched pairs, scored by delta.** Rate the 10 untouched base frames in the same run as their variants. Score findings (recall; false alarms on the exceptions) and the score change: a contradiction variant must fall to 3 or lower, a real defect must fall 1 to 2 points, and the justified exceptions (red Skip; PLAYING with ⏸ at 0:00) must not move.
