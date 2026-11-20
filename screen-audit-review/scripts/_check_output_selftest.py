@@ -92,6 +92,30 @@ def main() -> int:
         expect("status missing", run(tmp, "status", write(tmp, "st2.txt", "mode: x"))[0], 1)
         expect("unreadable input", run(tmp, "ratings", batch, str(tmp / "nope.json"))[0], 2)
         expect("bad batch", run(tmp, "ratings", write(tmp, "bb.json", {"x": 1}), good_r)[0], 2)
+        bad_type = write(
+            tmp, "bt.json", [{"capture_id": "a", "findings": [dict(DEFECT, tag=["x"])]}]
+        )
+        if (
+            "tag must be a string"
+            not in run(tmp, "findings", batch, bad_type, "--strengths", strengths)[1]
+        ):
+            failures.append("findings type: non-string tag not reported")
+        mine = write(tmp, "mine.json", [{"capture_id": "a", "score": 7}])
+        if "already rated" not in run(tmp, "ratings", batch, good_r, "--existing", mine)[1]:
+            failures.append("ratings existing: repeat not reported")
+        notes = write(
+            tmp, "notes.json", [{"target": {"capture_id": "a"}, "text": "[low] " + DEFECT["text"]}]
+        )
+        if (
+            "already registered"
+            not in run(
+                tmp, "findings", batch, good_f, "--strengths", strengths, "--existing", notes
+            )[1]
+        ):
+            failures.append("findings existing: repeat not reported")
+        code, out = run(tmp, "ratings", batch, good_r, "--verbose")
+        if out.count("ok ") != 2 or "(2 ratings, scores 7 to 7)" not in out:
+            failures.append("verbose: expected two ok lines and the summary")
         code, out = run(tmp, "--json", "ratings", batch, good_r)
         if code != 0 or json.loads(out).get("ok") is not True:
             failures.append("json output: expected ok true")
@@ -99,6 +123,19 @@ def main() -> int:
         if out.count("\n") != 1:
             failures.append("quiet: expected one line")
 
+    refs = HERE.parent / "references"
+    handback = (refs / "handback.md").read_text(encoding="utf-8")
+    for key in co.STATUS_KEYS:
+        if f"`{key}`" not in handback:
+            failures.append(f"drift: status key {key} not in references/handback.md")
+    lead_ins = (refs / "lead-ins.md").read_text(encoding="utf-8")
+    for token in (co.RAISE, co.SURE):
+        if token not in lead_ins:
+            failures.append(f"drift: lead-in {token!r} not in references/lead-ins.md")
+    findings_ref = (refs / "findings.md").read_text(encoding="utf-8")
+    for word in sorted(co.KINDS | co.SEVERITIES):
+        if f"`{word}`" not in findings_ref:
+            failures.append(f"drift: {word} not in references/findings.md")
     for f in failures:
         print(f"FAIL {f}")
     print("selftest: OK" if not failures else f"selftest: {len(failures)} failure(s)")

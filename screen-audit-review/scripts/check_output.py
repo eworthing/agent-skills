@@ -102,10 +102,44 @@ def id_problems(
     return out
 
 
+def not_strings(where: str, obj: dict, fields: tuple[str, ...]) -> list[str]:
+    return [
+        f"{where}: {k} must be a string" for k in fields if k in obj and not isinstance(obj[k], str)
+    ]
+
+
+def capture_ids(rows: list[dict], label: str, problems: list[str]) -> list[str]:
+    ids = []
+    for n, row in enumerate(rows, 1):
+        cid = row.get("capture_id")
+        if not isinstance(cid, str) or not cid:
+            problems.append(f"{label} record {n}: capture_id missing or not a string")
+        ids.append(str(cid or ""))
+    return ids
+
+
+def existing_records(path: str | None) -> list[dict]:
+    """Your own notes or ratings already in the ledger (sc list-notes|list-ratings --author <you> --json)."""
+    if not path:
+        return []
+    problems: list[str] = []
+    rows = records(load_array(path, "existing"), "existing", problems)
+    if problems:
+        raise InputError(f"existing {path}: " + "; ".join(problems))
+    return rows
+
+
+def record_capture(row: dict) -> str:
+    target = row.get("target")
+    if isinstance(target, dict) and target.get("capture_id"):
+        return str(target["capture_id"])
+    return str(row.get("capture_id", ""))
+
+
 def check_finding(where: str, f: object, args: argparse.Namespace) -> list[str]:
     if not isinstance(f, dict):
         return [f"{where}: not a JSON object"]
-    out = []
+    out = not_strings(where, f, ("kind", "severity", "tag", "text", "evidence"))
     text = str(f.get("text", ""))
     kind = f.get("kind")
     if kind not in KINDS:
@@ -131,13 +165,14 @@ def check_findings(args: argparse.Namespace) -> list[str]:
     batch = batch_ids(args.batch)
     problems: list[str] = []
     out = records(load_array(args.output, "findings"), "findings", problems)
-    ids = [str(o.get("capture_id", "")) for o in out]
+    ids = capture_ids(out, "findings", problems)
+    args.passed_ids = ids
     problems += id_problems(batch, ids, "findings")
     covered = set(ids)
     for extra, label in ((args.strengths, "strengths"), (args.evidence, "evidence")):
         if extra:
             rows = records(load_array(extra, label), label, problems)
-            extra_ids = [str(r.get("capture_id", "")) for r in rows]
+            extra_ids = capture_ids(rows, label, problems)
             problems += id_problems(batch, extra_ids, label, allow_repeat=True)
             covered |= set(extra_ids)
     missing = [c for c in batch if c not in covered]
@@ -145,6 +180,7 @@ def check_findings(args: argparse.Namespace) -> list[str]:
         problems.append(
             f"{len(missing)} batch item(s) have no findings, strength or evidence note: {', '.join(missing)}"
         )
+    existing = existing_records(args.existing)
     for obj in out:
         cid = obj.get("capture_id", "?")
         findings = obj.get("findings")
@@ -155,6 +191,14 @@ def check_findings(args: argparse.Namespace) -> list[str]:
             problems.append(f"{cid}: more than 2 findings of kind observation")
         for i, f in enumerate(findings, 1):
             problems += check_finding(f"{cid} finding {i}", f, args)
+            text = str(f.get("text", "")) if isinstance(f, dict) else ""
+            if text and any(
+                record_capture(e) == cid and text[:80] in str(e.get("text", "")) for e in existing
+            ):
+                problems.append(
+                    f"{cid} finding {i}: already registered under your author; applying would duplicate it"
+                )
+    args.summary = f"{len(out)} captures, {sum(len(o.get('findings') or []) for o in out)} findings"
     return problems
 
 
@@ -162,7 +206,14 @@ def check_ratings(args: argparse.Namespace) -> list[str]:
     batch = batch_ids(args.batch)
     problems: list[str] = []
     out = records(load_array(args.output, "ratings"), "ratings", problems)
-    ids = [str(o.get("capture_id", "")) for o in out]
+    ids = capture_ids(out, "ratings", problems)
+    args.passed_ids = ids
+    already = {record_capture(e) for e in existing_records(args.existing)}
+    dup = [c for c in ids if c in already]
+    if dup:
+        problems.append(
+            f"already rated under your author; applying would add a second rating: {', '.join(dup)}"
+        )
     problems += id_problems(batch, ids, "ratings")
     rated = set(ids)
     missing = [c for c in batch if c not in rated]
@@ -181,6 +232,7 @@ def check_ratings(args: argparse.Namespace) -> list[str]:
             problems.append(f"{cid}: score must be an integer 1 to 10")
         if "created_at" in obj:
             problems.append(f"{cid}: remove created_at (the tools add it)")
+        problems += not_strings(cid, obj, ("reason", "frame"))
         reason = str(obj.get("reason") or "")
         if not reason:
             problems.append(f"{cid}: reason missing")
@@ -192,6 +244,11 @@ def check_ratings(args: argparse.Namespace) -> list[str]:
             problems.append(f"{cid}: score below the top without '{RAISE}'")
     if len(scores) >= 8 and len(set(scores)) == 1:
         problems.append("every score is equal: re-open the images and rate again")
+    args.summary = (
+        f"{len(out)} ratings, scores {min(scores)} to {max(scores)}"
+        if scores
+        else f"{len(out)} ratings"
+    )
     return problems
 
 
@@ -204,6 +261,7 @@ def check_status(args: argparse.Namespace) -> list[str]:
             found[key] = value.strip()
     problems = [f"status key missing: {k}" for k in STATUS_KEYS if k not in found]
     problems += [f"status key empty: {k}" for k, v in found.items() if not v]
+    args.summary = f"{len(found)} of {len(STATUS_KEYS)} keys"
     return problems
 
 
@@ -219,6 +277,12 @@ def build_parser() -> argparse.ArgumentParser:
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument(
         "--json", action="store_true", default=argparse.SUPPRESS, help="print the result as JSON"
+    )
+    common.add_argument(
+        "--verbose",
+        action="store_true",
+        default=argparse.SUPPRESS,
+        help="also print one ok line per capture that passed",
     )
     common.add_argument(
         "--quiet",
@@ -243,6 +307,9 @@ def build_parser() -> argparse.ArgumentParser:
     f.add_argument("output", help='the findings-out file, or "-" for stdin')
     f.add_argument("--strengths", help="strengths file; its frames count as covered")
     f.add_argument("--evidence", help="evidence-notes file; its frames count as covered")
+    f.add_argument(
+        "--existing", help="your notes from sc list-notes --author <you> --json; fails on a repeat"
+    )
     f.add_argument("--min-text", type=positive_int, default=15)
     f.add_argument("--max-text", type=positive_int, default=350)
     f.add_argument("--max-evidence", type=positive_int, default=150)
@@ -256,6 +323,10 @@ def build_parser() -> argparse.ArgumentParser:
     )
     r.add_argument("batch")
     r.add_argument("output", help='the rating-out file, or "-" for stdin')
+    r.add_argument(
+        "--existing",
+        help="your ratings from sc list-ratings --author <you> --json; fails on a repeat",
+    )
     r.add_argument("--max-reason", type=positive_int, default=400)
     s = sub.add_parser(
         "status",
@@ -272,6 +343,9 @@ def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     args.json = getattr(args, "json", False)
     args.quiet = getattr(args, "quiet", False)
+    args.verbose = getattr(args, "verbose", False)
+    args.summary = ""
+    args.passed_ids = []
     checks = {"findings": check_findings, "ratings": check_ratings, "status": check_status}
     try:
         problems = checks[args.kind](args)
@@ -281,12 +355,25 @@ def main(argv: list[str] | None = None) -> int:
         print(exc, file=sys.stderr)
         return 2
     if args.json:
-        print(json.dumps({"ok": not problems, "kind": args.kind, "problems": problems}, indent=1))
+        result = {
+            "ok": not problems,
+            "kind": args.kind,
+            "summary": args.summary,
+            "problems": problems,
+        }
+        print(json.dumps(result, indent=1))
     else:
         if not args.quiet:
             for p in problems:
                 print(f"FAIL {p}")
-        print(f"{args.kind}: {'OK' if not problems else f'{len(problems)} problem(s)'}")
+            if args.verbose and args.kind != "status":
+                passed = sorted(
+                    {c for c in args.passed_ids if c and not any(c in p for p in problems)}
+                )
+                for cid in passed:
+                    print(f"ok {cid}")
+        detail = f" ({args.summary})" if args.summary else ""
+        print(f"{args.kind}: {'OK' if not problems else f'{len(problems)} problem(s)'}{detail}")
     return 1 if problems else 0
 
 
