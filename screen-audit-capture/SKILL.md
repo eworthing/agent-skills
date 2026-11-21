@@ -18,7 +18,7 @@ allowed-tools:
   - Grep
   - Bash
 metadata:
-  version: "1.3.5"
+  version: "1.3.6"
 ---
 
 # Screen Audit Capture
