@@ -15,7 +15,7 @@ Models notice different amounts. In a measured pass, one Claude model wrote abou
 
 After each session, before hand-back:
 
-1. Sample `max(3, 10% of frames reviewed, rounded up)` frames at random, plus **every `high`-severity finding** (or, in rating mode, every score of 9 or 10 and every score of 2 or less).
+1. Sample `max(3, 10% of frames reviewed, rounded up)` frames at random, plus **every `high`-severity finding** (or, in rating mode, every score of 9 or 10 and every score of 2 or less). A pass of more than 200 frames samples 30 frames instead, spread across the score bands and evidence tiers, plus every score of 2 or less and up to 10 of the 9s and 10s; report it as k of n like any other sample.
 2. Re-open each image with the image tool. For a finding, confirm the quoted evidence text or named element is visible exactly as written, and that the tag fits what you see. For a rating, confirm the reason's description matches the frame and the score fits the rubric's anchors and caps.
 3. Correct what fails: add a superseding note (`sc add-note ... --supersedes <earlier note id>`), or a new rating, never an edit and never a delete. Note IDs of the replaced items go in the status file.
 4. Report: "spot-checked k of n frames, m findings corrected" (or "m ratings changed"). Say nothing stronger. The word "verified" may describe only the frames you re-opened in this protocol, and never the rest of the batch. If the spot-check could not be done (images unavailable, time), say so in the status file under "not done".

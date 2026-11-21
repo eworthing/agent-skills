@@ -5,7 +5,7 @@ Read-only. Stdlib only. Exit 0 = written, 1 = a ledger read failed, 2 = usage.
 
   frame_list.py --tool PATH --project DIR [--asset-root DIR]
                 --author ID [--rubric rubric-3.3.1]
-                [--exclude-ids FILE]
+                [--exclude-ids FILE ...] (repeatable; the files are united)
                 [--note-tags wrong-case,retake,mislabeled] [--no-note-exclusion]
                 [--audit-reasons unfocused-window] [--no-audit-exclusion]
                 [--dedupe-identical]
@@ -72,6 +72,7 @@ class Ledger:
 
 # --- reading the ledger ---------------------------------------------------------------------------
 
+
 def run_tool(tool: str, project: str, asset_root: str | None, *args: str):
     """Run one ledger subcommand and return its parsed JSON stdout.
 
@@ -90,9 +91,7 @@ def run_tool(tool: str, project: str, asset_root: str | None, *args: str):
     if finished.returncode != 0:
         detail = (finished.stderr or finished.stdout or "").strip().splitlines()
         tail = detail[-1] if detail else "no output"
-        raise FrameListError(
-            f"{' '.join(args)} failed (exit {finished.returncode}): {tail}"
-        )
+        raise FrameListError(f"{' '.join(args)} failed (exit {finished.returncode}): {tail}")
     try:
         return json.loads(finished.stdout)
     except ValueError as exc:
@@ -133,13 +132,12 @@ def index_captures(capture_rows: list[dict]) -> dict[str, dict]:
     return found
 
 
-def load_ledger(
-    tool: str, project: str, author: str, asset_root: str | None = None
-) -> Ledger:
+def load_ledger(tool: str, project: str, author: str, asset_root: str | None = None) -> Ledger:
     """Read the captures, current ratings, usable-v2 ratings, open defect notes and audit."""
     project_dir = Path(project)
-    captures = index_captures(rows(read_json(project_dir / "captures.json", "captures.json"),
-                                   "captures.json"))
+    captures = index_captures(
+        rows(read_json(project_dir / "captures.json", "captures.json"), "captures.json")
+    )
 
     home_app = None
     project_file = project_dir / "project.json"
@@ -150,8 +148,9 @@ def load_ledger(
 
     ratings = rows(run_tool(tool, project, asset_root, "list-ratings", "--json"), "list-ratings")
     done = rows(
-        run_tool(tool, project, asset_root, "list-ratings", "--json", "--has-v2",
-                 "--author", author),
+        run_tool(
+            tool, project, asset_root, "list-ratings", "--json", "--has-v2", "--author", author
+        ),
         "list-ratings --has-v2",
     )
     notes = rows(
@@ -197,7 +196,16 @@ def read_ids(path: str) -> set[str]:
     return set(data)
 
 
+def read_id_files(paths: list[str]) -> set[str]:
+    """The union of every `--exclude-ids` file, so a second file adds to the first rather than replacing it."""
+    ids: set[str] = set()
+    for path in paths:
+        ids |= read_ids(path)
+    return ids
+
+
 # --- selection ------------------------------------------------------------------------------------
+
 
 def done_ids(ledger: Ledger, rubric: str) -> set[str]:
     """The author's current rating with a usable v2 under this rubric. A v1 rating is never done."""
@@ -233,9 +241,7 @@ def audit_ids(audit: list[dict], reasons: tuple[str, ...]) -> set[str]:
     for item in audit:
         capture_id = item.get("capture_id")
         codes = {
-            reason.get("code")
-            for reason in (item.get("reasons") or [])
-            if isinstance(reason, dict)
+            reason.get("code") for reason in (item.get("reasons") or []) if isinstance(reason, dict)
         }
         if isinstance(capture_id, str) and wanted & codes:
             found.add(capture_id)
@@ -328,17 +334,19 @@ def build_list(
         excluded["duplicate"] = len(dropped)
 
     ranks, counts = app_ranks(pool, captures, ledger.home_app)
-    pool.sort(key=lambda capture_id: sort_key(
-        capture_id, captures, ranks, counts, rated_by_anyone, order
-    ))
+    pool.sort(
+        key=lambda capture_id: sort_key(capture_id, captures, ranks, counts, rated_by_anyone, order)
+    )
 
-    eligible = {"unrated": sum(1 for c in pool if c not in rated_by_anyone),
-                "rated": sum(1 for c in pool if c in rated_by_anyone)}
+    eligible = {
+        "unrated": sum(1 for c in pool if c not in rated_by_anyone),
+        "rated": sum(1 for c in pool if c in rated_by_anyone),
+    }
     chunk_of = 1
     if chunk_size:
         chunk_of = max(1, -(-len(pool) // chunk_size))
         start = chunk_index * chunk_size
-        pool = pool[start:start + chunk_size]
+        pool = pool[start : start + chunk_size]
     if limit is not None:
         pool = pool[:limit]
 
@@ -365,6 +373,7 @@ def build_list(
 
 
 # --- writing --------------------------------------------------------------------------------------
+
 
 def write_text(path: str, text: str, label: str) -> None:
     destination = Path(path)
@@ -471,14 +480,17 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--asset-root", help="permitted local evidence root")
     parser.add_argument("--author", required=True, help="the rater whose existing work is skipped")
     parser.add_argument("--rubric", default=DEFAULT_RUBRIC, help=f"default {DEFAULT_RUBRIC}")
-    parser.add_argument("--exclude-ids", help="a file of capture IDs to leave out")
+    parser.add_argument(
+        "--exclude-ids",
+        action="append",
+        metavar="FILE",
+        help="a file of capture IDs to leave out; repeat it and every file's IDs are left out",
+    )
     parser.add_argument(
         "--note-tags",
         type=comma_list,
         default=DEFAULT_NOTE_TAGS,
-        help="open defect note tags to leave out (default "
-        + ",".join(DEFAULT_NOTE_TAGS)
-        + ")",
+        help="open defect note tags to leave out (default " + ",".join(DEFAULT_NOTE_TAGS) + ")",
     )
     parser.add_argument("--no-note-exclusion", action="store_true", help="rate noted frames anyway")
     parser.add_argument(
@@ -521,7 +533,7 @@ def main(argv: list[str] | None = None) -> int:
             ledger,
             author=args.author,
             rubric=args.rubric,
-            exclude_ids=read_ids(args.exclude_ids) if args.exclude_ids else frozenset(),
+            exclude_ids=read_id_files(args.exclude_ids or []),
             note_tags=() if args.no_note_exclusion else args.note_tags,
             audit_reasons=() if args.no_audit_exclusion else args.audit_reasons,
             dedupe_identical=args.dedupe_identical,

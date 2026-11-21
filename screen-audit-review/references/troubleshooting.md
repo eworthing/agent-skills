@@ -13,6 +13,7 @@ Each row names the symptom, its usual cause and the next action. Anything not li
 | No admission record fits your author before a rating `--apply` | the author was never admitted | Stop and report unless the invoker admitted you or said to apply unadmitted (rule 1) |
 | `writer_claims: none` and nobody to ask | no claim mechanism | Record "asked, unanswered"; `apply=no` carries on, `apply=yes` stops before the first `--apply` (rule 9) |
 | Calibration report says FAIL | the scale is off the reference raters | Stop all rating work; put the report in the status file |
+| The endpoint file's `author` or `rater_tier` differs from your profile author or its admission | an endpoint made for another setting | Stop before emitting; use the profile's endpoint (SKILL.md Step 0 item 6) |
 
 ## check_output.py
 
@@ -42,3 +43,5 @@ Each `FAIL` line goes to stderr with its fix after `->`; `--json` gives each pro
 | An ingest died mid-run | Resume per [handback.md](handback.md): `--existing` or the pre-apply check decides what is already in |
 | `sc check --all` shows a new warning kind | Name it first in the status file; do not apply further files until you know its cause |
 | A capture is `needs-human` after adjudication | Leave it for the owner; list it in the status file |
+| An evidence problem (wrong case, mislabelled appearance) found after your rating is registered | Register the `wrong-case` or `mislabeled` defect note first ([findings.md](findings.md)), then withdraw your rating (`score: null`). Whether the frame is valid evidence for another case is a capture decision: leave it to screen-audit-capture's wrong-case route |
+| `aggregate` reports copied captures | The runs were answered in one context: report the copied count, and answer later runs each in its own context ([bulk-pass.md](bulk-pass.md)) |

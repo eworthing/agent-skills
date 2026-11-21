@@ -35,7 +35,7 @@ def rating(capture_id: str, score: int | None = 7, rubric: str | None = None) ->
     return row
 
 
-def ledger(captures, ratings=(), done=(), notes=(), audit=(), home_app="Home") -> "fl.Ledger":
+def ledger(captures, ratings=(), done=(), notes=(), audit=(), home_app="Home") -> fl.Ledger:
     return fl.Ledger(
         captures=list(captures),
         ratings=list(ratings),
@@ -46,7 +46,7 @@ def ledger(captures, ratings=(), done=(), notes=(), audit=(), home_app="Home") -
     )
 
 
-def build(data: "fl.Ledger", **kwargs) -> dict:
+def build(data: fl.Ledger, **kwargs) -> dict:
     kwargs.setdefault("author", "author-a")
     kwargs.setdefault("rubric", RUBRIC)
     kwargs.setdefault("generated_at", "2026-11-20T00:00:00+00:00")
@@ -146,16 +146,30 @@ def main() -> int:
         "order: unrated-first",
         build(data)["captures"],
         [
-            "home-u1", "home-u2", "big-u1", "big-u2", "big-u3", "small-u1",
-            "home-r1", "big-r1", "small-r1",
+            "home-u1",
+            "home-u2",
+            "big-u1",
+            "big-u2",
+            "big-u3",
+            "small-u1",
+            "home-r1",
+            "big-r1",
+            "small-r1",
         ],
     )
     expect(
         "order: app",
         build(data, order="app")["captures"],
         [
-            "home-r1", "home-u1", "home-u2", "big-r1", "big-u1", "big-u2", "big-u3",
-            "small-r1", "small-u1",
+            "home-r1",
+            "home-u1",
+            "home-u2",
+            "big-r1",
+            "big-u1",
+            "big-u2",
+            "big-u3",
+            "small-r1",
+            "small-u1",
         ],
     )
     expect(
@@ -177,9 +191,16 @@ def main() -> int:
     expect(
         "chunk: stable", build(data, chunk_size=3, chunk_index=1)["captures"], second["captures"]
     )
-    expect("chunk: counts are the pool", second["counts"], {
-        "total": 10, "unrated": 10, "rated": 0, "chunk": 3,
-    })
+    expect(
+        "chunk: counts are the pool",
+        second["counts"],
+        {
+            "total": 10,
+            "unrated": 10,
+            "rated": 0,
+            "chunk": 3,
+        },
+    )
     limited = build(data, chunk_size=3, chunk_index=1, limit=2)
     expect("limit: after chunk", limited["captures"], ["c03", "c04"])
     expect("limit: counted", limited["counts"]["chunk"], 2)
@@ -229,8 +250,11 @@ def main() -> int:
         )
         expect("output: generated_at", written["generated_at"], "2026-11-20T00:00:00+00:00")
         summary = fl.summary_object(result, fl.index_captures(data.captures))
-        expect("summary: apps", summary["apps"], [{"app": "Big", "frames": 1},
-                                                  {"app": "Home", "frames": 1}])
+        expect(
+            "summary: apps",
+            summary["apps"],
+            [{"app": "Big", "frames": 1}, {"app": "Home", "frames": 1}],
+        )
         expect("summary: first ids", summary["first_capture_ids"], ["a", "b"])
         text = fl.summary_text(result, fl.index_captures(data.captures))
         if "First 5 capture IDs" not in text or "| Big | 1 |" not in text:
@@ -238,6 +262,34 @@ def main() -> int:
         ids_file = Path(folder) / "exclude.txt"
         ids_file.write_text("# a comment\na\n\nb\n", encoding="utf-8")
         expect("exclude-ids: lines", fl.read_ids(str(ids_file)), {"a", "b"})
+        second = Path(folder) / "exclude-2.json"
+        second.write_text('{"captures": ["c"]}', encoding="utf-8")
+        expect(
+            "exclude-ids: files united",
+            fl.read_id_files([str(ids_file), str(second)]),
+            {"a", "b", "c"},
+        )
+        parsed = fl.build_parser().parse_args(
+            [
+                "--tool",
+                "t",
+                "--project",
+                "p",
+                "--author",
+                "x",
+                "--out",
+                "o",
+                "--exclude-ids",
+                str(ids_file),
+                "--exclude-ids",
+                str(second),
+            ]
+        )
+        expect(
+            "exclude-ids: repeated flag keeps both",
+            parsed.exclude_ids,
+            [str(ids_file), str(second)],
+        )
         try:
             fl.read_json(Path(folder) / "missing.json", "captures.json")
             failures.append("read_json: a missing file did not raise FrameListError")
@@ -255,8 +307,9 @@ def main() -> int:
             pass
 
     # --- empty: nothing left still writes an empty list and exits 0 ------------------------------
-    done_all = ledger([cap("a"), cap("b")], done=[rating("a", rubric=RUBRIC),
-                                                  rating("b", rubric=RUBRIC)])
+    done_all = ledger(
+        [cap("a"), cap("b")], done=[rating("a", rubric=RUBRIC), rating("b", rubric=RUBRIC)]
+    )
     expect("empty: no captures", build(done_all)["captures"], [])
     expect("empty: counted", build(done_all)["excluded"]["done"], 2)
 
