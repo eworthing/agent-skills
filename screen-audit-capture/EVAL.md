@@ -231,6 +231,7 @@ Bump on every change that ships: **major** when a change can move scores or find
 
 | Version | Date | Commit | What |
 | --- | --- | --- | --- |
+| 1.3.7 | 2026-11-20 | uncommitted | Route A field notes from the help pass: a Safari hand-off is one portrait frame taken first, popovers and scroll positions that do not survive an appearance switch or rotation (contact-sheet every `quad` batch, `only` per frame), and a restarted runner that needs the owner's Touch ID again. |
 | 1.3.6 | 2026-11-20 | 74af683 | Help, FAQ, Support, Contact and Feedback rows are in scope (owner 2026-11-20): open by label, capture under the help case, never type or send; a hand-off to Mail is captured and the app relaunched. |
 | 1.3.5 | 2026-11-20 | ae43c76 | Route A field notes from the competitor passes: `fill` by position for fields a ref does not reach, number pads and keyboards over frames, a verified appearance switch (read the Settings pane back) and the forced-theme rule by luminance, and the Support/Contact row that opens Mail. |
 | 1.3.4 | 2026-11-20 | 464f8f0 | iPhone-only apps are captured on the physical iPhone only, never in the iPad compatibility window (owner decision): `channels.md` Choosing names the check (`UIDeviceFamily`) and why the window is not comparable. |
