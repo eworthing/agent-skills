@@ -26,7 +26,7 @@ from pathlib import Path
 RAISE = "To raise this:"
 SURE = "To be sure of this:"
 # A control state named in words ("switch on", "'Hide explicit' off", "on but disabled") must carry the crop it was read from.
-END = r"(?=\s*[,.;:)]|\s*$|\s+(?:and|with|but|while|yet|over|so)\b)"
+END = r"(?=\s*[,.;:()]|\s*$|\s+(?:and|with|but|while|yet|over|so)\b)"
 STATE_CLAIM = re.compile(
     r"\b(?:switch|toggle)(?:es)?\b(?:\s+(?:is|reads|shows|set))?\s+(?:on|off)"
     + END
@@ -77,10 +77,32 @@ FIXES = (
 )
 
 
-def state_without_crop(text: str) -> bool:
-    """True when text names a switch state but gives no crop box (x, y, ...) it was read from."""
+CODE_CITE = re.compile(r"\(code\b", re.IGNORECASE)
+DEFINITE = {"on", "off", "on-disabled"}
+LABEL = re.compile(r"[a-z]+(?:-[a-z]+){1,3}")
+
+
+def state_without_crop(text: str, code_definite: bool = False) -> bool:
+    """True when text names a switch state with no crop box (x, y, ...) or tile it was read from. Citing the code's
+    reading, `(code: ...)`, counts only when code read every switch on that frame as on, off or on-disabled."""
     described = text.split(RAISE, 1)[0]
-    return bool(STATE_CLAIM.search(described)) and not CROP_BOX.search(text)
+    if not STATE_CLAIM.search(described) or CROP_BOX.search(text):
+        return False
+    return not (code_definite and CODE_CITE.search(text))
+
+
+def code_definite_ids(path: str) -> set[str]:
+    """Batch items whose `code_facts.switches` is non-empty and every state definite (on, off, on-disabled)."""
+    found = set()
+    for row in strict_records(path, "batch"):
+        switches = (
+            (row.get("code_facts") or {}).get("switches")
+            if isinstance(row.get("code_facts"), dict)
+            else None
+        )
+        if switches and all(isinstance(s, dict) and s.get("state") in DEFINITE for s in switches):
+            found.add(str(row.get("capture_id")))
+    return found
 
 
 def fix_for(message: str) -> str:
@@ -197,7 +219,9 @@ def record_capture(row: dict) -> str:
     return str(row.get("capture_id", ""))
 
 
-def check_finding(where: str, f: object, args: argparse.Namespace) -> list[str]:
+def check_finding(
+    where: str, f: object, args: argparse.Namespace, code_definite: bool = False
+) -> list[str]:
     if not isinstance(f, dict):
         return [f"{where}: not a JSON object"]
     out = not_strings(where, f, ("kind", "severity", "tag", "text", "evidence"))
@@ -217,8 +241,10 @@ def check_finding(where: str, f: object, args: argparse.Namespace) -> list[str]:
         out.append(f"{where}: evidence over {args.max_evidence} characters")
     if kind == "defect" and RAISE not in text:
         out.append(f"{where}: defect without '{RAISE}'")
-    if state_without_crop(text):
+    if state_without_crop(text, code_definite):
         out.append(f"{where}: switch state named without its crop box")
+    if f.get("tag") == "unlisted-defect" and not LABEL.fullmatch(str(f.get("label", ""))):
+        out.append(f"{where}: unlisted-defect needs a label of 2 to 4 lowercase hyphenated words")
     if kind == "question" and SURE not in text:
         out.append(f"{where}: question without '{SURE}'")
     return out
@@ -242,6 +268,7 @@ def check_findings(args: argparse.Namespace) -> Result:
         problems.append(
             f"{len(missing)} batch item(s) have no findings, strength or evidence note: {', '.join(missing)}"
         )
+    definite = code_definite_ids(args.batch)
     registered: dict[str, list[str]] = {}
     for e in existing_records(args.existing):
         registered.setdefault(record_capture(e), []).append(normalise(str(e.get("text", ""))))
@@ -255,7 +282,7 @@ def check_findings(args: argparse.Namespace) -> Result:
             problems.append(f"{cid}: more than 2 findings of kind observation")
         mine = registered.get(cid, []) if isinstance(cid, str) else []
         for i, f in enumerate(findings, 1):
-            problems += check_finding(f"{cid} finding {i}", f, args)
+            problems += check_finding(f"{cid} finding {i}", f, args, cid in definite)
             want = normalise(str(f.get("text", ""))) if isinstance(f, dict) else ""
             if want and any(want in text for text in mine):
                 problems.append(
@@ -270,6 +297,7 @@ def check_findings(args: argparse.Namespace) -> Result:
 
 def check_ratings(args: argparse.Namespace) -> Result:
     batch = batch_ids(args.batch)
+    definite = code_definite_ids(args.batch)
     problems: list[str] = []
     out = records(load_array(args.output, "ratings"), "ratings", problems)
     ids = capture_ids(out, "ratings", problems)
@@ -305,7 +333,7 @@ def check_ratings(args: argparse.Namespace) -> Result:
             problems.append(
                 f"{cid}: reason is {len(reason)} characters (at most {args.max_reason})"
             )
-        if state_without_crop(reason):
+        if state_without_crop(reason, cid in definite):
             problems.append(f"{cid}: switch state named without its crop box")
         if valid and score < 10 and RAISE not in reason:
             problems.append(f"{cid}: score below the top without '{RAISE}'")

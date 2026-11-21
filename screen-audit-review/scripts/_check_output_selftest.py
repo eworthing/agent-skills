@@ -154,6 +154,24 @@ def main() -> int:
             ],
         )
         expect("ratings switch with crop", run("ratings", batch, swc)[0], 0)
+        cb = write(
+            tmp,
+            "cb.json",
+            [
+                {"capture_id": "a", "code_facts": {"switches": [{"state": "on"}]}},
+                {"capture_id": "b", "code_facts": {"switches": [{"state": "unknown"}]}},
+            ],
+        )
+        cited = "Sheet: 'Hide explicit' on (code: knob right, tinted track). " + REASON
+        cr = write(tmp, "cr.json", [{"capture_id": c, "score": 7, "reason": cited} for c in "ab"])
+        out = run("ratings", cb, cr)[1]
+        if "a: switch state" in out or "b: switch state" not in out:
+            failures.append("code citation: allowed only where code read every switch definitely")
+        for label, bad in (("Clipped Bottom Row", True), ("clipped-bottom-row", False)):
+            item = dict(DEFECT, tag="unlisted-defect", label=label)
+            fu = write(tmp, "fu.json", [{"capture_id": "a", "findings": [item]}])
+            if ("needs a label" in run("findings", batch, fu, "--strengths", strengths)[1]) != bad:
+                failures.append(f"unlisted-defect label {label!r}: wrong verdict")
         code, out = run("ratings", batch, good_r, "--verbose")
         if out.count("ok ") != 2 or "(2 ratings, scores 7 to 7)" not in out:
             failures.append("verbose: expected two ok lines and the summary")
