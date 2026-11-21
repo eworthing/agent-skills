@@ -259,6 +259,17 @@ Every accuracy number so far compares models with each other; nothing has a know
 
 Parked: classical-CV control bounds (UIED-style) so `sc measure` can measure control contrast and visible control size (project tool code; weak on borderless controls; spike after the pass); per-check agreement gating once the synthetic set exists. Declined: stacked caps for multiple criticals (the data runs the other way; the Rams.ai "59/49/39" caps attributed to it were not found in any source), separate passes per discipline (turns cost tokens), human-override provenance (the ledger already supersedes and never averages owner and agent ratings).
 
+## Production configuration, frozen 2026-11-20 (DeepSeek, provisional)
+
+The bulk pass runs on this setup; skill work stops here except bug fixes, and parked ideas wait for a later version (a "skip decorative text" line for contrast, check weights for the computed score's lean, a zoom step, a synthetic set with mixed sessions).
+
+- **Route:** BenchHype rating harness, rubric 3.3.1, template `rate-v3.3.1-image`, `--contrast-facts below3`, code-owned R2/S4 from detectors (rubric 3.2+), score clamping and tag dropping in code (gate 1.1). Images as the harness emits them; opencode's default resizing (2000 px, JPEG). DeepSeek V4.1 Flash 1017 (`opencode-go/deepseek-v4.1-flash`), variant high, temperature as served.
+- **Each frame rated three times** in one run group; the frame's score is the median of the three final scores (`rating_harness.py aggregate`), spread recorded; a spread of 2 or more goes to the `needs-audit` queue, which never changes a score.
+- **Final score:** the averaged score (own and computed, half points, caps after), opt-in through DeepSeek's admission record (`final: blend-half`).
+- **Calibration, 9 frames** (the unfocused Dugout DJ frame excluded, `calibration/excluded.json`): triple 1 (template rate-v3.3) median MAD 0.39, bias +0.17, 100% within 1, rho 0.97, PASS; triple 2 (rate-v3.3.1) median MAD 0.83, bias +0.83, 56% within 1, rho 0.94, FAIL. Triple 2 answered fewer checks "no" (3.07 a frame against 4.19), so its computed score ran higher: the stricter `unlisted-defect` wording most likely made DeepSeek more lenient on checks. Ranking held (0.93 to 0.97) while the level moved.
+- **Status: provisional.** Scores may sit about half a point high. The owner's 30 blind ratings (`human-gold-v1`) set the offset post hoc from stored run scores, checks and computed scores, with no re-runs. Sol 6.2's calibration runs as the first periodic audit, resumable in 3-frame sessions.
+- **Synthetic set (key v2), 3.3 below 3:1:** recall 0.69 (firm 0.80), 0 false alarms, contradiction capped, gates pass (Opus 0.69/0.80).
+
 ## Versioning
 
 The version is `metadata.version` in SKILL.md's frontmatter, the single source. Every run records it: the review skill puts it in the run name (`<author>-<mode>-<date>-v<version>`) and the status file's `skill_version`; the capture skill starts each manifest `description` with it. Records made before versioning (before 2026-11-20 midday) carry none; `screen-audit-review/scripts/skill_version.py --at <created_at>` maps any record to the commit then in force.
