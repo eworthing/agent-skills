@@ -142,6 +142,8 @@ Behaviour to expect from any driver:
 
 ## Choosing
 
+**iPhone-only apps are captured on the physical iPhone, never on the iPad.** An app whose `UIDeviceFamily` is 1 only runs on an iPad in a compatibility window (375 x 667 pt at 2x, 750 x 1334 px, an iPhone SE shape); its aspect, scale and room do not match a modern iPhone (430 x 932 pt, 3x), the expand toggle crops the app, and the iPad's own coordinates do not match the accessibility tree. Read the family before an iPad run: `/usr/libexec/PlistBuddy -c 'Print UIDeviceFamily' <app>/Wrapper/*.app/Info.plist` on the Mac copy. When the iPhone is unavailable the rows stay open (`blocked`, `hardware`, clearable by the owner); register nothing from the compatibility window. Owner decision, 2026-11-20.
+
 | Channel | Can capture | Cannot | Evidence tier |
 | --- | --- | --- | --- |
 | Simulator | Home-app fixtures at native pixels; only profile-listed sims | Most competitor apps (cannot install) | B |
