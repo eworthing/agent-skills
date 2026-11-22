@@ -231,7 +231,7 @@ Bump on every change that ships: **major** when a change can move scores or find
 
 | Version | Date | Commit | What |
 | --- | --- | --- | --- |
-| 1.4.0 | 2026-11-22 | (this commit) | Representative fixtures, verified routes, control-link preflight, and checks for live playback and preview or result. Corrected scale, alpha and PNG orientation guidance. Automated evaluator 15/15. |
+| 1.4.0 | 2026-11-22 | 73e8dac | Representative fixtures, verified routes, control-link preflight, and checks for live playback and preview or result. Corrected scale, alpha and PNG orientation guidance. Automated evaluator 15/15. |
 | 1.3.8 | 2026-11-20 | uncommitted | Failure pattern for a frame registered under the wrong app (read the bundle-to-app map from `agent-device apps`, check one app-specific string, correct with a defect note, pending rows and a refile). |
 | 1.3.7 | 2026-11-20 | 857c774 | Route A field notes from the help pass: a Safari hand-off is one portrait frame taken first, popovers and scroll positions that do not survive an appearance switch or rotation (contact-sheet every `quad` batch, `only` per frame), and a restarted runner that needs the owner's Touch ID again. |
 | 1.3.6 | 2026-11-20 | 74af683 | Help, FAQ, Support, Contact and Feedback rows are in scope (owner 2026-11-20): open by label, capture under the help case, never type or send; a hand-off to Mail is captured and the app relaunched. |
