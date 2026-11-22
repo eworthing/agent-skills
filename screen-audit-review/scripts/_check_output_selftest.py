@@ -80,6 +80,33 @@ def main() -> int:
             failures.append(
                 "findings bad: expected both the junk record and the missing lead-in reported"
             )
+        prefix_batch = write(tmp, "prefix-batch.json", [{"capture_id": c} for c in ("s1", "s10")])
+        malformed = write(
+            tmp,
+            "malformed.json",
+            [
+                {"capture_id": ["s1"], "findings": [DEFECT]},
+                {"capture_id": "s10", "findings": [DEFECT]},
+            ],
+        )
+        code, output = run_stdout("findings", prefix_batch, malformed, "--json")
+        expect("unhashable capture ID is a validation failure", code, 1)
+        if "capture_id missing or not a string" not in output or json.loads(output)["passed"] != [
+            "s10"
+        ]:
+            failures.append("malformed finding: expected an ID problem and a passed peer")
+        prefix_ratings = write(
+            tmp,
+            "prefix-ratings.json",
+            [
+                {"capture_id": "s1", "score": 7, "reason": REASON},
+                {"capture_id": "s10", "score": 0, "reason": REASON},
+            ],
+        )
+        code, output = run_stdout("ratings", prefix_batch, prefix_ratings, "--json")
+        expect("prefix IDs with one bad rating fail the batch", code, 1)
+        if json.loads(output)["passed"] != ["s1"]:
+            failures.append("prefix IDs: the clean prefix should pass")
         good_r = write(
             tmp, "r.json", [{"capture_id": c, "score": 7, "reason": REASON} for c in "ab"]
         )

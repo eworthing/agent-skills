@@ -39,3 +39,5 @@ A statement stays "from the ledger" however confidently it is repeated; only re-
 - A capture that carries an open evidence flag (a ledger `defect`, `retake`, `wrong-case` note) is not scored or counted until the flag is superseded by a retake.
 - Counts in a status file come from the CLI (`sc list-notes`, `sc list-ratings`, `sc status`, the batch helper with a large limit), not from memory of what you wrote.
 - Before and after counts of `sc validate` and `sc check --all` are compared. A new warning kind that was not there before the session is reported first in the status file, not buried.
+
+Before quoting a screen score, read `sc explain --app <app> --case <case>`. Check `not_used` for `older-build`, `flagged` and `partial-frame`, then quote the score the derivation uses.

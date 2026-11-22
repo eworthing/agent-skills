@@ -178,15 +178,17 @@ def batch_ids(path: str) -> list[str]:
 
 
 def id_problems(
-    batch: list[str], seen: list[str], label: str, allow_repeat: bool = False
+    batch: list[str], seen: list[str], label: str, failed: set[str], allow_repeat: bool = False
 ) -> list[str]:
     out = []
     known = set(batch)
     unknown = [c for c in seen if c not in known]
     if unknown:
+        failed.update(unknown)
         out.append(f"{label}: capture_id not in the batch (copy it exactly): {', '.join(unknown)}")
     dups = sorted(c for c, n in Counter(seen).items() if n > 1)
     if dups and not allow_repeat:
+        failed.update(dups)
         out.append(f"{label}: capture_id repeated: {', '.join(dups)}")
     return out
 
@@ -203,7 +205,8 @@ def capture_ids(rows: list[dict], label: str, problems: list[str]) -> list[str]:
         cid = row.get("capture_id")
         if not isinstance(cid, str) or not cid:
             problems.append(f"{label} record {n}: capture_id missing or not a string")
-        ids.append(str(cid or ""))
+        else:
+            ids.append(cid)
     return ids
 
 
@@ -227,9 +230,10 @@ def check_finding(
     out = not_strings(where, f, ("kind", "severity", "tag", "text", "evidence"))
     text = str(f.get("text", ""))
     kind = f.get("kind")
-    if kind not in KINDS:
+    if not isinstance(kind, str) or kind not in KINDS:
         out.append(f"{where}: kind must be one of {sorted(KINDS)}")
-    if f.get("severity") not in SEVERITIES:
+    severity = f.get("severity")
+    if not isinstance(severity, str) or severity not in SEVERITIES:
         out.append(f"{where}: severity must be one of {sorted(SEVERITIES)}")
     if not f.get("tag"):
         out.append(f"{where}: tag missing (a strength or untagged issue goes to its own file)")
@@ -255,13 +259,14 @@ def check_findings(args: argparse.Namespace) -> Result:
     problems: list[str] = []
     out = records(load_array(args.output, "findings"), "findings", problems)
     ids = capture_ids(out, "findings", problems)
-    problems += id_problems(batch, ids, "findings")
+    failed: set[str] = set()
+    problems += id_problems(batch, ids, "findings", failed)
     covered = set(ids)
     for extra, label in ((args.strengths, "strengths"), (args.evidence, "evidence")):
         if extra:
             rows = records(load_array(extra, label), label, problems)
             extra_ids = capture_ids(rows, label, problems)
-            problems += id_problems(batch, extra_ids, label, allow_repeat=True)
+            problems += id_problems(batch, extra_ids, label, failed, allow_repeat=True)
             covered |= set(extra_ids)
     missing = [c for c in batch if c not in covered]
     if missing:
@@ -273,14 +278,18 @@ def check_findings(args: argparse.Namespace) -> Result:
     for e in existing_records(args.existing):
         registered.setdefault(record_capture(e), []).append(normalise(str(e.get("text", ""))))
     for obj in out:
-        cid = obj.get("capture_id", "?")
+        initial = len(problems)
+        raw_id = obj.get("capture_id")
+        cid = raw_id if isinstance(raw_id, str) else "?"
         findings = obj.get("findings")
         if not isinstance(findings, list) or not 1 <= len(findings) <= 5:
             problems.append(f"{cid}: needs 1 to 5 findings")
+            if isinstance(raw_id, str):
+                failed.add(cid)
             continue
         if sum(1 for f in findings if isinstance(f, dict) and f.get("kind") == "observation") > 2:
             problems.append(f"{cid}: more than 2 findings of kind observation")
-        mine = registered.get(cid, []) if isinstance(cid, str) else []
+        mine = registered.get(cid, [])
         for i, f in enumerate(findings, 1):
             problems += check_finding(f"{cid} finding {i}", f, args, cid in definite)
             want = normalise(str(f.get("text", ""))) if isinstance(f, dict) else ""
@@ -288,11 +297,10 @@ def check_findings(args: argparse.Namespace) -> Result:
                 problems.append(
                     f"{cid} finding {i}: already registered under your author; applying would duplicate it"
                 )
-    return Result(
-        problems,
-        f"{len(out)} captures, {sum(len(o.get('findings') or []) for o in out)} findings",
-        ids,
-    )
+        if len(problems) != initial and isinstance(raw_id, str):
+            failed.add(cid)
+    count = sum(len(obj["findings"]) for obj in out if isinstance(obj.get("findings"), list))
+    return Result(problems, f"{len(out)} captures, {count} findings", sorted(set(ids) - failed))
 
 
 def check_ratings(args: argparse.Namespace) -> Result:
@@ -307,7 +315,8 @@ def check_ratings(args: argparse.Namespace) -> Result:
         problems.append(
             f"already rated under your author; applying would add a second rating: {', '.join(dup)}"
         )
-    problems += id_problems(batch, ids, "ratings")
+    failed = set(dup)
+    problems += id_problems(batch, ids, "ratings", failed)
     rated = set(ids)
     missing = [c for c in batch if c not in rated]
     if missing:
@@ -316,7 +325,9 @@ def check_ratings(args: argparse.Namespace) -> Result:
         )
     scores = []
     for obj in out:
-        cid = obj.get("capture_id", "?")
+        initial = len(problems)
+        raw_id = obj.get("capture_id")
+        cid = raw_id if isinstance(raw_id, str) else "?"
         score = obj.get("score")
         valid = isinstance(score, int) and not isinstance(score, bool) and 1 <= score <= 10
         if valid:
@@ -337,10 +348,13 @@ def check_ratings(args: argparse.Namespace) -> Result:
             problems.append(f"{cid}: switch state named without its crop box")
         if valid and score < 10 and RAISE not in reason:
             problems.append(f"{cid}: score below the top without '{RAISE}'")
+        if len(problems) != initial and isinstance(raw_id, str):
+            failed.add(cid)
     if len(scores) >= 8 and len(set(scores)) == 1:
+        failed.update(ids)
         problems.append("every score is equal: re-open the images and rate again")
     summary = f"{len(out)} ratings" + (f", scores {min(scores)} to {max(scores)}" if scores else "")
-    return Result(problems, summary, ids)
+    return Result(problems, summary, sorted(set(ids) - failed))
 
 
 def check_status(args: argparse.Namespace) -> Result:
@@ -460,7 +474,7 @@ def main(argv: list[str] | None = None) -> int:
             print(exc, file=sys.stderr)
         return 2
     problems = result.problems
-    passed = sorted({c for c in result.passed_ids if c and not any(c in p for p in problems)})
+    passed = result.passed_ids
     if as_json:
         out = {
             "ok": not problems,

@@ -44,7 +44,7 @@ Non-triggers (should route elsewhere):
 
 ### Hard rules (invariants)
 
-1. Tag every note with its auditor (`audit-<family>` from the profile's author map). `author` stays the real model ID.
+1. Tag every note with its auditor (`audit-<family>` from the profile's author map). Use the stable author ID the profile assigns to the model. Use the model ID when the profile has no entry.
 2. A strength is an `observation` note tagged `strength`. A strength never carries a defect or facet tag.
 3. Compare tag or defect rates only between notes from the same auditor family. Otherwise report "auditors differ, not comparable".
 4. Every finding cites its capture ID and quotes visible text exactly, or names the visible element. Findings are never made from file names, app names or other models' notes.

@@ -64,6 +64,8 @@ Worked example, evidence gap (placeholder names):
 
 ## What to leave out
 
+On a tier B fixture frame whose seeded content is smaller than real use (the profile’s `fixture_counts`), empty space past the seeded rows supplies no evidence. Answer L4 `nv` and add `To be sure of this:` naming the dense or device capture. Judge the layout at the content it shows, including an empty state or rows that fail to scale.
+
 Every finding must be visible in this frame. No generic praise or advice ("improve contrast"): say where. The exclusions and frame-state rules are the README's rulings (search the README for "ruling"; they sit with the screen-ratings sections), and apply here as they do to ratings. In short, do not report:
 
 - device scale, empty space or grey toggles on tier C or D frames (an on-Mac run, store art);

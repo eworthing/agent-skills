@@ -14,7 +14,7 @@ cases: <path to cases.json>       # task text per case; read it, never copy it
 apps_registry: <path to project.json>
 authors:
   findings: {<family>: {author: <this project's stable author ID for that model>, tag: <auditor tag>}}   # one entry per model family; a catch-all entry may say the author is the model ID you pass
-  ratings: {<family>: {author: <model id>, run_tier: <tier>}}
+  ratings: {<family>: {author: <model id>, rater_tier: <human|frontier|mid|cheap>}}
   adjudicator: <agent id>
 helpers:                          # each a script path plus its usage line (flags, defaults, input shape)
   batch: {script: <path>, usage: <usage line>}

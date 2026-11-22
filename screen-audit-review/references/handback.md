@@ -28,6 +28,8 @@ Name: the invoker's `status=<file>`, else `out-status-<mode>.txt` in the session
 | Authorisations | any prompt authorised for this run, quoted; else "none used" |
 | Not done | explicit list: what the invoker asked for that you did not do, and why |
 
+Report cheap-scout ratings as “scout scores, not verdicts” and quote the `rating-scout-only-verdict` count from `sc check --all`.
+
 Rating mode adds: the calibration result (PASS or FAIL with the report), the lowest and highest scores given and the screens they went to. Adjudicate mode adds: the capture IDs adjudicated, those left `needs-human`, and the adjudicator author ID. Packet mode adds: the packet IDs and the verdicts.
 
 ## Lead-in checks

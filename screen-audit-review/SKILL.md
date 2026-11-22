@@ -16,7 +16,7 @@ allowed-tools:
   - Grep
   - Bash
 metadata:
-  version: "3.4.0"
+  version: "3.5.0"
 ---
 
 # Screen Audit Review
