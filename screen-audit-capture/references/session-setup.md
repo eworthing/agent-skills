@@ -4,7 +4,7 @@ Open this when planning a session, before each batch, and at the hand-back. It h
 
 ## Plan columns
 
-Each matrix row in the plan names: app, case, device, orientation, appearance, layout, channel, **provider** and planned disposition. `provider` is where the screen's content comes from: `fixture` (the home app's disposable fixture data) or `real` (a live catalog, library or account the app reads). Read the profile's `known_limitations` and `provider_cases` at plan time: a case the fixture cannot show (for example a preview control that needs a preview URL the fixture lacks) is planned on `real` or as `blocked` with the limitation quoted, before any attempt.
+Each matrix row in the plan names: app, case, device, orientation, appearance, layout, channel, **provider**, `route` (the exact taps) and planned disposition. Check each route once before the pass. If you cannot find the route, record `blocked` with a `next_action`. `provider` is where the screen's content comes from: `fixture` (the home app's disposable fixture data) or `real` (a live catalog, library or account the app reads). Read the profile's `known_limitations` and `provider_cases` at plan time: a case the fixture cannot show (for example a preview control that needs a preview URL the fixture lacks) is planned on `real` or as `blocked` with the limitation quoted, before any attempt.
 
 ## Live cases and the accessibility pass
 
@@ -67,7 +67,7 @@ Disposable data drifts: a flow that saves adds a duplicate next time ("That name
 
 ```text
 # <lane> session YYYY-MM-DD
-## Scope and matrix          one line per row: app | case | device | orientation | appearance | layout | channel | provider | planned disposition
+## Scope and matrix          one line per row: app | case | device | orientation | appearance | layout | channel | provider | route | planned disposition
 ## Authorizations            the yaml block (empty list if none), then one line per use: <auth id> covers <prompt or action>
 ## Pre-flight                availability, quiet (volume found), appearance found and set, permission checks, fixture state
 ## Commands and result bundles  each build, test and capture command with its result-bundle or output path

@@ -2,6 +2,10 @@
 
 Open this when choosing or running a capture channel. Names, device lists and commands for the project come from the profile's `channels` block; this file holds the generic procedure. Every channel ends with the pixel checks in [verify-from-pixels.md](verify-from-pixels.md).
 
+## Representative fixture gate
+
+Read the profile’s `fixture_counts`, `density_cases` and `provider_cases` before a fixture pass. Use the profile’s named source for any case listed in `density_cases` or whose task mentions density, a full board or library, scanning or whitespace. A case whose `provider_cases` entry says `provider: real` uses the real provider. Resolve a missing representative route as blocked, with the next action. Record the profile’s fixture counts in `conditions` for every fixture frame.
+
 ## Simulator
 
 Best for home-app fixtures at native pixels. Competitor apps usually cannot install on a simulator.
@@ -15,11 +19,11 @@ Best for home-app fixtures at native pixels. Competitor apps usually cannot inst
 
 ## Physical iPhone or iPad
 
-Two routes. Use route A when the profile names it and its prerequisites hold; fall back to route B only when it cannot start (record why in the log).
+Select agent-device or XCUITest by the profile’s case route and the control link it needs. If a case changes Wi-Fi, airplane mode or Bluetooth, verify that the change leaves the active control link usable. If it would cut the link, use the alternative the profile names or record the case as blocked.
 
-### Route A: agent-device session (preferred)
+### agent-device session
 
-A persistent session on the device: it returns the app's accessibility tree with `@refs`, taps by ref or label, and keeps the app's state while you rotate the device, switch appearance and come back. Measured on an iPad (iOS 27.3), 2026-11-20: first `open` 18 s (builds and installs the runner once), then 1 to 5 s per action, 1 s per native screenshot, 7 s for a full rotate-and-capture. The plan-file helper (route B) took about 35 s per blind run and relaunched the app every run.
+A persistent session on the device: it returns the app's accessibility tree with `@refs`, taps by ref or label, and keeps the app's state while you rotate the device, switch appearance and come back. Measured on an iPad (iOS 27.3), 2026-11-20: first `open` 18 s (builds and installs the runner once), then 1 to 5 s per action, 1 s per native screenshot, 7 s for a full rotate-and-capture. The XCUITest plan-file helper took about 35 s per blind run and relaunched the app every run.
 
 - **Preconditions:** the profile's `channels.device_agent_device` gives the CLI path, the signing env vars and the device UDID. The device is paired, unlocked, Developer Mode on. The runner (an XCTest host) is signed with the profile's team id; the first `open` installs it. An "Enable UI Automation" sheet on the device is the owner's to clear: look at the screen first ([session-setup.md](session-setup.md), Pre-flight, Availability).
 - **Run it from bash** (not zsh, which does not split a flag string held in a variable: `Unknown flag: --platform ios --udid ...`). Write the flags inline on every call, or use a function. Export the profile's env vars first. Pass `--platform ios --udid <udid>` on every command, since several devices are present.
@@ -38,7 +42,7 @@ A persistent session on the device: it returns the app's accessibility tree with
   - **A tap can commit.** Read the row's context before tapping a result ([safety-and-authorisation.md](safety-and-authorisation.md), "A tap that commits").
   - **Submit and dismiss the keyboard.** After `fill`, the keyboard stays up and covers the frame. Press the keyboard's `return` or `search` key (`press 'role=button label="return"'`), confirm the results, then capture. `fill` reported "Filled 17 chars" and the text was correct on iPadOS 27.3, but read the field back.
   - **Units.** `press <x> <y>` takes points (the iPad 10th generation is 820 x 1180; the iPhone 16 Plus is 430 x 932), not screenshot pixels (half of 1640 x 2360, or a third of 1290 x 2796). Prefer refs and labels.
-  - **A screenshot can carry alpha.** Some frames arrive as 4-channel PNGs whose transparent pixels hold white RGB: the mean-luminance check then reads light for a screen that renders black, and the viewer composites it on black. Flatten on black (`magick in.png -background black -alpha remove -alpha off -strip out.png`) whenever `magick identify -format '%A'` says `Blend`, and keep the raw file.
+  - **A screenshot can carry alpha.** Base appearance checks on the visible app surface. Transparent pixels may carry white RGB. The ledger composites PNG thumbnails on white, and the full viewer frame uses its theme surface. Keep the original alpha. Sample an opaque part of the app for a luminance check.
   - **System picker views report rects they do not honour.** The iOS music-library picker (a remote view) listed `cell "song"` and pressed a different row (Albums, Artists) at the rect it reported, and coordinate taps at the visual row missed too, depending on scroll. In landscape the same refs resolved correctly, and `back` worked where label and coordinate presses did nothing. Use `back`, and after two misses record the two-strike blocker rather than keep tapping: a mis-tap on a media row can start playback.
   - **Sheets scroll with a gesture.** `scroll down` scrolled the page behind a sheet; to scroll inside the sheet use `gesture fling up|down <x> <y> <distance>` at a point on the sheet.
   - **Fresh start.** `open <app> --foreground` keeps state; `open <app> --foreground --relaunch` restarts the app. Use relaunch to reach a known entry state, plain open to return from Settings.
@@ -60,16 +64,16 @@ A persistent session on the device: it returns the app's accessibility tree with
 - **Claims:** the CLI records a per-device claim for the session; a claim left by a dead session blocks other commands until the daemon that owns it releases it. `agent-device devices` shows it ("claimed by session ..."). If the claim names this repo's session it is already yours; otherwise wait or ask. Leave claim files to the daemon; never delete them by hand.
 - **Proves:** native installed-app UI at device pixels (tier A), with the element tree as evidence of what is on screen. **Cannot prove:** anything behind a sign-in or paywall you may not pass.
 
-### Route B: XCUITest plan helper (fallback)
+### XCUITest plan helper
 
 - **Preconditions:** the profile's `channels.device_xcuitest.helper` names a committed test class and run command. If it says `none` or the file does not exist, treat this route as unavailable: record the blocker (`hardware` or `other`, clearable by `owner`). Writing a helper yourself is temporary code: only under an `authorizations` entry of kind `temporary-code` ([safety-and-authorisation.md](safety-and-authorisation.md)).
-- **Known limits (2026-11-20):** the plan is a file path on the Mac, which the runner on a physical device cannot read ("Cannot read the capture plan"); the helper needs the plan passed inline (env var) to work on hardware. The helper is blind (taps by label or coordinate, no element dump), relaunches the app every run, and a `wait` on a missing label aborts the run before any screenshot. Use it only when route A cannot start.
+- **Known limits (2026-11-20):** the plan is a file path on the Mac, which the runner on a physical device cannot read ("Cannot read the capture plan"); the helper needs the plan passed inline (env var) to work on hardware. The helper is blind (taps by label or coordinate, no element dump), relaunches the app every run, and a `wait` on a missing label aborts the run before any screenshot. Use it when the profile selects XCUITest for the case.
 - **Owner steps:** the owner unlocks the device and confirms it is idle (pre-flight in [session-setup.md](session-setup.md)). Device appearance follows `appearance_control`.
 - **Drive:** the helper launches the other app by bundle ID (`XCUIApplication(bundleIdentifier:)`). Tap helpers return a Bool; that Bool must gate the capture, or a failed tap produces a duplicate frame.
 - **System alerts:** reach the runner through the springboard app element (`com.apple.springboard`) or an interruption monitor. Pass one only when an `authorizations` entry covers that prompt. When the helper's plan takes an alert list (for example entries of `text_contains`, `button` and `quote`), write one entry per matched authorisation, with `quote` copied from it, and nothing else; the helper's printed line for each dismissed alert is the log evidence.
 - **Proves:** native installed-app UI at device pixels (tier A). **Cannot prove:** anything behind a sign-in or paywall you may not pass.
 
-#### Run and export recipe (route B)
+#### Run and export recipe
 
 Use the profile's helper command when it has one. When the profile gives the parts instead (`channels.device_xcuitest`: `project`, `scheme`, `test_id`), the helper does this:
 
@@ -95,7 +99,7 @@ xcrun xcresulttool export attachments --path <session>/raw/<run>.xcresult --outp
 ## Mac
 
 - **Surfaces:** native Mac build, or an iPad or iPhone app running on the Mac. Keep them distinct in `platform_variant` and `layout_variant`.
-- **iPad-on-Mac is a fallback.** An app that is installed on the physical iPad is captured there (route A), not as an iPad app on the Mac. Use iPad-on-Mac only when the app cannot be captured on a physical iPad (not installed there, no device path, or a feature only the Mac build shows), and write the reason in `conditions`. Owner decision, 2026-11-20, after 121 of 185 ledger iPad-on-Mac frames were found unfocused.
+- **iPad-on-Mac is a fallback.** An app that is installed on the physical iPad is captured there, not as an iPad app on the Mac. Use iPad-on-Mac only when the app cannot be captured on a physical iPad (not installed there, no device path, or a feature only the Mac build shows), and write the reason in `conditions`. Owner decision, 2026-11-20, after 121 of 185 ledger iPad-on-Mac frames were found unfocused.
 - **Scout here first.** An iPad app that is also installed on the Mac has the same labels there: read its tree with the desktop driver's element map (or Accessibility Inspector) and learn the flow in seconds, then replay it on the device. Scouting is not capture: a frame from the Mac still registers as iPad-on-Mac.
 - **Launch:** start the app with `open -n <App>.app --args <launch flags>`. Running the binary inside the bundle directly can start a process with no window. A test home or other environment value goes in with `open --env VAR=<value>`, which reaches only that process; changing the session environment (`launchctl setenv`) is a system setting.
 - **Find the window by ID** (read-only; prints ID, owner, width and height in points for on-screen windows). Window titles change with the screen shown, so target the ID:
@@ -156,13 +160,13 @@ Behaviour to expect from any driver:
 | Channel | Can capture | Cannot | Evidence tier |
 | --- | --- | --- | --- |
 | Simulator | Home-app fixtures at native pixels; only profile-listed sims | Most competitor apps (cannot install) | B |
-| Physical device, agent-device session (route A) or XCUITest plan helper (route B) | Installed apps by bundle ID, native pixels, both orientations; the accessibility tree shows what is on screen and keeps state across rotation and appearance changes; first choice whenever a case can run here | Anything, when the profile names neither route (record the blocker); behind a system "Enable UI Automation" sheet only the owner clears | A |
+| Physical device, agent-device session or XCUITest plan helper | Installed apps by bundle ID, native pixels, both orientations; the accessibility tree shows what is on screen and keeps state across rotation and appearance changes; first choice whenever a case can run here | Anything, when the profile names neither route (record the blocker); behind a system "Enable UI Automation" sheet only the owner clears | A |
 | iPhone Mirroring | Phone apps through the Mirroring window, with owner approval for this run | Native framebuffer (locked phone is black); clicking links | A by ledger rule, not native pixels; labelled "Mirroring window" |
 | Mac (UI test or desktop driver) | Native Mac apps; iPad or iPhone apps on Mac in a window (fallback only for an app that cannot run on the physical iPad) | Native iPad or iPhone rows | A native Mac, C on-Mac |
 | Public stills and demos | Store listing images, official demos | Device rows; anything unlabelled | D |
 
 If the app is installed on the physical iPad, capture it there; iPad-on-Mac is the fallback, with the reason in `conditions`.
 
-Prefer the strongest evidence a case can have: a physical device through route A, or route B when A cannot start (tier A); the profile's simulator for home-app fixture cases (tier B); the Mac for apps with a Mac or iPad-on-Mac edition; Mirroring only with owner approval; public stills last and always labelled. When a case can run on both a physical device and a simulator, capture on the device; an existing simulator row is no reason to skip the device capture. Where a channel is unavailable, close the row with the right disposition (`blocked` with a blocker class) rather than substituting a weaker channel silently.
+Prefer the strongest evidence a case can have: a physical device through the profile’s selected route (tier A); the profile's simulator for home-app fixture cases (tier B); the Mac for apps with a Mac or iPad-on-Mac edition; Mirroring only with owner approval; public stills last and always labelled. When a case can run on both a physical device and a simulator, capture on the device; an existing simulator row is no reason to skip the device capture. Where a channel is unavailable, close the row with the right disposition (`blocked` with a blocker class) rather than substituting a weaker channel silently.
 
 A device frame whose matrix row already exists under a simulator `layout_variant` gets a row under the device's own `layout_variant`. Changing the spelling on existing captures or rows is a ledger edit the CLI has no command for: write a `todo` note on those captures naming the old and new values, list it in the hand-back, and leave the records as they are.

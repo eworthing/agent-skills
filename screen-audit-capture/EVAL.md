@@ -178,7 +178,7 @@ Source: 15 improvement ideas written by the session that captured the 2026-11-19
 | Appearance: explicit mode, Automatic is neither, re-confirm each batch, restore; in-app setting preferred; routes in the profile | A system on Automatic turned a light batch dark |
 | Permission-parity pre-flight and a `provider` plan column | A test-build reinstall reset a media grant and four rows looked like app failures; the fixture has no preview URLs |
 | Device run and export recipe; attachment names and `captured_at` from `manifest.json` (schema checked) | Repeated by hand dozens of times |
-| Orientation tag check (`%[orientation]`, `-auto-orient`) | 22 registered landscape iPad originals still carry `LeftBottom`; the viewer's thumbnails run `-auto-orient`, so they show sideways |
+| Orientation tag check (`%[orientation]`, `-auto-orient`) | 22 registered landscape iPad originals still carry `LeftBottom`; the ledger skips auto-orient for PNG thumbnails. Inspect the pixels before rotating. |
 | Decoder pre-check `magick identify -regard-warnings` (the exact check `compare.py` runs), fix into a new file | The ledger rejects any ImageMagick warning; an in-place `-strip` also loses the original |
 | Mac: launch via `open -n`, environment via `open --env` (not `launchctl setenv`), window by ID, sheets via `-l` or `-R` | `screencapture` includes attached windows unless `-a`; `launchctl setenv` changes the session environment |
 | Desktop-driver capability table with Peekaboo examples | The skill named no driver; set-bounds, foreground and set-value commands checked against `--help` |
@@ -231,6 +231,7 @@ Bump on every change that ships: **major** when a change can move scores or find
 
 | Version | Date | Commit | What |
 | --- | --- | --- | --- |
+| 1.4.0 | 2026-11-22 | (this commit) | Representative fixtures, verified routes, control-link preflight, and checks for live playback and preview or result. Corrected scale, alpha and PNG orientation guidance. Automated evaluator 15/15. |
 | 1.3.8 | 2026-11-20 | uncommitted | Failure pattern for a frame registered under the wrong app (read the bundle-to-app map from `agent-device apps`, check one app-specific string, correct with a defect note, pending rows and a refile). |
 | 1.3.7 | 2026-11-20 | 857c774 | Route A field notes from the help pass: a Safari hand-off is one portrait frame taken first, popovers and scroll positions that do not survive an appearance switch or rotation (contact-sheet every `quad` batch, `only` per frame), and a restarted runner that needs the owner's Touch ID again. |
 | 1.3.6 | 2026-11-20 | 74af683 | Help, FAQ, Support, Contact and Feedback rows are in scope (owner 2026-11-20): open by label, capture under the help case, never type or send; a hand-off to Mail is captured and the app relaunched. |
