@@ -268,7 +268,9 @@ GOLDEN_CANON_JSON = """{
       "residual-rule"
     ],
     "premium_models": [
-      "claude-fable-5"
+      "claude-fable-5",
+      "claude-fable-5-1",
+      "claude-fable-5-2"
     ],
     "fix_kinds": [
       "extract",

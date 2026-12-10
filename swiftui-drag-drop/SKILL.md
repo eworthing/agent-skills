@@ -6,11 +6,8 @@ description: >-
   handlers, multi-provider payload extraction, NSItemProvider lifecycle
   rules, Chrome image-drag compatibility (`public.tiff` / `public.html` /
   `public.url`), Button drop-attachment pitfalls, and tvOS gating. Use when
-  implementing drag-drop, working with DropDelegate, onDrop, NSItemProvider,
-  UTType drop types, drop priority, drop handler conflicts, drop validation,
-  payload extraction, multi-provider drops, Chrome image drag, image drops,
-  internal item moves, drop target highlighting, or fixing "wrong handler
-  catches drop" bugs.
+  implementing or debugging drag and drop in SwiftUI, including a drop
+  that the wrong handler catches.
 allowed-tools:
   - Read
   - Write

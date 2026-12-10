@@ -1,4 +1,6 @@
 # Premium loop models guarded from accidental full-loop execution.
 premium_models = [
     "claude-fable-5",
+    "claude-fable-5-1",
+    "claude-fable-5-2",
 ]

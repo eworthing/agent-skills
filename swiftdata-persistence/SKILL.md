@@ -341,9 +341,10 @@ Checklist when a user reports "data not showing" or "wrong values after upgrade"
 # iOS Simulator — uninstall just your app (preferred, narrowly scoped)
 xcrun simctl uninstall <device-id> <your.bundle.id>
 
-# iOS Simulator — nuke ALL simulator app data (destructive — wipes every app, not just yours)
-xcrun simctl shutdown all
-rm -rf ~/Library/Developer/CoreSimulator/Devices/*/data/Containers/Data/Application/*/Documents/*
+# iOS Simulator — wipe app data on ONE simulator (destructive — every app on it, not just yours).
+# Name the device: `shutdown all` and a `Devices/*` path also hit simulators other tools or sessions are using.
+xcrun simctl shutdown <device-id>
+rm -rf ~/Library/Developer/CoreSimulator/Devices/<device-id>/data/Containers/Data/Application/*/Documents/*
 
 # macOS sandbox — your app only
 rm -rf ~/Library/Containers/<your.bundle.id>/Data/Documents/*

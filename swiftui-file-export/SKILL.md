@@ -6,11 +6,8 @@ description: >-
   rules, Transferable conformance for single and multiple formats, FileDocument
   document export, ShareLink vs. fileExporter selection, sandbox compliance,
   macOS entitlements, menu-bar Commands integration, save-dialog configuration,
-  and tvOS gating. Use when implementing file export, Transferable, fileExporter,
-  FileDocument, ShareLink, NSSavePanel, sandbox compliance, macOS save panel,
-  save-panel customization, onCancellation, CSV/JSON/Markdown export, document
-  export, multi-document or multi-format export, menu bar export commands, or
-  diagnosing fileExporter silent failure on macOS.
+  and tvOS gating. Use when implementing or debugging file or document export
+  from a SwiftUI app, including a fileExporter that fails silently on macOS.
 allowed-tools:
   - Read
   - Write

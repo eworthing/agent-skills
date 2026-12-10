@@ -48,11 +48,11 @@ Do **not** use when:
 
 ### Step 0: Commit Pending Work
 
-Commit or stash any uncommitted changes first. A failed split is then reverted with `git restore .`.
+Start from a state you can return to. If the working tree holds only your own work, commit or stash it. In a checkout that other sessions share, snapshot only the file you are splitting, so their changes stay out of your commit. A failed split is then reverted with `git restore <file>` plus deleting the new extension files.
 
 ```bash
 git status
-git add -A && git commit -m "wip: pre-split snapshot"
+git add <file-to-split> && git commit -m "wip: pre-split snapshot"   # skip if the project forbids WIP commits
 ```
 
 ### Step 1: Inspect the File
@@ -125,6 +125,8 @@ Whether registration is needed depends on **where the new file lands**, not the 
 
 ### Step 7: Build & Verify
 
+If the project ships its own build wrapper or documents a build command, use that instead of the raw `xcodebuild` call below.
+
 ```bash
 xcodebuild build -scheme YourScheme -destination 'generic/platform=iOS'
 wc -l Sources/Views/SomeView.swift Sources/Views/SomeView+Feature.swift
@@ -132,7 +134,7 @@ wc -l Sources/Views/SomeView.swift Sources/Views/SomeView+Feature.swift
 
 For multi-platform projects, build **every** deployment target — visibility errors can pass on one platform and fail on another (commonly: tvOS passes, macOS / Mac Catalyst fails). Repeat with `-destination 'generic/platform=tvOS'`, `-destination 'generic/platform=macOS'`, etc. See [troubleshooting.md → cross-platform visibility trap](references/troubleshooting.md#build-error--fix-matrix).
 
-If the build fails, see [troubleshooting.md](references/troubleshooting.md) for the error-to-fix matrix. If verification looks wrong, `git restore .` to undo and re-plan.
+If the build fails, see [troubleshooting.md](references/troubleshooting.md) for the error-to-fix matrix. If verification looks wrong, `git restore <file>` (and delete the new extension files) to undo and re-plan.
 
 ## Common Mistakes
 
@@ -154,7 +156,7 @@ If the build fails, see [troubleshooting.md](references/troubleshooting.md) for 
 
 ## Constraints
 
-The 600/400 caps come from the consuming project's `.swiftlint.yml` `file_length` rule. Adjust limits there, not here.
+The caps come from the consuming project's `.swiftlint.yml` `file_length` rule; 600/400 are example values. Read the project's values before deciding a file is too long, and adjust limits there, not here.
 
 - Main files: 600 lines max
 - Extension files (`OriginalFile+Feature.swift`): 400 lines max

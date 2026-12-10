@@ -76,22 +76,20 @@ This skill owns iPhone and iPad SwiftUI native UX. Several adjacent skills own n
 
 - tvOS focus engine, focus-ring clipping on tvOS, `.onExitCommand` Menu dismissal, tvOS settle delays → `apple-tvos`.
 - Cross-platform Apple compatibility, `#if os(...)` vs `#if canImport(...)`, Mac Catalyst sidebar / NSToolbar placement, `TabView .page` vs `.automatic` per platform → `apple-multiplatform`.
-- SwiftUI hangs, hitches, view-update storms, `_printChanges()`, Instruments `.trace` analysis, performance-as-correctness → `swiftui-expert-skill`.
 - `fileExporter`, `Transferable`, `ShareLink`, sandbox entitlements, "fileExporter does nothing on macOS" silent failure → `swiftui-file-export`.
 - `@Model`, `ModelContext`, `ModelContainer`, `FetchDescriptor`, cascade-delete relationships, SwiftData migrations, bundled seed data → `swiftdata-persistence`.
 - `DropDelegate`, `.onDrop`, drop-priority routing, NSItemProvider extraction, Chrome image drag (`public.tiff` / `public.html` / `public.url`) → `swiftui-drag-drop`.
-- `async`/`await`, `@MainActor`, `Sendable`, actor isolation, "capture of self with non-sendable type" warnings → `swift-concurrency`.
 - Project-specific design-token conventions (named spring/timed motion tokens, project Palette, repo-prescriptive button-style table) → `swiftui-design-tokens`.
 - `function_body_length` / `type_body_length` / `file_length` / `cyclomatic_complexity` SwiftLint violations and justified `// swiftlint:disable:next` rationale → `swift-linting`.
 - Splitting a Swift file approaching the `file_length` limit while preserving visibility and build correctness → `swift-file-splitting`.
 - XCUITest UI automation, accessibility-identifier contracts for tests, `.xctestrun` selective execution, "Executed 0 tests" → `xctest-ui-testing`.
-- Swift Testing (unit tests with `@Test`/`#expect`, parameterized tests, traits and tags) → `swift-testing-expert`.
 - Input validation, path traversal, URL allowlists, CSV sanitization, AI prompt sanitization, iOS Data Protection — security review of the inputs that feed the UI → `ios-security-hardening`.
-- React / Tailwind / shadcn / Next.js / generic web UI work — this skill does not handle web stacks → `ui-ux-pro-max`.
+
+Out of scope with no sibling in this pack: SwiftUI performance profiling (hangs, hitches, Instruments traces), Swift concurrency, Swift Testing unit tests and web UI stacks. Use whichever installed skill covers the topic, or say this skill does not.
 
 When the task fits one of the rows above more squarely than it fits this skill's iPhone/iPad design scope, hand off and stop. When the task is mostly design but needs one detail from a sibling (e.g. a Liquid Glass screen with a fileExporter button), use both: this skill drives the screen shape; the sibling fills the detail.
 
-When running the Stitch workflow (`workflows/stitch-design-handoff.md`), this skill owns brief construction, output critique, and SwiftUI translation, but still defers to: `swiftui-design-tokens` for project-specific token application, `swiftui-expert-skill` for final SwiftUI code review and Liquid Glass API depth, and `apple-multiplatform` for any `#if os(...)` gating that comes out of the translation. Do not let Stitch override those skills.
+When running the Stitch workflow (`workflows/stitch-design-handoff.md`), this skill owns brief construction, output critique, and SwiftUI translation, but still defers to: `swiftui-design-tokens` for project-specific token application and `apple-multiplatform` for any `#if os(...)` gating that comes out of the translation. Do not let Stitch override those skills.
 
 ## Always Apply
 

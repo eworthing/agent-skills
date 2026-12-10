@@ -58,4 +58,4 @@ Load the relevant reference when working on a specific subtopic. Each is focused
 - Requires the `swiftformat` and `swiftlint` CLIs on PATH — e.g. `brew install swiftformat swiftlint`, or the repo's pinned SwiftPM/Mint setup
 - Never disable SwiftLint safety rules without good reason
 - Use `// swiftformat:disable` sparingly (mainly for Logger `@autoclosure`)
-- Run `swiftformat . --lint && swiftlint lint --quiet` before commits
+- Before commits, run the project's documented lint command; where it has none, `swiftformat . --lint && swiftlint lint --quiet`

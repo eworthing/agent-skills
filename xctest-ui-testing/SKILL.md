@@ -1,20 +1,14 @@
 ---
 name: xctest-ui-testing
 description: >-
-  Writes, debugs, and selectively executes XCTest UI automation for iOS,
-  macOS, and tvOS apps. Covers accessibility identifiers (typed-enum
-  contract, leaf-only placement, cross-platform root markers),
-  wait-for-element, drag-and-drop, sheet/alert testing, automated
-  accessibility audits (`performAccessibilityAudit`), macOS
-  window-pinning, platform divergence, and `.xctestrun`-based selective
-  execution (`-only-testing`, list/range/glob/match/class/id selection,
-  zero-test detection, `PIPESTATUS` propagation, `-retry-tests-on-failure`).
-  Use when writing or debugging UI tests, investigating flaky failures,
-  wiring accessibility identifiers, auditing a screen for accessibility
-  regressions (contrast, tap-target size, missing descriptions), adding
-  a modal/sheet needing coverage, debugging "Executed 0 tests",
-  reproducing CI-only failures, or building runner scripts. The community `swift-testing-expert`
-  covers Swift Testing (unit tests); XCUITest UI automation stays here.
+  Writes, debugs, and selectively runs XCTest UI automation (XCUITest) for
+  iOS, macOS, and tvOS apps: accessibility identifiers, waiting, drag and
+  drop, sheets and alerts, automated accessibility audits, macOS window
+  handling, platform differences, and `.xctestrun`-based test selection
+  and retries. Use when writing or debugging UI tests, chasing flaky or
+  "Executed 0 tests" runs, auditing a screen for accessibility
+  regressions, or building a UI-test runner script. Not for Swift Testing
+  unit tests.
 allowed-tools:
   - Read
   - Write
@@ -67,6 +61,8 @@ Two execution paths:
   `-only-testing` selection, wrapper-script flag surface
   (`--list`/`--range`/`--glob`/`--match`/`--class`/`--id`), zero-test
   detection, exit-code propagation, and `-retry-tests-on-failure`.
+
+If the project ships its own UI-test runner script, use it and the simulators it names; the raw commands below are the fallback.
 
 ```bash
 # Run all UI tests

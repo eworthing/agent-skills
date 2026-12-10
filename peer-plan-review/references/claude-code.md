@@ -44,11 +44,11 @@ round 2+ depends on to continue the same session.
 
 ## Model
 
-`--model fable|sonnet|opus|haiku|<full-id>` (e.g., `claude-fable-5`, `claude-opus-4-8`, `claude-sonnet-5`). `--fallback-model` for overload fallback.
+`--model fable|sonnet|opus|haiku|<full-id>` (e.g., `claude-fable-5-2`, `claude-opus-5-5`, `claude-sonnet-5-5`). `--fallback-model` for overload fallback.
 
-The `sonnet` alias resolves to the latest Sonnet (Sonnet 5, GA 2026-06; full id `claude-sonnet-5`) — a cheaper, faster reviewer than `opus` for routine plan checks.
+The `sonnet` alias resolves to the latest Sonnet — a cheaper, faster reviewer than `opus` for routine plan checks.
 
-**Default (no `--model`):** `Opus 4.8 (1M context)` (verified 2026-06-30).
+**Default (no `--model`):** whatever the CLI is configured to use; pass `--model` to be explicit.
 
 ## Reasoning effort
 
